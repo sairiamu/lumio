@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { TitleBar } from '../components/shell/TitleBar';
-import { StatusBar } from '../components/shell/StatusBar';
 import { UpdateBanner } from '../components/shell/UpdateBanner';
 import { ThemePicker } from '../components/modals/ThemePicker';
 import HelpModal from '../components/modals/HelpModal';
@@ -12,6 +10,7 @@ import { useCanvasStore } from '../store/canvasStore';
 import { useTheme } from '../hooks/useTheme';
 import { useUpdater } from '../hooks/useUpdater';
 import { ensureProjectsDir, checkOldProjectMigration } from '../utils/projectDir';
+import { AppShell } from '../app/AppShell';
 
 interface ProjectShellProps {
   children: React.ReactNode;
@@ -71,11 +70,7 @@ export const ProjectShell: React.FC<ProjectShellProps> = ({ children }) => {
 
   return (
     <ReactFlowProvider>
-      <div
-        className="flex flex-col h-screen overflow-hidden"
-        style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}
-      >
-        {!isPresentationMode && <TitleBar />}
+      <AppShell>
         {!isPresentationMode && updater.updateAvailable && !updater.isDismissed && (
           <UpdateBanner
             updateAvailable={updater.updateAvailable}
@@ -87,17 +82,15 @@ export const ProjectShell: React.FC<ProjectShellProps> = ({ children }) => {
           />
         )}
 
-        <main className="flex-1 relative overflow-hidden">
+        <div className="w-full h-full relative overflow-hidden">
           {children}
-        </main>
-
-        {!isPresentationMode && <StatusBar />}
+        </div>
 
         <ThemePicker />
         <HelpModal />
         <CommandPalette />
         <ToastContainer />
-      </div>
+      </AppShell>
     </ReactFlowProvider>
   );
 };
