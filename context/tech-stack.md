@@ -13,9 +13,6 @@
 - Tauri plugins used: `tauri-plugin-fs`, `tauri-plugin-dialog`, `tauri-plugin-window`
 - Frameless window with custom React titlebar component
 
-## Auth
-- **Clerk** — email/password auth, used only to gate file save/load
-- ClerkProvider wraps the entire app in main.tsx
 
 ## Fonts (Google Fonts, loaded in index.html)
 - `Inter` — all UI panels, buttons, labels
