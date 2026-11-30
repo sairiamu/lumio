@@ -1,4 +1,4 @@
-# Drafting Desk Design System Specification
+# Drafting Desk Design System Specification & Primitives Catalog
 
 ## Visual Identity & Philosophy
 Lumio uses the **"Drafting Desk"** visual identity: restrained skeuomorphism utilizing physical instrument metaphors (raised physical keys, inset input wells, drafting paper textures, and a single consistent top-left light source). 
@@ -17,6 +17,28 @@ Tokens flow downward hierarchically:
 - **Semantic Tokens**: Surfaces (`canvas`, `panel`, `raised`, `inset`), borders (`subtle`, `default`, `strong`, `focus`), text (`primary`, `secondary`, `muted`, `on-accent`, `link`), accents, and category tints/bands.
 - **Material Tokens**: Physical elevation layers (`elevation.0..3`), bevels (`raised`, `inset`), 2-stop vertical gradients, and paper textures.
 - **Component Tokens**: Mappings for nodes, edges, handles, panels, toolbars, inspector, and simulation heat scales.
+
+---
+
+## UI Primitives Catalog
+
+| Primitive | Key Props | States Supported | Usage |
+| :--- | :--- | :--- | :--- |
+| `Button` | `variant`, `size`, `pressed`, `icon` | Rest, Hover, Active, Focus, Disabled | Primary & secondary action buttons with physical raised key feel. |
+| `IconButton` | `icon`, `label`, `active`, `shortcut` | Rest, Hover, Active, Focus, Disabled | Compact tool buttons and action triggers with tooltips. |
+| `Toggle` | `pressed`, `onPressedChange` | On, Off, Hover, Focus, Disabled | Binary switches and toggle states. |
+| `Panel` | `elevation` (0-3) | Rest | Instrument panel containers with material shadows. |
+| `PanelHeader` | `title`, `icon`, `onClose` | Rest | Standardized header band for inspector and tool panels. |
+| `Field` | `label`, `error`, `hint`, `required` | Rest, Error | Form field wrapper with label and error handling. |
+| `Input` | `size`, `icon`, standard input props | Rest, Focus, Disabled | Inset text input well. |
+| `Select` | `options`, `onChange`, `size` | Rest, Focus, Disabled | Dropdown selector with chevron. |
+| `Tabs` | `tabs`, `activeId`, `onChange` | Active, Hover, Rest | Segmented index tabs. |
+| `Tooltip` | `content`, `shortcut`, `side` | Visible, Hidden | Floating tooltip with keyboard shortcut badge (`Kbd`). |
+| `Menu` | `trigger`, `items` | Open, Closed, Hover | Context or dropdown menu with WAI-ARIA support. |
+| `Kbd` | `children` | Rest | Keyboard shortcut badge styling. |
+| `Badge` | `variant` (success/warning/danger/info) | Rest | Status and tag indicators. |
+| `Divider` | `orientation` (horizontal/vertical) | Rest | Structural separators. |
+| `ScrollArea` | `children` | Scrollable | Custom styled scrollable container. |
 
 ---
 
