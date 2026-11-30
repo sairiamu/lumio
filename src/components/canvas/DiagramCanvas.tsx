@@ -75,6 +75,8 @@ const DiagramCanvasInner: React.FC = () => {
   } = useCanvasStore();
 
   const isDark = currentTheme === 'dark';
+  const [isMoving, setIsMoving] = useState(false);
+  const isLiteMode = nodes.length > 250 || isMoving;
 
   const styledEdges = useMemo(() => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useCanvasStore.getState();
@@ -383,7 +385,7 @@ const DiagramCanvasInner: React.FC = () => {
   }), []);
 
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-full" data-fx={isLiteMode ? 'lite' : 'default'}>
       {nodes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
           <p className="text-text-muted font-sans text-sm animate-pulse">
@@ -397,6 +399,8 @@ const DiagramCanvasInner: React.FC = () => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onMoveStart={() => setIsMoving(true)}
+        onMoveEnd={() => setIsMoving(false)}
         onNodeContextMenu={onNodeContextMenu}
         onPaneContextMenu={onPaneContextMenu}
         onSelectionChange={onSelectionChange}

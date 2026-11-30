@@ -18,7 +18,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
   markerEnd,
   markerStart,
   data = {},
-  selected: _selected,
+  selected,
 }) => {
   const pulsingNodeId = useCanvasStore((state) => state.pulsingNodeId);
   const edgeData = data as EdgeData;
@@ -77,15 +77,21 @@ export const CustomEdge: React.FC<EdgeProps> = ({
 
   return (
     <>
+      {selected && (
+        <path
+          d={edgePath}
+          stroke="var(--accent-yellow-default)"
+          strokeWidth={(strokeWidth as number) + 6}
+          fill="none"
+          style={{ opacity: 0.9, pointerEvents: 'none' }}
+        />
+      )}
       <path
-        id={id + '_glow'}
         d={edgePath}
-        stroke={glowColor}
-        strokeWidth={(strokeWidth as number) + 8}
-        opacity={isTrackedGlowing ? 0.5 : 0}
-        filter="url(#edge-glow)"
+        stroke="var(--surface-canvas)"
+        strokeWidth={(strokeWidth as number) + 3}
         fill="none"
-        style={{ transition: 'opacity 0.25s ease', pointerEvents: 'none' }}
+        style={{ pointerEvents: 'none' }}
       />
       <path
         id={id}

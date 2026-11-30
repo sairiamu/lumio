@@ -7,9 +7,9 @@ export const TextNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   return (
     <BaseNode
       {...props}
-      clayColor="transparent"
-      className="!shadow-none"
-      style={{ backgroundColor: 'transparent' }}
+      clayColor={props.selected ? 'var(--accent-blue-subtle)' : 'transparent'}
+      className={`transition-colors rounded-[var(--borderRadius-sm)] hover:bg-[var(--accent-blue-subtle)] ${props.selected ? 'shadow-sm border border-[var(--border-default)]' : '!shadow-none border border-transparent'}`}
+      style={{ backgroundColor: props.selected ? 'var(--accent-blue-subtle)' : 'transparent' }}
     >
       <NodeResizer
         isVisible={!!props.selected}

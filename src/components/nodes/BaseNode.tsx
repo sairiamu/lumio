@@ -3,6 +3,7 @@ import { Handle, Position, NodeProps, Node } from '@xyflow/react';
 import { NodeData } from '../../types';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useTrackedRelations } from '../../hooks/useTrackedRelations';
+import { resolveNodeAppearance } from '../../design/resolvers/nodeResolver';
 
 interface BaseNodeProps extends NodeProps<Node<NodeData>> {
   children?: React.ReactNode;
@@ -135,6 +136,20 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
     setEditData({ ...editData, parameters: newParams });
   };
 
+  const appearance = resolveNodeAppearance(typedData, props.type);
+  const resolvedFill = typedData.clayColor || appearance.fill;
+  const labelColor = appearance.labelColor;
+
+  const boxS = selected
+    ? '0 0 0 2px var(--surface-panel), 0 0 0 4px var(--accent-yellow-default), var(--elevation-3)'
+    : isCurrentStep
+      ? '0 0 0 3px var(--accent-blue-default), 0 0 32px 8px var(--accent-blue-subtle)'
+      : isTracked
+        ? isOrigin
+          ? '0 0 0 3px var(--accent-blue-default), 0 0 24px 6px var(--accent-blue-subtle)'
+          : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
+        : 'var(--elevation-2)';
+
   const handleClick = useCallback((e: React.MouseEvent) => {
     if (isPresentationMode) {
       e.stopPropagation();
@@ -146,17 +161,11 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
     <div
       onDoubleClick={handleDoubleClick}
       onClick={handleClick}
-      className={`clay-shape relative rounded-[var(--borderRadius-lg)] ${selected ? 'ring-2 ring-[var(--border-focus)] ring-offset-2 ring-offset-[var(--surface-canvas)]' : ''} ${className}`}
+      className={`clay-shape relative rounded-[var(--borderRadius-lg)] ${className}`}
       style={{
-        backgroundColor: typedData.clayColor || 'var(--surface-raised)',
+        backgroundColor: resolvedFill,
         border: isMatch ? '2px solid var(--status-success)' : (typedData.strokeColor ? `1.5px solid ${typedData.strokeColor}` : '1.5px solid var(--border-default)'),
-        boxShadow: isCurrentStep
-          ? '0 0 0 3px var(--accent-blue-default), 0 0 32px 8px var(--accent-blue-subtle)'
-          : isTracked
-            ? isOrigin
-              ? '0 0 0 3px var(--accent-blue-default), 0 0 24px 6px var(--accent-blue-subtle)'
-              : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
-            : 'var(--elevation-2)',
+        boxShadow: boxS,
         opacity: opacity,
         transition: 'all 0.4s ease-in-out',
         ...style,
@@ -171,10 +180,18 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
           {stepIndex + 1}
         </div>
       )}
-      <Handle type="target" position={Position.Top} className="w-2 h-2 !bg-success border-none" />
-      <Handle type="source" position={Position.Bottom} className="w-2 h-2 !bg-success border-none" />
-      <Handle type="target" position={Position.Left} className="w-1.5 h-1.5 !bg-success border-none" />
-      <Handle type="source" position={Position.Right} className="w-1.5 h-1.5 !bg-success border-none" />
+      <Handle type="target" position={Position.Top} className="w-4 h-4 !bg-transparent border-none flex items-center justify-center">
+        <div className="w-2.5 h-2.5 rounded-full bg-[var(--surface-panel)] border border-[var(--border-strong)] shadow-sm hover:scale-125 transition-transform" />
+      </Handle>
+      <Handle type="source" position={Position.Bottom} className="w-4 h-4 !bg-transparent border-none flex items-center justify-center">
+        <div className="w-2.5 h-2.5 rounded-full bg-[var(--surface-panel)] border border-[var(--border-strong)] shadow-sm hover:scale-125 transition-transform" />
+      </Handle>
+      <Handle type="target" position={Position.Left} className="w-4 h-4 !bg-transparent border-none flex items-center justify-center">
+        <div className="w-2.5 h-2.5 rounded-full bg-[var(--surface-panel)] border border-[var(--border-strong)] shadow-sm hover:scale-125 transition-transform" />
+      </Handle>
+      <Handle type="source" position={Position.Right} className="w-4 h-4 !bg-transparent border-none flex items-center justify-center">
+        <div className="w-2.5 h-2.5 rounded-full bg-[var(--surface-panel)] border border-[var(--border-strong)] shadow-sm hover:scale-125 transition-transform" />
+      </Handle>
 
       <div
         className={`text-text ${contentClassName}`}
@@ -258,7 +275,7 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
                 fontSize: titleSize,
                 fontFamily: "'Sora', sans-serif",
                 fontWeight: 700,
-                color: 'var(--text)',
+                color: labelColor,
                 textAlign: 'center',
                 wordBreak: 'break-word',
                 overflowWrap: 'break-word',
