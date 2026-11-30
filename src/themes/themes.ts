@@ -10,6 +10,8 @@ export interface Theme {
     canvasBg: string;
     accent: string;
     text: string;
+    clay1?: string;
+    clay2?: string;
   };
   background?: string;
   canvas?: string;

@@ -1,6 +1,6 @@
 [package]
 name = "lumio"
-version = "1.5.0"
+version = "1.1.0"
 description = "an app for designing templates and protocols"
 authors = ["sairiamu"]
 edition = "2021"
