@@ -33,12 +33,9 @@ export const CommandPalette = () => {
   );
 
   useEffect(() => {
-    if (isCommandPaletteOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [isCommandPaletteOpen]);
+    const el = document.getElementById(`cmd-item-${selectedIndex}`);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [selectedIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -74,10 +71,10 @@ export const CommandPalette = () => {
       onClick={() => toggleCommandPalette()}
     >
       <div
-        className="w-[560px] max-h-[400px] bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-4)] overflow-hidden flex flex-col"
+        className="w-[560px] max-h-[min(60vh,400px)] bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-4)] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center px-4 py-4 border-b border-white/10">
+        <div className="flex items-center px-4 py-4 border-b border-[var(--border-default)] sticky top-0 z-10 bg-[var(--surface-panel)]">
           <Search className="w-5 h-5 text-slate-400 mr-3" />
           <input
             ref={inputRef}
@@ -92,11 +89,11 @@ export const CommandPalette = () => {
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto py-2 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto py-2 custom-scrollbar scroll-pt-8">
           {groupedResults.length > 0 ? (
             groupedResults.map((group) => (
               <div key={group.category}>
-                <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-white/5">
+                <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-[var(--surface-raised)] sticky top-0 z-10">
                   {group.category}
                 </div>
                 {group.commands.map((cmd) => {
@@ -105,6 +102,7 @@ export const CommandPalette = () => {
                   return (
                     <div
                       key={cmd.id}
+                      id={`cmd-item-${flatIndex}`}
                       className={`flex items-center px-4 py-2.5 cursor-pointer transition-colors ${
                         isSelected ? 'bg-[var(--accent-light)] border-l-2 border-[var(--accent)]' : 'hover:bg-white/5 border-l-2 border-transparent'
                       }`}

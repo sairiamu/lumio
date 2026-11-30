@@ -13,10 +13,12 @@ export const PropertiesPanel: React.FC = () => {
   const selectedEdge = edges.find((e) => selectedEdgeIds.includes(e.id));
 
   return (
-    <Panel elevation={2} className="w-full h-full rounded-none border-0 border-l border-[var(--border-default)]">
-      <PanelHeader title="Properties" icon={Settings2} />
+    <Panel elevation={2} className="w-full h-full rounded-none border-0 border-l border-[var(--border-default)] flex flex-col min-h-0 nowheel nopan nodrag">
+      <div className="sticky top-0 z-20 bg-[var(--surface-panel)]">
+        <PanelHeader title="Properties" icon={Settings2} />
+      </div>
 
-      <ScrollArea className="p-4 flex flex-col gap-6 flex-1 min-h-0">
+      <ScrollArea className="p-4 flex flex-col gap-6 flex-1 min-h-0 overflow-y-auto">
         {!selectedNode && !selectedEdge ? (
           <div className="text-center py-10 text-[var(--text-muted)] text-[11px]">
             Select an element to edit its properties

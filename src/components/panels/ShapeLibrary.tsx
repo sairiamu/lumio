@@ -67,7 +67,7 @@ export const ShapeLibrary: React.FC = () => {
 
   return (
     <div
-      className="fixed left-16 top-1/2 -translate-y-1/2 w-[300px] h-[500px] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)]"
+      className="fixed left-16 top-16 bottom-10 w-[300px] max-h-[calc(100vh-100px)] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)] nowheel nopan nodrag"
     >
       {/* Header */}
       <div className="p-3 border-b border-[var(--border-default)] flex items-center justify-between bg-[var(--surface-raised)]">

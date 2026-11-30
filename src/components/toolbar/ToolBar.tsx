@@ -42,7 +42,7 @@ export const ToolBar: React.FC = () => {
   ];
 
   return (
-    <div className="w-full h-full bg-[var(--surface-panel)] border-r border-[var(--border-default)] flex flex-col items-center py-3 gap-2 select-none">
+    <div className="w-full h-full bg-[var(--surface-panel)] border-r border-[var(--border-default)] flex flex-col items-center py-3 gap-2 select-none nowheel nopan nodrag custom-scrollbar overflow-y-auto">
       <div className="flex-1 flex flex-col gap-1.5 items-center">
         {tools.map((tool) => (
           <ToolButton

@@ -40,6 +40,7 @@
     { "file": "src/components/shell/SplashScreen.tsx", "line": 88 },
     { "file": "src/components/shell/SplashScreen.tsx", "line": 96 },
     { "file": "src/index.css", "line": 114 },
-    { "file": "src/index.css", "line": 136 }
+    { "file": "src/index.css", "line": 136 },
+    { "file": "src/index.css", "line": 142 }
   ]
 }
