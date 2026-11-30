@@ -4,7 +4,11 @@
     "panel": { "$value": "{color.neutral.0}", "$type": "color" },
     "raised": { "$value": "{color.neutral.0}", "$type": "color" },
     "inset": { "$value": "{color.neutral.100}", "$type": "color" },
-    "overlay": { "$value": "{color.neutral.0}", "$type": "color" }
+    "overlay": {
+      "$value": "{color.neutral.0}",
+      "$type": "color",
+      "$extensions": { "allowAlpha": true }
+    }
   },
   "border": {
     "subtle": { "$value": "{color.neutral.200}", "$type": "color" },
@@ -69,6 +73,10 @@
     "ring": { "$value": "0 0 0 2px {color.neutral.900}, 0 0 0 4px {color.yellow.400}", "$type": "shadow" }
   },
   "selection": {
-    "box": { "$value": "{color.blue.600}", "$type": "color" }
+    "box": {
+      "$value": "{color.blue.600}",
+      "$type": "color",
+      "$extensions": { "allowAlpha": true }
+    }
   }
 }

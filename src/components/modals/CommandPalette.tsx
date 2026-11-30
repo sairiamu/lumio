@@ -70,11 +70,11 @@ export const CommandPalette = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[999] flex items-start justify-center pt-[15vh] bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-[999] flex items-start justify-center pt-[15vh] bg-black/40"
       onClick={() => toggleCommandPalette()}
     >
       <div
-        className="w-[560px] max-h-[400px] bg-[#0F1117]/90 backdrop-blur-2xl border border-white/20 rounded-xl shadow-2xl overflow-hidden flex flex-col"
+        className="w-[560px] max-h-[400px] bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-4)] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center px-4 py-4 border-b border-white/10">

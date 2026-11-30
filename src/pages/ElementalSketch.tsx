@@ -30,13 +30,6 @@ export const ElementalSketch: React.FC = () => {
       <TemplateModal />
       <PresentationSetupModal />
       {!isPresentationMode && <PenToolbar />}
-
-      {/* Visual Debug Indicator */}
-      {!isPresentationMode && (
-        <div className="absolute top-12 left-20 bg-accent px-2 py-1 rounded text-white text-[10px] z-100 shadow-lg pointer-events-none">
-          Lumio
-        </div>
-      )}
     </>
   );
 };

@@ -66,7 +66,7 @@ export const CircuitCanvas: React.FC = () => {
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="var(--grid-color)" />
-        <Panel position="top-right" className="bg-slate-900/50 backdrop-blur-md p-2 rounded-lg border border-white/10 text-white text-[10px] font-mono">
+        <Panel position="top-right" className="bg-[var(--surface-panel)] p-2 rounded-[var(--borderRadius-lg)] border border-[var(--border-default)] shadow-[var(--elevation-2)] text-[var(--text-primary)] text-[10px] font-mono">
           ELECTRICAL CANVAS FOUNDATION (ST6)
         </Panel>
       </ReactFlow>

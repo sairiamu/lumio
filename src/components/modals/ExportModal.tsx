@@ -11,7 +11,7 @@ const ExportModalInner: React.FC = () => {
   const { exportAsSVG, handlePNGExport, handlePDFExport, handleCopyToClipboard, exportAsJSON, importProject } = useExport();
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40">
       <div className="glass-panel w-[500px] rounded-xl overflow-hidden flex flex-col shadow-2xl animate-in fade-in zoom-in duration-200">
         {/* Header */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-border">

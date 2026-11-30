@@ -40,7 +40,7 @@ export const DynamicCatalogProperties: React.FC = () => {
         </h3>
       </div>
 
-      <div className="flex flex-col gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 shadow-inner backdrop-blur-sm">
+      <div className="flex flex-col gap-4 p-4 rounded-[var(--borderRadius-lg)] bg-[var(--surface-inset)] border border-[var(--border-subtle)]">
         <div className="flex flex-col gap-3">
           {catalogItem.properties.map((prop) => {
             const currentParam = currentParameters.find((p) => p.key === prop.key);

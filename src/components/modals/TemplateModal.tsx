@@ -101,7 +101,7 @@ export const TemplateModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-300">
       <div className="glass-panel w-full max-w-4xl max-h-[80vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-border">
         {/* Header */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-white/5">
@@ -168,7 +168,7 @@ export const TemplateModal: React.FC = () => {
                     </p>
 
                     {/* Hover Overlay */}
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl backdrop-blur-[2px]">
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl">
                       <button
                         onClick={() => handleUseTemplate(template)}
                         className="bg-accent text-white px-4 py-2 rounded-lg font-bold text-sm shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-all duration-300"

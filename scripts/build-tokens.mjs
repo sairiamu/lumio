@@ -43,7 +43,6 @@ function resolveValue(val, flatMap) {
     if (flatMap[key]) {
       return resolveValue(flatMap[key], flatMap);
     }
-    // Check primitives
     const primKey = val.slice(1, -1).replace(/\./g, '-');
     if (primitivesFlat[primKey]) {
       return primitivesFlat[primKey];
@@ -107,9 +106,29 @@ const vellumCss = `/* GENERATED, do not edit */
   --elevation-1: ${resolvedMaterial['elevation-1']};
   --elevation-2: ${resolvedMaterial['elevation-2']};
   --elevation-3: ${resolvedMaterial['elevation-3']};
+  --elevation-4: ${resolvedMaterial['elevation-4']};
 
   --bevel-raised: ${resolvedMaterial['bevel-raised']};
   --bevel-inset: ${resolvedMaterial['bevel-inset']};
+
+  --instrument-bezel: ${resolvedMaterial['instrument-bezel']};
+  --instrument-key: ${resolvedMaterial['instrument-key']};
+  --instrument-key-pressed: ${resolvedMaterial['instrument-key-pressed']};
+  --instrument-well: ${resolvedMaterial['instrument-well']};
+  --instrument-etched-text: ${resolvedMaterial['instrument-etched-text']};
+  --instrument-lcd-bg: ${resolvedMaterial['instrument-lcd-bg']};
+  --instrument-lcd-fg: ${resolvedMaterial['instrument-lcd-fg']};
+  --instrument-lcd-shadow: ${resolvedMaterial['instrument-lcd-shadow']};
+  --instrument-led-off: ${resolvedMaterial['instrument-led-off']};
+  --instrument-led-blue: ${resolvedMaterial['instrument-led-blue']};
+  --instrument-led-yellow: ${resolvedMaterial['instrument-led-yellow']};
+  --instrument-led-ok: ${resolvedMaterial['instrument-led-ok']};
+  --instrument-led-warn: ${resolvedMaterial['instrument-led-warn']};
+  --instrument-led-error: ${resolvedMaterial['instrument-led-error']};
+  --instrument-jack-ring: ${resolvedMaterial['instrument-jack-ring']};
+  --instrument-jack-hole: ${resolvedMaterial['instrument-jack-hole']};
+  --instrument-cable-width: ${resolvedMaterial['instrument-cable-width']};
+  --instrument-cable-selected: ${resolvedMaterial['instrument-cable-selected']};
 
   --gradient-surface-raised: ${resolvedMaterial['gradient-surface-raised']};
   --gradient-surface-inset: ${resolvedMaterial['gradient-surface-inset']};
@@ -120,6 +139,19 @@ const vellumCss = `/* GENERATED, do not edit */
   --gradient-header-band: ${resolvedMaterial['gradient-header-band']};
 
   --texture-paper: ${resolvedMaterial['texture-paper']};
+}
+
+[data-fx='lite'] {
+  --elevation-1: none;
+  --elevation-2: none;
+  --elevation-3: none;
+  --elevation-4: none;
+  --bevel-raised: none;
+  --bevel-inset: none;
+  --gradient-surface-raised: none;
+  --gradient-surface-inset: none;
+  --gradient-key: none;
+  --gradient-key-pressed: none;
 }
 `;
 
@@ -159,12 +191,32 @@ const blueprintCss = `/* GENERATED, do not edit */
   --status-info: ${primitivesFlat['color-status-info']};
 
   --elevation-0: none;
-  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-  --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --elevation-4: 0 20px 25px -5px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
   --bevel-raised: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
   --bevel-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+
+  --instrument-bezel: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.5);
+  --instrument-key: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --instrument-key-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 1px rgba(0, 0, 0, 0.5);
+  --instrument-well: inset 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  --instrument-etched-text: 0 1px 0 rgba(0, 0, 0, 0.9);
+  --instrument-lcd-bg: ${primitivesFlat['color-neutral-950']};
+  --instrument-lcd-fg: ${primitivesFlat['color-yellow-400']};
+  --instrument-lcd-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  --instrument-led-off: ${primitivesFlat['color-neutral-500']};
+  --instrument-led-blue: ${primitivesFlat['color-blue-400']};
+  --instrument-led-yellow: ${primitivesFlat['color-yellow-400']};
+  --instrument-led-ok: ${primitivesFlat['color-status-success']};
+  --instrument-led-warn: ${primitivesFlat['color-status-warning']};
+  --instrument-led-error: ${primitivesFlat['color-status-danger']};
+  --instrument-jack-ring: ${primitivesFlat['color-neutral-500']};
+  --instrument-jack-hole: ${primitivesFlat['color-neutral-950']};
+  --instrument-cable-width: 2px;
+  --instrument-cable-selected: ${primitivesFlat['color-yellow-400']};
 
   --gradient-surface-raised: linear-gradient(to bottom, #1E293B, #0F172A);
   --gradient-surface-inset: linear-gradient(to bottom, #0A1128, #0F172A);
@@ -175,6 +227,19 @@ const blueprintCss = `/* GENERATED, do not edit */
   --gradient-header-band: linear-gradient(to right, #3B82F6, #2563EB);
 
   --texture-paper: none;
+}
+
+[data-fx='lite'] {
+  --elevation-1: none;
+  --elevation-2: none;
+  --elevation-3: none;
+  --elevation-4: none;
+  --bevel-raised: none;
+  --bevel-inset: none;
+  --gradient-surface-raised: none;
+  --gradient-surface-inset: none;
+  --gradient-key: none;
+  --gradient-key-pressed: none;
 }
 `;
 

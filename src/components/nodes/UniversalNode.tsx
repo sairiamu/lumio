@@ -85,13 +85,13 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       </div>
 
       {/* Tooltip on hover */}
-      <div className="absolute invisible group-hover:visible bg-graphite/90 backdrop-blur-md border border-white/10 p-2 rounded-lg shadow-xl -bottom-14 left-1/2 -translate-x-1/2 z-[100] min-w-[140px] pointer-events-none transition-all duration-200">
-        <p className="text-[11px] font-bold text-white m-0">{displayName}</p>
+      <div className="absolute invisible group-hover:visible bg-[var(--surface-panel)] border border-[var(--border-default)] p-2 rounded-[var(--borderRadius-lg)] shadow-[var(--elevation-2)] -bottom-14 left-1/2 -translate-x-1/2 z-[100] min-w-[140px] pointer-events-none transition-all duration-200">
+        <p className="text-[11px] font-bold text-[var(--text-primary)] m-0">{displayName}</p>
         {techLabel && (
-          <p className="text-[9px] text-accent-light font-mono m-0 mt-0.5 uppercase tracking-wider">{techLabel}</p>
+          <p className="text-[9px] text-[var(--accent-blue-default)] font-mono m-0 mt-0.5 uppercase tracking-wider">{techLabel}</p>
         )}
         {data.description && (
-          <p className="text-[9px] text-fog m-0 mt-1 line-clamp-2 leading-relaxed">{data.description}</p>
+          <p className="text-[9px] text-[var(--text-muted)] m-0 mt-1 line-clamp-2 leading-relaxed">{data.description}</p>
         )}
       </div>
 

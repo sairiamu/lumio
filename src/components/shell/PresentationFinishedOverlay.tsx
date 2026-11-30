@@ -13,8 +13,8 @@ export const PresentationFinishedOverlay: React.FC = () => {
   if (!isPresentationFinished) return null;
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60 backdrop-blur-md animate-in fade-in duration-500">
-      <div className="glass-panel p-10 rounded-3xl shadow-2xl flex flex-col items-center text-center gap-6 max-w-sm animate-in zoom-in-95 duration-500 delay-100">
+    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-[var(--surface-overlay)] animate-in fade-in duration-500">
+      <div className="bg-[var(--surface-panel)] border border-[var(--border-default)] p-10 rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-4)] flex flex-col items-center text-center gap-6 max-w-sm animate-in zoom-in-95 duration-500 delay-100">
         <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center text-success animate-bounce">
           <PartyPopper size={40} />
         </div>

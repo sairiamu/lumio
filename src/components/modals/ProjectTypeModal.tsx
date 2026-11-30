@@ -11,7 +11,7 @@ export const ProjectTypeModal: React.FC<ProjectTypeModalProps> = ({ isOpen, onCl
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-300">
       <div className="glass-panel w-full max-w-2xl flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-border">
         {/* Header */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-white/5">

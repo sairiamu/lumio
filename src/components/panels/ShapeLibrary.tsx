@@ -67,45 +67,38 @@ export const ShapeLibrary: React.FC = () => {
 
   return (
     <div
-      className="fixed left-16 top-1/2 -translate-y-1/2 w-[300px] h-[500px] z-50 glass-panel flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200"
-      style={{
-        backgroundColor: 'rgba(37, 40, 48, 0.85)',
-        backdropFilter: 'blur(24px) saturate(180%)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '16px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
-      }}
+      className="fixed left-16 top-1/2 -translate-y-1/2 w-[300px] h-[500px] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)]"
     >
       {/* Header */}
-      <div className="p-3 border-b border-white/10 flex items-center justify-between bg-white/5">
+      <div className="p-3 border-b border-[var(--border-default)] flex items-center justify-between bg-[var(--surface-raised)]">
         <div className="flex items-center gap-2">
-          <h2 className="text-white font-semibold text-[11px] tracking-wider">SHAPE LIBRARY</h2>
-          <span className="px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[9px] font-bold">
+          <h2 className="text-[var(--text-primary)] font-semibold text-[11px] tracking-wider">SHAPE LIBRARY</h2>
+          <span className="px-1.5 py-0.5 rounded-full bg-[var(--accent-blue-subtle)] text-[var(--accent-blue-default)] text-[9px] font-bold">
             {totalShapes}
           </span>
         </div>
         <button
           onClick={() => setIsShapeLibraryOpen(false)}
-          className="text-slate-400 hover:text-white transition-colors"
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
         >
           <Lucide.X size={14} />
         </button>
       </div>
 
       {/* Search Bar */}
-      <div className="p-2 border-b border-white/10 bg-white/5">
+      <div className="p-2 border-b border-[var(--border-default)] bg-[var(--surface-raised)]">
         <div className="relative">
-          <Lucide.Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" size={12} />
+          <Lucide.Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={12} />
           <input
             type="text"
             placeholder="Search shapes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-black/20 border border-white/10 rounded-md py-1.5 pl-8 pr-2 text-[11px] text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/50 transition-all"
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] py-1.5 pl-8 pr-2 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-all"
           />
         </div>
         {searchQuery && (
-          <div className="mt-1 px-1 text-[9px] text-slate-400 italic">
+          <div className="mt-1 px-1 text-[9px] text-[var(--text-muted)] italic">
             {searchResultsCount} results for '{searchQuery}'
           </div>
         )}
@@ -113,18 +106,18 @@ export const ShapeLibrary: React.FC = () => {
 
       <div className="flex flex-1 overflow-hidden">
         {/* Category Sidebar */}
-        <div className="w-[44px] hover:w-[140px] transition-all duration-300 border-r border-white/10 bg-black/10 overflow-y-auto custom-scrollbar p-1.5 flex flex-col gap-1 z-20 group/sidebar">
+        <div className="w-[44px] hover:w-[140px] transition-all duration-300 border-r border-[var(--border-default)] bg-[var(--surface-raised)] overflow-y-auto custom-scrollbar p-1.5 flex flex-col gap-1 z-20 group/sidebar">
           <button
             onClick={() => setSelectedCategoryId(null)}
-            className={`flex items-center gap-3 p-2 rounded-lg text-left transition-all ${
-              !selectedCategoryId ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+            className={`flex items-center gap-3 p-2 rounded-[var(--borderRadius-sm)] text-left transition-all ${
+              !selectedCategoryId ? 'bg-[var(--accent-blue-subtle)] text-[var(--accent-blue-default)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Lucide.LayoutGrid size={16} className="shrink-0" />
             <span className="text-[10px] font-medium truncate opacity-0 group-hover/sidebar:opacity-100 transition-opacity">All</span>
           </button>
 
-          <div className="my-1 border-t border-white/5" />
+          <div className="my-1 border-t border-[var(--border-subtle)]" />
 
           {SHAPE_LIBRARY.map((category) => {
             const Icon = (Lucide as any)[category.icon] || Lucide.Box;
@@ -133,8 +126,8 @@ export const ShapeLibrary: React.FC = () => {
                 key={category.id}
                 onClick={() => handleCategoryClick(category.id)}
                 title={category.label}
-                className={`flex items-center gap-3 p-2 rounded-lg text-left transition-all ${
-                  selectedCategoryId === category.id ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                className={`flex items-center gap-3 p-2 rounded-[var(--borderRadius-sm)] text-left transition-all ${
+                  selectedCategoryId === category.id ? 'bg-[var(--accent-blue-subtle)] text-[var(--accent-blue-default)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Icon size={16} className="shrink-0" />
@@ -147,16 +140,16 @@ export const ShapeLibrary: React.FC = () => {
         {/* Shapes Grid */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-black/5"
+          className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-[var(--surface-canvas)]"
         >
           <div className="flex flex-col gap-4">
             {filteredCategories.map((category) => (
               <div key={category.id} className="flex flex-col gap-2">
-                <div className="sticky top-0 z-10 flex items-center justify-between bg-slate-900/95 backdrop-blur-md py-1 px-2 -mx-2 border-y border-white/5">
-                  <span className="text-[9px] font-bold text-slate-400 tracking-wider uppercase">
+                <div className="sticky top-0 z-10 flex items-center justify-between bg-[var(--surface-raised)] py-1 px-2 -mx-2 border-y border-[var(--border-default)]">
+                  <span className="text-[9px] font-bold text-[var(--text-muted)] tracking-wider uppercase">
                     {category.label}
                   </span>
-                  <span className="text-[9px] text-slate-500 font-bold bg-white/5 px-1.5 rounded">
+                  <span className="text-[9px] text-[var(--text-muted)] font-bold bg-[var(--surface-inset)] px-1.5 rounded">
                     {category.shapes.length}
                   </span>
                 </div>

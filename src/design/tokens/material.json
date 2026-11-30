@@ -3,7 +3,8 @@
     "0": { "$value": "none", "$type": "shadow" },
     "1": { "$value": "0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04)", "$type": "shadow" },
     "2": { "$value": "0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.06)", "$type": "shadow" },
-    "3": { "$value": "0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08)", "$type": "shadow" }
+    "3": { "$value": "0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08)", "$type": "shadow" },
+    "4": { "$value": "0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1)", "$type": "shadow" }
   },
   "bevel": {
     "raised": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.12)", "$type": "shadow" },
@@ -17,6 +18,34 @@
     "key-accent-blue": { "$value": "linear-gradient(to bottom, #3B82F6, #2563EB)", "$type": "string" },
     "key-accent-yellow": { "$value": "linear-gradient(to bottom, #FDE047, #FACC15)", "$type": "string" },
     "header-band": { "$value": "linear-gradient(to right, #2563EB, #1D4ED8)", "$type": "string" }
+  },
+  "instrument": {
+    "bezel": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 4px rgba(15, 23, 42, 0.1)", "$type": "shadow" },
+    "key": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(15, 23, 42, 0.08)", "$type": "shadow" },
+    "key-pressed": { "$value": "inset 0 2px 4px rgba(15, 23, 42, 0.15), 0 0 1px rgba(15, 23, 42, 0.1)", "$type": "shadow" },
+    "well": { "$value": "inset 0 2px 4px rgba(15, 23, 42, 0.12), inset 0 1px 2px rgba(15, 23, 42, 0.08)", "$type": "shadow" },
+    "etched-text": { "$value": "0 1px 0 rgba(255, 255, 255, 0.8)", "$type": "shadow" },
+    "lcd": {
+      "bg": { "$value": "{color.neutral.950}", "$type": "color" },
+      "fg": { "$value": "{color.yellow.400}", "$type": "color" },
+      "shadow": { "$value": "inset 0 2px 5px rgba(0, 0, 0, 0.8)", "$type": "shadow" }
+    },
+    "led": {
+      "off": { "$value": "{color.neutral.500}", "$type": "color" },
+      "blue": { "$value": "{color.blue.500}", "$type": "color" },
+      "yellow": { "$value": "{color.yellow.400}", "$type": "color" },
+      "ok": { "$value": "{color.status.success}", "$type": "color" },
+      "warn": { "$value": "{color.status.warning}", "$type": "color" },
+      "error": { "$value": "{color.status.danger}", "$type": "color" }
+    },
+    "jack": {
+      "ring": { "$value": "{color.neutral.400}", "$type": "color" },
+      "hole": { "$value": "{color.neutral.950}", "$type": "color" }
+    },
+    "cable": {
+      "width": { "$value": "2px", "$type": "dimension" },
+      "selected": { "$value": "{color.yellow.400}", "$type": "color" }
+    }
   },
   "texture": {
     "paper": { "$value": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E\")", "$type": "string" }

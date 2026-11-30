@@ -170,7 +170,6 @@ export const CardNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
                 : '0 0 0 2px var(--success), 0 0 16px 4px rgba(52,211,153,0.3)'
               : 'none',
           opacity: opacity,
-          backdropFilter: 'blur(8px)'
         }}
         onDoubleClick={handleDoubleClick}
       >
@@ -232,7 +231,7 @@ export const CardNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   const renderExpanded = () => {
     return createPortal(
       <div
-        className="fixed inset-0 z-[1000] flex items-center justify-center bg-void/60 backdrop-blur-md animate-in fade-in duration-300"
+        className="fixed inset-0 z-[1000] flex items-center justify-center bg-[var(--surface-overlay)] animate-in fade-in duration-300"
         onClick={handleQuit}
       >
         <div
@@ -286,7 +285,7 @@ export const CardNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
 
     return createPortal(
       <div
-        className="fixed inset-0 z-[2000] flex items-center justify-center bg-void/40 backdrop-blur-sm"
+        className="fixed inset-0 z-[2000] flex items-center justify-center bg-[var(--surface-overlay)]"
         onClick={() => setIsEditing(false)}
       >
         <div
@@ -464,7 +463,7 @@ export const CardNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-border flex justify-end gap-3 bg-void/50 backdrop-blur-md">
+          <div className="p-4 border-t border-[var(--border-default)] flex justify-end gap-3 bg-[var(--surface-raised)]">
             <button
               onClick={() => setIsEditing(false)}
               className="px-5 py-2 text-[11px] font-bold hover:bg-white/5 rounded-xl transition-colors text-text-muted hover:text-text"

@@ -48,7 +48,7 @@ export const PresentationControls: React.FC = () => {
   return (
     <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-3">
       {/* Control Pill */}
-      <div className="bg-panel/80 backdrop-blur-xl border border-border rounded-full px-6 py-3 shadow-2xl flex items-center gap-6">
+      <div className="bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-full)] px-6 py-3 shadow-[var(--elevation-3)] flex items-center gap-6">
         {/* Navigation */}
         <div className="flex items-center gap-1">
           <button

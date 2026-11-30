@@ -80,7 +80,7 @@ export const TechnologySelector: React.FC = () => {
       </div>
 
       {isExpanded && (
-        <div className="flex flex-col gap-2 p-2 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 z-50">
+        <div className="flex flex-col gap-2 p-2 rounded-[var(--borderRadius-lg)] bg-[var(--surface-panel)] border border-[var(--border-default)] shadow-[var(--elevation-3)] z-50">
           <div className="relative mb-1">
             <Search size={10} className="absolute left-2 top-1/2 -translate-y-1/2 text-text-muted" />
             <input

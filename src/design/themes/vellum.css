@@ -36,9 +36,29 @@
   --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
   --elevation-2: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
   --elevation-3: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+  --elevation-4: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
 
   --bevel-raised: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.12);
   --bevel-inset: inset 0 2px 4px rgba(15, 23, 42, 0.12), inset 0 1px 2px rgba(15, 23, 42, 0.08);
+
+  --instrument-bezel: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 4px rgba(15, 23, 42, 0.1);
+  --instrument-key: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --instrument-key-pressed: inset 0 2px 4px rgba(15, 23, 42, 0.15), 0 0 1px rgba(15, 23, 42, 0.1);
+  --instrument-well: inset 0 2px 4px rgba(15, 23, 42, 0.12), inset 0 1px 2px rgba(15, 23, 42, 0.08);
+  --instrument-etched-text: 0 1px 0 rgba(255, 255, 255, 0.8);
+  --instrument-lcd-bg: #0A1128;
+  --instrument-lcd-fg: #FACC15;
+  --instrument-lcd-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+  --instrument-led-off: #64748B;
+  --instrument-led-blue: #3B82F6;
+  --instrument-led-yellow: #FACC15;
+  --instrument-led-ok: #10B981;
+  --instrument-led-warn: #F59E0B;
+  --instrument-led-error: #EF4444;
+  --instrument-jack-ring: #94A3B8;
+  --instrument-jack-hole: #0A1128;
+  --instrument-cable-width: 2px;
+  --instrument-cable-selected: #FACC15;
 
   --gradient-surface-raised: linear-gradient(to bottom, #FFFFFF, #F8F9FA);
   --gradient-surface-inset: linear-gradient(to bottom, #E2E8F0, #F1F5F9);
@@ -49,4 +69,17 @@
   --gradient-header-band: linear-gradient(to right, #2563EB, #1D4ED8);
 
   --texture-paper: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+[data-fx='lite'] {
+  --elevation-1: none;
+  --elevation-2: none;
+  --elevation-3: none;
+  --elevation-4: none;
+  --bevel-raised: none;
+  --bevel-inset: none;
+  --gradient-surface-raised: none;
+  --gradient-surface-inset: none;
+  --gradient-key: none;
+  --gradient-key-pressed: none;
 }

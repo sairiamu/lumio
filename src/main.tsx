@@ -59,9 +59,6 @@ const Main: React.FC = () => {
   return (
     <ReactFlowProvider>
       {V2_ENABLED ? <V2Shell /> : <App />}
-      <div className="fixed bottom-0 left-0 bg-red-600 text-white text-[9px] z-[9999] px-2 font-mono pointer-events-none rounded-tr-md">
-        LUMIO CORE ACTIVE | {new Date().toLocaleTimeString()}
-      </div>
     </ReactFlowProvider>
   );
 };

@@ -26,7 +26,7 @@ export const PresentationSetupModal: React.FC = () => {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60"
         onClick={() => setPresentationSetupOpen(false)}
       />
 
