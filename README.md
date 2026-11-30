@@ -74,8 +74,7 @@ If you want to contribute or build from source, follow these steps:
 | **State Management** | Zustand |
 | **Canvas Engine** | @xyflow/react, HTML Canvas API |
 | **Desktop Shell** | Tauri v2 (Rust) |
-| **Authentication** | Clerk (Auth gate for file operations) |
-| **Icons & UI** | Lucide React, Glassmorphism/Claymorphism CSS |
+| **Icons & UI** | Lucide React, Drafting Desk Design System |
 
 ---
 
@@ -85,7 +84,7 @@ The project is organized into clear modules for frontend logic, native shell, an
 
 ```text
 lumio/
-├── .github/workflows/      # CI/CD pipelines (Desktop, Android, iOS)
+├── .github/workflows/      # CI/CD pipelines (Desktop)
 ├── assets/                 # Project images, screenshots (e.g., lumio-1.jpeg)
 ├── context/                # 💡 Deep technical context & AI-assisted docs
 │   ├── project-overview.md # Mission & Philosophy
@@ -110,9 +109,8 @@ lumio/
 Lumio uses **GitHub Actions** for automated testing and multi-platform distribution:
 
 *   **Desktop Builds:** Automated builds for Windows (MSVC), macOS (Intel/ARM), and Linux (Ubuntu).
-*   **Mobile Previews:** Experimental builds for Android (APK) and iOS (unsigned IPA).
 *   **Update Manifest:** Automatically generates `latest.json` for Tauri's built-in updater.
-*   **PR Checks:** Ensures code quality and type safety on every Pull Request.
+*   **PR Checks:** Ensures code quality, testing, and type safety on every Pull Request.
 
 ---
 
