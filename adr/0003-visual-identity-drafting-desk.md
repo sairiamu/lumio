@@ -1,0 +1,23 @@
+# ADR 0003: Visual Identity — "Drafting Desk" Skeuomorphism
+
+- **Status**: Accepted
+- **Date**: 2025-02-25
+- **Context**: Lumio's previous visual language relied on trendy glassmorphism (`backdrop-filter` blur) and claymorphism 3D shapes. While visually striking, these effects degrade canvas rendering performance, impair text contrast at high densities, and lack the serious engineering credibility required by cloud architects.
+- **Decision**:
+  - Adopt the **"Drafting Desk"** visual identity: restrained skeuomorphism utilizing physical instrument metaphors (raised physical keys, inset input wells, drafting paper textures, and a single consistent top-left light source).
+  - Restrict the core color palette strictly to **yellow, blue, and white** (with deep navy ink for text).
+  - Provide two themes: light **"Vellum"** as default, and dark **"Blueprint"** as secondary.
+  - Prohibit `backdrop-filter`, `backdrop-blur`, and photoreal tactile textures.
+- **Alternatives Considered**:
+  - *Alternative A (Keep glass/clay and tidy it)*: Clean up existing translucent blur panels and rounded pastel 3D shapes. (Rejected because glassmorphism introduces performance overhead on large graphs, feels frivolous for systems engineering, and fails professional accessibility standards).
+  - *Alternative B (Flat / Minimal design)*: Standard minimalist white/gray UI with flat borders. (Rejected because the product owner specifically requested a tactile, professional workbench metaphor ("Drafting Desk") that gives physical affordance to simulation controls and architectural components).
+- **Accepted Risks & Mitigations**:
+  - *Risk 1 (Contrast)*: Skeuomorphic highlights and borders can reduce text readability.
+    - *Mitigation*: Enforce high-contrast ink (navy/white) on all fills; forbid yellow as text color.
+  - *Risk 2 (Visual Density)*: Tactile borders and physical keys take up more optical space.
+    - *Mitigation*: Use structured material elevation tokens and precise padding scales.
+  - *Risk 3 (Canvas Performance)*: Heavy drop-shadows and gradients can lag during panning/zooming.
+    - *Mitigation*: Use lightweight CSS box-shadow tokens instead of expensive backdrop filters and complex SVG filters.
+- **Consequences**:
+  - Unified aesthetic resembling a high-end engineering workstation.
+  - Improved text legibility and predictable rendering performance across desktop platforms.

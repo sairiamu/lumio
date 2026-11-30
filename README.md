@@ -88,9 +88,9 @@ lumio/
 ├── .github/workflows/      # CI/CD pipelines (Desktop, Android, iOS)
 ├── assets/                 # Project images, screenshots (e.g., lumio-1.jpeg)
 ├── context/                # 💡 Deep technical context & AI-assisted docs
-│   ├── PROJECT_OVERVIEW.md # Mission & Philosophy
-│   ├── TECH_STACK.md       # Detailed library choices
-│   ├── DESIGN_SYSTEMS.MD   # Glassmorphism & Claymorphism rules
+│   ├── project-overview.md # Mission & Philosophy
+│   ├── tech-stack.md       # Detailed library choices
+│   ├── design-system.md    # System design & Drafting Desk rules
 │   └── ... (see /context for more)
 ├── src-tauri/              # Rust-based native backend & window configuration
 ├── src/                    # React frontend source code
@@ -144,7 +144,7 @@ This project is open-source. We welcome contributions that align with our modula
 
 1.  Fork the repo.
 2.  Create a feature branch.
-3.  Ensure your code follows the rules in `context/CODING_RULES.MD`.
+3.  Ensure your code follows the rules in `context/coding-rules.md`.
 4.  Submit a Pull Request.
 
 ---

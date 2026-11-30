@@ -1,0 +1,7 @@
+# Lumio Gotchas & Discoveries
+
+- **Looks like a bug, but isn't**: `vitest` being listed in `dependencies` rather than `devDependencies` in `package.json` — while technically misplaced according to package categorization best practices, Vite/Vitest runs successfully in local testing environments because npm installs all dependency blocks for local execution.
+- **Looks fine, but is a bug**: The monolithic `canvasStore.ts` store mixes UI modal visibility states, active drawing tools, and core diagram documents into a single store. Any toggle of a minor UI modal (like `isExportModalOpen`) triggers updates across subscribers, causing unnecessary re-renders of the entire diagram canvas and node tree.
+- **Looks like a bug, but isn't**: The presence of `@clerk/clerk-react` in `package.json` alongside documentation stating Clerk gates file save/export — looks like broken auth integration, but in reality Clerk is entirely dormant/unused, and file operations rely purely on Tauri filesystem plugins.
+- **Looks like a bug, but isn't**: The literal folder named `~/.tauri` is absent from the repository (refuting suspicion 6), but Tauri builds successfully using standard `.tauri` CLI tooling and configuration in `src-tauri/`.
+- **Looks fine, but is a bug**: Hardcoded background colors (e.g. `#1C1E26`) in export utilities (`exportUtils.ts`) do not dynamically respect the active light/dark theme preference when exporting canvas PNGs/PDFs.
