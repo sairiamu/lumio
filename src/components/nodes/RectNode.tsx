@@ -9,7 +9,7 @@ export const RectNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
     <BaseNode
       {...props}
       clayColor={data.clayColor}
-      className="rounded-[16px] min-w-[180px]"
+      className="rounded-[var(--borderRadius-lg)] min-w-[180px]"
     >
       <NodeResizer
         isVisible={!!props.selected}

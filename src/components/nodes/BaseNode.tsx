@@ -146,17 +146,17 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
     <div
       onDoubleClick={handleDoubleClick}
       onClick={handleClick}
-      className={`clay-shape relative ${selected ? 'ring-2 ring-accent ring-offset-2 ring-offset-bg' : ''} ${className}`}
+      className={`clay-shape relative rounded-[var(--borderRadius-lg)] ${selected ? 'ring-2 ring-[var(--border-focus)] ring-offset-2 ring-offset-[var(--surface-canvas)]' : ''} ${className}`}
       style={{
-        backgroundColor: typedData.clayColor || clayColor,
-        border: isMatch ? '2px solid var(--success)' : (typedData.strokeColor ? `1.5px solid ${typedData.strokeColor}` : '1.5px solid var(--border)'),
+        backgroundColor: typedData.clayColor || 'var(--surface-raised)',
+        border: isMatch ? '2px solid var(--status-success)' : (typedData.strokeColor ? `1.5px solid ${typedData.strokeColor}` : '1.5px solid var(--border-default)'),
         boxShadow: isCurrentStep
-          ? '0 0 0 3px var(--accent), 0 0 32px 8px var(--accent-light)'
+          ? '0 0 0 3px var(--accent-blue-default), 0 0 32px 8px var(--accent-blue-subtle)'
           : isTracked
             ? isOrigin
-              ? '0 0 0 3px var(--accent), 0 0 24px 6px var(--accent-light)'
-              : '0 0 0 2px var(--success), 0 0 16px 4px rgba(52,211,153,0.3)'
-            : 'none',
+              ? '0 0 0 3px var(--accent-blue-default), 0 0 24px 6px var(--accent-blue-subtle)'
+              : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
+            : 'var(--elevation-2)',
         opacity: opacity,
         transition: 'all 0.4s ease-in-out',
         ...style,
