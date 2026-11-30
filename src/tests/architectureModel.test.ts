@@ -1,0 +1,35 @@
+import { describe, it, expect } from 'vitest';
+import { migrateArchitectureModel, createDefaultArchitectureModel } from '../domains/architecture/migration';
+
+describe('ArchitectureModel & Migration', () => {
+  it('creates a valid default v2.0 architecture model', () => {
+    const model = createDefaultArchitectureModel('Test Project');
+    expect(model.schemaVersion).toBe('2.0');
+    expect(model.nodes).toEqual([]);
+    expect(model.edges).toEqual([]);
+    expect(model.simulationConfig?.enabled).toBe(false);
+  });
+
+  it('migrates legacy v1.0 project objects successfully', () => {
+    const legacy = {
+      version: '1.0',
+      projectName: 'Legacy App',
+      nodes: [{ id: '1', type: 'card', position: { x: 0, y: 0 }, data: { label: 'Node 1' } }],
+      edges: [],
+      freehandStrokes: [],
+      projectType: 'elemental-sketch',
+    };
+
+    const migrated = migrateArchitectureModel(legacy);
+    expect(migrated.schemaVersion).toBe('2.0');
+    expect(migrated.nodes.length).toBe(1);
+    expect(migrated.nodes[0].id).toBe('1');
+    expect(migrated.simulationConfig).toBeDefined();
+  });
+
+  it('handles invalid or empty input gracefully', () => {
+    const fallback = migrateArchitectureModel(null);
+    expect(fallback.schemaVersion).toBe('2.0');
+    expect(fallback.nodes).toEqual([]);
+  });
+});
