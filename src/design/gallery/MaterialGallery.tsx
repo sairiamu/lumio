@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Key, Lcd, Led, Plate, Bezel } from '../primitives';
 
 export const MaterialGallery: React.FC = () => {
   if (!import.meta.env.DEV) {
@@ -7,6 +8,7 @@ export const MaterialGallery: React.FC = () => {
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [fxMode, setFxMode] = useState<'default' | 'lite'>('default');
+  const [activeKey, setActiveKey] = useState(true);
 
   return (
     <div
@@ -82,97 +84,44 @@ export const MaterialGallery: React.FC = () => {
           </div>
         </section>
 
-        {/* 3. Material Instruments & States */}
+        {/* 3. Engineering Primitives (Key, Lcd, Led, Plate, Bezel) */}
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold border-b border-[var(--border-subtle)] pb-2">3. Material Instruments & States</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {/* Key Rest */}
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col items-center gap-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Key (Rest)</span>
-              <button
-                style={{ boxShadow: 'var(--instrument-key)' }}
-                className="px-6 py-3 bg-[var(--surface-raised)] rounded-[var(--borderRadius-sm)] font-medium text-sm border border-[var(--border-default)] active:translate-y-px"
-              >
-                Physical Key
-              </button>
-            </div>
-
-            {/* Key Pressed */}
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col items-center gap-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Key (Pressed)</span>
-              <button
-                style={{ boxShadow: 'var(--instrument-key-pressed)' }}
-                className="px-6 py-3 bg-[var(--surface-inset)] rounded-[var(--borderRadius-sm)] font-medium text-sm border border-[var(--border-default)] translate-y-px"
-              >
-                Pressed Key
-              </button>
-            </div>
-
-            {/* Inset Well */}
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col items-center gap-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Input Well</span>
-              <div
-                style={{ boxShadow: 'var(--instrument-well)' }}
-                className="w-full px-4 py-2 bg-[var(--surface-inset)] border border-[var(--border-subtle)] rounded-[var(--borderRadius-sm)] text-xs font-mono text-[var(--text-secondary)]"
-              >
-                Input Well Well
+          <h2 className="text-lg font-semibold border-b border-[var(--border-subtle)] pb-2">3. Shell Chrome Primitives</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">Raised Keys & Active Lamp</span>
+              <div className="flex items-center gap-4">
+                <Key active={activeKey} onClick={() => setActiveKey(!activeKey)}>
+                  Tool Key
+                </Key>
+                <Key>Standard Key</Key>
               </div>
             </div>
 
-            {/* Bezel */}
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col items-center gap-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Bezel Frame</span>
-              <div
-                style={{ boxShadow: 'var(--instrument-bezel)' }}
-                className="w-full p-3 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-md)] text-xs text-center font-mono"
-              >
-                Bezel Container
+            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">LCD Well & Plate</span>
+              <div className="flex items-center gap-4">
+                <Lcd value="100%" label="Zoom" />
+                <Plate>Workbench Mode</Plate>
+              </div>
+            </div>
+
+            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">Status LEDs</span>
+              <div className="flex items-center gap-4">
+                <Led status="ok" label="OK" />
+                <Led status="warn" label="Unsaved" />
+                <Led status="error" label="Error" />
               </div>
             </div>
           </div>
-        </section>
 
-        {/* 4. LCD & LEDs */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold border-b border-[var(--border-subtle)] pb-2">4. LCD Display & LEDs</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* LCD Screen */}
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Instrument LCD Panel</span>
-              <div
-                style={{
-                  backgroundColor: 'var(--instrument-lcd-bg)',
-                  boxShadow: 'var(--instrument-lcd-shadow)',
-                  color: 'var(--instrument-lcd-fg)',
-                }}
-                className="p-4 rounded-[var(--borderRadius-sm)] border border-white/10 font-mono text-xl tracking-widest text-center"
-              >
-                125.40 MHz
-              </div>
-            </div>
-
-            {/* LEDs */}
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Status LEDs</span>
-              <div className="flex items-center justify-around py-2">
-                {[
-                  { label: 'Off', color: 'var(--instrument-led-off)' },
-                  { label: 'Blue', color: 'var(--instrument-led-blue)' },
-                  { label: 'Yellow', color: 'var(--instrument-led-yellow)' },
-                  { label: 'OK', color: 'var(--instrument-led-ok)' },
-                  { label: 'Warn', color: 'var(--instrument-led-warn)' },
-                  { label: 'Error', color: 'var(--instrument-led-error)' },
-                ].map((led) => (
-                  <div key={led.label} className="flex flex-col items-center gap-1">
-                    <div
-                      style={{ backgroundColor: led.color }}
-                      className="w-4 h-4 rounded-full shadow-[0_0_8px_currentColor] border border-white/20"
-                    />
-                    <span className="text-[10px] text-[var(--text-muted)]">{led.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="mt-4">
+            <Bezel>
+              <span className="text-xs font-mono font-bold">Bezel Container (e3)</span>
+              <Key active>Active Lamp</Key>
+              <Lcd value="7 Elements" label="Count" />
+            </Bezel>
           </div>
         </section>
       </div>

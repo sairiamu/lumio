@@ -1,7 +1,8 @@
 import React from 'react';
 import { useViewport } from '@xyflow/react';
 import { useCanvasStore } from '../../store/canvasStore';
-import { Layers, Maximize, MousePointer2, Pencil } from 'lucide-react';
+import { Plate, Led, Lcd } from '../../design/primitives';
+import { MousePointer2, Pencil } from 'lucide-react';
 
 export const StatusBar: React.FC = () => {
   const { nodes, canvasMode, trackedNodeId } = useCanvasStore();
@@ -9,21 +10,16 @@ export const StatusBar: React.FC = () => {
   const displayZoom = Math.round((zoom ?? 1) * 100);
 
   return (
-    <div className="h-full bg-[var(--surface-panel)] flex items-center justify-between px-3 text-[11px] text-[var(--text-muted)] select-none">
+    <div data-flush className="h-full bg-[var(--surface-panel)] flex items-center justify-between px-3 text-[11px] text-[var(--text-muted)] select-none">
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-1.5">
-          {canvasMode === 'diagram' ? (
-            <MousePointer2 className="w-3 h-3 text-[var(--accent-blue-default)]" />
-          ) : (
-            <Pencil className="w-3 h-3 text-[var(--accent-blue-default)]" />
-          )}
-          <span className="capitalize">{canvasMode === 'diagram' ? 'System Workbench' : 'Freehand'} Mode</span>
+        <div className="flex items-center gap-2">
+          <Led status="ok" />
+          <Plate>
+            {canvasMode === 'diagram' ? 'System Workbench' : 'Freehand'} Mode
+          </Plate>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Layers className="w-3 h-3" />
-          <span>{nodes.length} Elements</span>
-        </div>
+        <Lcd value={`${nodes.length} Elements`} label="Capacity" />
       </div>
 
       {trackedNodeId && (
@@ -34,10 +30,7 @@ export const StatusBar: React.FC = () => {
       )}
 
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-1.5">
-          <Maximize className="w-3 h-3" />
-          <span>{displayZoom}%</span>
-        </div>
+        <Lcd value={`${displayZoom}%`} label="Zoom" />
       </div>
     </div>
   );
