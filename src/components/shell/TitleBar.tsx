@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   FolderOpen,
-  Save, Clock, ChevronDown, Layout, Monitor, Search, Grid3X3, HelpCircle, RefreshCcw
+  Save, Clock, ChevronDown, Layout, Monitor, Search, Grid3X3, HelpCircle, RefreshCcw,
+  Minus, Maximize2, Minimize2, X
 } from 'lucide-react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useCanvasStore } from '../../store/canvasStore';
@@ -55,6 +56,39 @@ export const TitleBar: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleMinimize = async () => {
+    try {
+      await appWindow.minimize();
+    } catch (e) {
+      console.error('Minimize failed:', e);
+    }
+  };
+
+  const handleMaximize = async () => {
+    try {
+      await appWindow.toggleMaximize();
+    } catch (e) {
+      console.error('Maximize failed:', e);
+    }
+  };
+
+  const handleClose = async () => {
+    try {
+      const dirty = useCanvasStore.getState().isDirty;
+      if (dirty) {
+        const { confirm } = await import('@tauri-apps/plugin-dialog');
+        const ok = await confirm(
+          'You have unsaved changes. Close without saving?',
+          { title: 'Unsaved Changes', kind: 'warning' }
+        );
+        if (!ok) return;
+      }
+      await appWindow.close();
+    } catch (e) {
+      console.error('Close failed:', e);
+    }
+  };
 
   return (
     <div data-flush className="h-10 bg-[var(--surface-raised)] border-b border-[var(--border-subtle)] flex items-center justify-between select-none z-[150] shrink-0">
@@ -219,6 +253,31 @@ export const TitleBar: React.FC = () => {
               </button>
             </div>
           )}
+        </div>
+
+        {/* Window Controls */}
+        <div className="flex items-center h-full gap-1 px-1 border-l border-[var(--border-subtle)] ml-1">
+          <Key
+            onClick={handleMinimize}
+            className="p-2 rounded-[var(--borderRadius-sm)]"
+            title="Minimize"
+          >
+            <Minus className="w-4 h-4" />
+          </Key>
+          <Key
+            onClick={handleMaximize}
+            className="p-2 rounded-[var(--borderRadius-sm)]"
+            title={isMaximized ? "Restore" : "Maximize"}
+          >
+            {isMaximized ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </Key>
+          <Key
+            onClick={handleClose}
+            className="p-2 rounded-[var(--borderRadius-sm)] hover:bg-[var(--status-danger)] hover:text-white"
+            title="Close"
+          >
+            <X className="w-4 h-4" />
+          </Key>
         </div>
       </div>
     </div>
