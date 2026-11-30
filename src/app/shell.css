@@ -1,0 +1,68 @@
+/* Drafting Desk App Shell Layout Grid */
+.lumio-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.lumio-shell-body {
+  display: flex;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.lumio-shell-canvas {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-canvas);
+}
+
+.lumio-shell-rail {
+  width: 48px;
+  flex-shrink: 0;
+  background-color: var(--surface-panel);
+  border-right: 1px solid var(--border-default);
+  z-index: 40;
+}
+
+.lumio-shell-inspector {
+  width: 320px;
+  min-width: 280px;
+  max-width: 480px;
+  flex-shrink: 0;
+  background-color: var(--surface-panel);
+  border-left: 1px solid var(--border-default);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumio-shell-topbar {
+  height: 40px;
+  flex-shrink: 0;
+  background-color: var(--surface-raised);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 150;
+}
+
+.lumio-shell-statusbar {
+  height: 24px;
+  flex-shrink: 0;
+  background-color: var(--surface-panel);
+  border-top: 1px solid var(--border-default);
+  z-index: 40;
+}
+
+.lumio-shell-bottom-dock {
+  display: none;
+  height: 0;
+  flex-shrink: 0;
+}
