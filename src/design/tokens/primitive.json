@@ -1,0 +1,102 @@
+{
+  "color": {
+    "blue": {
+      "50": { "$value": "#EFF6FF", "$type": "color" },
+      "100": { "$value": "#DBEAFE", "$type": "color" },
+      "200": { "$value": "#BFDBFE", "$type": "color" },
+      "300": { "$value": "#93C5FD", "$type": "color" },
+      "400": { "$value": "#60A5FA", "$type": "color" },
+      "500": { "$value": "#3B82F6", "$type": "color" },
+      "600": { "$value": "#2563EB", "$type": "color" },
+      "700": { "$value": "#1D4ED8", "$type": "color" },
+      "800": { "$value": "#1E40AF", "$type": "color" },
+      "900": { "$value": "#1E3A8A", "$type": "color" },
+      "950": { "$value": "#0F172A", "$type": "color" }
+    },
+    "yellow": {
+      "50": { "$value": "#FEFCE8", "$type": "color" },
+      "100": { "$value": "#FEF9C3", "$type": "color" },
+      "200": { "$value": "#FEF08A", "$type": "color" },
+      "300": { "$value": "#FDE047", "$type": "color" },
+      "400": { "$value": "#FACC15", "$type": "color" },
+      "500": { "$value": "#EAB308", "$type": "color" },
+      "600": { "$value": "#CA8A04", "$type": "color" },
+      "700": { "$value": "#A16207", "$type": "color" },
+      "800": { "$value": "#854D0E", "$type": "color" },
+      "900": { "$value": "#713F12", "$type": "color" },
+      "950": { "$value": "#422006", "$type": "color" }
+    },
+    "neutral": {
+      "0": { "$value": "#FFFFFF", "$type": "color" },
+      "50": { "$value": "#F8F9FA", "$type": "color" },
+      "100": { "$value": "#F1F5F9", "$type": "color" },
+      "200": { "$value": "#E2E8F0", "$type": "color" },
+      "300": { "$value": "#CBD5E1", "$type": "color" },
+      "400": { "$value": "#94A3B8", "$type": "color" },
+      "500": { "$value": "#64748B", "$type": "color" },
+      "600": { "$value": "#475569", "$type": "color" },
+      "700": { "$value": "#334155", "$type": "color" },
+      "800": { "$value": "#1E293B", "$type": "color" },
+      "900": { "$value": "#0F172A", "$type": "color" },
+      "950": { "$value": "#0A1128", "$type": "color" }
+    },
+    "status": {
+      "success": { "$value": "#10B981", "$type": "color" },
+      "warning": { "$value": "#F59E0B", "$type": "color" },
+      "danger": { "$value": "#EF4444", "$type": "color" },
+      "info": { "$value": "#3B82F6", "$type": "color" }
+    }
+  },
+  "spacing": {
+    "0": { "$value": "0px", "$type": "dimension" },
+    "1": { "$value": "4px", "$type": "dimension" },
+    "2": { "$value": "8px", "$type": "dimension" },
+    "3": { "$value": "12px", "$type": "dimension" },
+    "4": { "$value": "16px", "$type": "dimension" },
+    "5": { "$value": "20px", "$type": "dimension" },
+    "6": { "$value": "24px", "$type": "dimension" },
+    "8": { "$value": "32px", "$type": "dimension" }
+  },
+  "borderRadius": {
+    "none": { "$value": "0px", "$type": "dimension" },
+    "sm": { "$value": "2px", "$type": "dimension" },
+    "md": { "$value": "4px", "$type": "dimension" },
+    "lg": { "$value": "6px", "$type": "dimension" },
+    "xl": { "$value": "8px", "$type": "dimension" },
+    "2xl": { "$value": "12px", "$type": "dimension" }
+  },
+  "fontFamily": {
+    "sans": { "$value": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif", "$type": "string" },
+    "mono": { "$value": "\"JetBrains Mono\", monospace", "$type": "string" },
+    "heading": { "$value": "\"Inter\", sans-serif", "$type": "string" }
+  },
+  "fontSize": {
+    "xs": { "$value": "11px", "$type": "dimension" },
+    "sm": { "$value": "12px", "$type": "dimension" },
+    "md": { "$value": "13px", "$type": "dimension" },
+    "base": { "$value": "14px", "$type": "dimension" },
+    "lg": { "$value": "16px", "$type": "dimension" },
+    "xl": { "$value": "20px", "$type": "dimension" }
+  },
+  "fontWeight": {
+    "normal": { "$value": "400", "$type": "number" },
+    "medium": { "$value": "500", "$type": "number" },
+    "semibold": { "$value": "600", "$type": "number" },
+    "bold": { "$value": "700", "$type": "number" }
+  },
+  "zIndex": {
+    "base": { "$value": "0", "$type": "number" },
+    "dropdown": { "$value": "50", "$type": "number" },
+    "modal": { "$value": "100", "$type": "number" },
+    "tooltip": { "$value": "200", "$type": "number" }
+  },
+  "duration": {
+    "fast": { "$value": "100ms", "$type": "string" },
+    "normal": { "$value": "150ms", "$type": "string" },
+    "slow": { "$value": "250ms", "$type": "string" }
+  },
+  "easing": {
+    "default": { "$value": "ease", "$type": "string" },
+    "out": { "$value": "cubic-bezier(0, 0, 0.2, 1)", "$type": "string" }
+  }
+}

@@ -1,5 +1,7 @@
 @import "@xyflow/react/dist/style.css";
 @import "tailwindcss";
+@import "./design/tokens.css";
+@import "./design/legacy-aliases.css";
 
 @theme {
   --font-mono: "JetBrains Mono", monospace;

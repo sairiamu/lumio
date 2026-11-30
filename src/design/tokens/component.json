@@ -1,0 +1,43 @@
+{
+  "node": {
+    "background": { "$value": "{surface.raised}", "$type": "color" },
+    "border": { "$value": "{border.default}", "$type": "color" },
+    "shadow": { "$value": "{elevation.2}", "$type": "shadow" },
+    "radius": { "$value": "{borderRadius.2xl}", "$type": "dimension" }
+  },
+  "edge": {
+    "stroke": { "$value": "{accent.blue.default}", "$type": "color" },
+    "width": { "$value": "2px", "$type": "dimension" }
+  },
+  "handle": {
+    "background": { "$value": "{surface.panel}", "$type": "color" },
+    "border": { "$value": "{accent.blue.default}", "$type": "color" }
+  },
+  "panel": {
+    "background": { "$value": "{surface.panel}", "$type": "color" },
+    "border": { "$value": "{border.default}", "$type": "color" },
+    "shadow": { "$value": "{elevation.2}", "$type": "shadow" },
+    "radius": { "$value": "{borderRadius.2xl}", "$type": "dimension" }
+  },
+  "toolbar": {
+    "background": { "$value": "{surface.raised}", "$type": "color" },
+    "border": { "$value": "{border.subtle}", "$type": "color" },
+    "shadow": { "$value": "{elevation.1}", "$type": "shadow" }
+  },
+  "inspector": {
+    "background": { "$value": "{surface.panel}", "$type": "color" },
+    "border": { "$value": "{border.default}", "$type": "color" }
+  },
+  "canvas": {
+    "bg": { "$value": "{surface.canvas}", "$type": "color" },
+    "grid-dot": { "$value": "{border.subtle}", "$type": "color" },
+    "selection-box": { "$value": "{selection.box}", "$type": "color" }
+  },
+  "sim": {
+    "heat": {
+      "low": { "$value": "{color.blue.500}", "$type": "color" },
+      "mid": { "$value": "{color.yellow.400}", "$type": "color" },
+      "high": { "$value": "{color.status.danger}", "$type": "color" }
+    }
+  }
+}

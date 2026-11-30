@@ -1,0 +1,52 @@
+/* GENERATED, do not edit */
+[data-theme='dark'] {
+  --surface-canvas: #0A1128;
+  --surface-panel: #0F172A;
+  --surface-raised: #1E293B;
+  --surface-inset: #0A1128;
+  --surface-overlay: #0F172A;
+
+  --border-subtle: #334155;
+  --border-default: #475569;
+  --border-strong: #94A3B8;
+  --border-focus: #60A5FA;
+
+  --text-primary: #F8F9FA;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  --text-on-accent: #0F172A;
+  --text-link: #60A5FA;
+
+  --accent-blue-default: #3B82F6;
+  --accent-blue-hover: #60A5FA;
+  --accent-blue-active: #2563EB;
+  --accent-blue-subtle: #1E3A8A;
+
+  --accent-yellow-default: #FACC15;
+  --accent-yellow-hover: #FDE047;
+  --accent-yellow-active: #EAB308;
+  --accent-yellow-subtle: #422006;
+
+  --status-success: #10B981;
+  --status-warning: #F59E0B;
+  --status-danger: #EF4444;
+  --status-info: #3B82F6;
+
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+
+  --bevel-raised: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --bevel-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+
+  --gradient-surface-raised: linear-gradient(to bottom, #1E293B, #0F172A);
+  --gradient-surface-inset: linear-gradient(to bottom, #0A1128, #0F172A);
+  --gradient-key: linear-gradient(to bottom, #334155, #1E293B);
+  --gradient-key-pressed: linear-gradient(to bottom, #0F172A, #1E293B);
+  --gradient-key-accent-blue: linear-gradient(to bottom, #60A5FA, #3B82F6);
+  --gradient-key-accent-yellow: linear-gradient(to bottom, #FACC15, #EAB308);
+  --gradient-header-band: linear-gradient(to right, #3B82F6, #2563EB);
+
+  --texture-paper: none;
+}

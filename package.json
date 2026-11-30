@@ -11,8 +11,10 @@
     "tauri": "tauri",
     "release": "git tag v$npm_package_version && git push origin v$npm_package_version",
     "test": "vitest run",
-    "lint": "eslint src/ --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "lint": "node scripts/check-tokens.mjs && eslint src/ --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/check-tokens.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
