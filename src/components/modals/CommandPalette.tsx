@@ -75,12 +75,12 @@ export const CommandPalette = () => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center px-4 py-4 border-b border-[var(--border-default)] sticky top-0 z-10 bg-[var(--surface-panel)]">
-          <Search className="w-5 h-5 text-slate-400 mr-3" />
+          <Search className="w-5 h-5 text-[var(--text-muted)] mr-3" />
           <input
             ref={inputRef}
             type="text"
             placeholder="Search commands (Ctrl+P)..."
-            className="flex-1 bg-transparent border-none outline-none text-lg text-slate-100 placeholder:text-slate-500"
+            className="flex-1 bg-transparent border-none outline-none text-lg text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -93,7 +93,7 @@ export const CommandPalette = () => {
           {groupedResults.length > 0 ? (
             groupedResults.map((group) => (
               <div key={group.category}>
-                <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-[var(--surface-raised)] sticky top-0 z-10">
+                <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] bg-[var(--surface-raised)] sticky top-0 z-10 border-y border-[var(--border-subtle)]">
                   {group.category}
                 </div>
                 {group.commands.map((cmd) => {
@@ -104,7 +104,7 @@ export const CommandPalette = () => {
                       key={cmd.id}
                       id={`cmd-item-${flatIndex}`}
                       className={`flex items-center px-4 py-2.5 cursor-pointer transition-colors ${
-                        isSelected ? 'bg-[var(--accent-light)] border-l-2 border-[var(--accent)]' : 'hover:bg-white/5 border-l-2 border-transparent'
+                        isSelected ? 'bg-[var(--accent-blue-subtle)] text-[var(--text-primary)] border-l-2 border-[var(--accent-blue-default)]' : 'hover:bg-[var(--surface-raised)] border-l-2 border-transparent text-[var(--text-secondary)]'
                       }`}
                       onClick={() => {
                         cmd.action();
@@ -112,15 +112,15 @@ export const CommandPalette = () => {
                       }}
                       onMouseEnter={() => setSelectedIndex(flatIndex)}
                     >
-                      <cmd.icon className={`w-5 h-5 mr-3 ${isSelected ? 'text-[var(--accent)]' : 'text-slate-400'}`} />
+                      <cmd.icon className={`w-5 h-5 mr-3 ${isSelected ? 'text-[var(--accent-blue-default)]' : 'text-[var(--text-muted)]'}`} />
                       <div className="flex-1">
-                        <div className="text-sm font-medium text-slate-200">
+                        <div className="text-sm font-medium text-[var(--text-primary)]">
                           {cmd.label}
                         </div>
-                        {cmd.description && <div className="text-xs text-slate-500 line-clamp-1">{cmd.description}</div>}
+                        {cmd.description && <div className="text-xs text-[var(--text-muted)] line-clamp-1">{cmd.description}</div>}
                       </div>
                       {cmd.shortcut && (
-                        <div className="text-[10px] font-mono text-slate-500 bg-white/5 px-1.5 py-0.5 rounded border border-white/10 ml-4">
+                        <div className="text-[10px] font-mono text-[var(--text-muted)] bg-[var(--surface-inset)] px-1.5 py-0.5 rounded-[var(--borderRadius-xs)] border border-[var(--border-subtle)] ml-4">
                           {cmd.shortcut}
                         </div>
                       )}
@@ -130,18 +130,18 @@ export const CommandPalette = () => {
               </div>
             ))
           ) : (
-            <div className="px-4 py-8 text-center text-slate-500">
+            <div className="px-4 py-8 text-center text-[var(--text-muted)]">
               No commands found for "{query}"
             </div>
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-white/5 bg-black/20 flex items-center justify-between text-[10px] text-slate-500">
+        <div className="px-4 py-2 border-t border-[var(--border-default)] bg-[var(--surface-raised)] flex items-center justify-between text-[10px] text-[var(--text-muted)]">
           <div className="flex items-center gap-3">
-            <span><kbd className="bg-white/10 px-1.5 py-0.5 rounded text-slate-300 mr-1">↑↓</kbd> Navigate</span>
-            <span><kbd className="bg-white/10 px-1.5 py-0.5 rounded text-slate-300 mr-1">Enter</kbd> Select</span>
+            <span><kbd className="bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded text-[var(--text-primary)] mr-1">↑↓</kbd> Navigate</span>
+            <span><kbd className="bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded text-[var(--text-primary)] mr-1">Enter</kbd> Select</span>
           </div>
-          <span><kbd className="bg-white/10 px-1.5 py-0.5 rounded text-slate-300 mr-1">Esc</kbd> Close</span>
+          <span><kbd className="bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded text-[var(--text-primary)] mr-1">Esc</kbd> Close</span>
         </div>
       </div>
     </div>
