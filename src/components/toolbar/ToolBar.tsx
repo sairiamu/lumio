@@ -42,8 +42,8 @@ export const ToolBar: React.FC = () => {
   ];
 
   return (
-    <div className="w-14 bg-[var(--bg-surface)] border-r border-[var(--border-default)] flex flex-col items-center py-4 gap-2 z-40">
-      <div className="flex-1 flex flex-col gap-2">
+    <div className="w-full h-full bg-[var(--surface-panel)] border-r border-[var(--border-default)] flex flex-col items-center py-3 gap-2 select-none">
+      <div className="flex-1 flex flex-col gap-1.5 items-center">
         {tools.map((tool) => (
           <ToolButton
             key={tool.type}
@@ -59,7 +59,7 @@ export const ToolBar: React.FC = () => {
           />
         ))}
 
-        <div className="mt-2 pt-2 border-t border-[var(--border-default)] w-full flex flex-col items-center gap-2">
+        <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] w-8 flex flex-col items-center gap-1.5">
           <ToolButton
             icon={LayoutGrid}
             label="Shape Library"
@@ -92,7 +92,7 @@ export const ToolBar: React.FC = () => {
         </div>
       </div>
 
-      <div className="pt-4 border-t border-[var(--border-default)] w-full flex flex-col items-center gap-2">
+      <div className="pt-3 border-t border-[var(--border-subtle)] w-8 flex flex-col items-center gap-1.5">
         <ToolButton
           icon={Layout}
           label="Templates"

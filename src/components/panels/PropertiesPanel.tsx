@@ -5,37 +5,23 @@ import { ColourPicker } from './ColourPicker';
 import { EdgePropertiesPanel } from './EdgePropertiesPanel';
 import { SemanticIdentity } from './SemanticIdentity';
 import { DynamicCatalogProperties } from './DynamicCatalogProperties';
+import { Panel, PanelHeader, ScrollArea } from '../../design/primitives';
 
 export const PropertiesPanel: React.FC = () => {
   const { nodes, edges, selectedNodeIds, selectedEdgeIds } = useCanvasStore();
   const selectedNode = nodes.find((n) => selectedNodeIds.includes(n.id));
   const selectedEdge = edges.find((e) => selectedEdgeIds.includes(e.id));
 
-  if (!selectedNode && !selectedEdge) {
-    return (
-      <div className="w-64 h-full bg-[var(--bg-surface)] border-l border-[var(--border-default)] flex flex-col z-40">
-        <div className="p-4 border-b border-[var(--border-default)] flex items-center gap-2">
-          <Settings2 className="w-4 h-4 text-[var(--accent-primary)]" />
-          <h2 className="font-sora font-semibold text-[13px] uppercase tracking-wider text-[var(--text-primary)]">Properties</h2>
-        </div>
-        <div className="p-4 flex flex-col gap-6 overflow-y-auto flex-1 min-h-0">
+  return (
+    <Panel elevation={2} className="w-full h-full rounded-none border-0 border-l border-[var(--border-default)]">
+      <PanelHeader title="Properties" icon={Settings2} />
+
+      <ScrollArea className="p-4 flex flex-col gap-6 flex-1 min-h-0">
+        {!selectedNode && !selectedEdge ? (
           <div className="text-center py-10 text-[var(--text-muted)] text-[11px]">
             Select an element to edit its properties
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-64 h-full bg-[var(--bg-surface)] border-l border-[var(--border-default)] flex flex-col z-40">
-      <div className="p-4 border-b border-[var(--border-default)] flex items-center gap-2">
-        <Settings2 className="w-4 h-4 text-[var(--accent-primary)]" />
-        <h2 className="font-sora font-semibold text-[13px] uppercase tracking-wider text-[var(--text-primary)]">Properties</h2>
-      </div>
-
-      <div className="p-4 flex flex-col gap-6 overflow-y-auto flex-1 min-h-0">
-        {selectedNode ? (
+        ) : selectedNode ? (
           <>
             <SemanticIdentity />
             <DynamicCatalogProperties />
@@ -45,7 +31,7 @@ export const PropertiesPanel: React.FC = () => {
         ) : (
           <EdgePropertiesPanel />
         )}
-      </div>
-    </div>
+      </ScrollArea>
+    </Panel>
   );
 };
