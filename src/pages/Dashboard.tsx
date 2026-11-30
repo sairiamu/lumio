@@ -80,7 +80,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
   };
 
   const handleTypeSelect = (type: 'elemental-sketch' | 'electrical') => {
-    // Reset store for a new project
     setProjectName('Untitled Project');
     setNodes([]);
     setEdges([]);
@@ -91,7 +90,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
     setIsTypeModalOpen(false);
 
     if (type === 'elemental-sketch') {
-      // For elemental-sketch, we want to show the template modal once App loads
       setTemplateModalOpen(true);
     }
 
@@ -106,19 +104,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-8 overflow-y-auto">
-      {/* Background glow effects */}
-      <div className="fixed top-0 left-0 w-[500px] h-[500px] bg-[var(--accent)] opacity-[0.03] blur-[120px] rounded-full pointer-events-none" />
-
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] p-8 overflow-y-auto">
       {/* Header */}
       <div className="max-w-6xl mx-auto flex justify-between items-center mb-12 relative z-10">
         <div>
-          <h1 className="text-3xl font-bold font-sora mb-2">My Projects</h1>
-          <p className="text-[var(--text-muted)] font-inter text-sm">Welcome back to Lumio.</p>
+          <h1 className="text-3xl font-bold font-sora mb-2">Lumio Studio</h1>
+          <p className="text-[var(--text-muted)] font-inter text-sm">System Design & Simulation Workbench</p>
         </div>
         <button
           onClick={handleNewProject}
-          className="flex items-center gap-2 px-6 py-3 bg-[var(--accent)] hover:bg-[var(--accent-light)] text-white rounded-xl font-semibold transition-all shadow-lg active:scale-95 shadow-[var(--accent)]/10"
+          className="flex items-center gap-2 px-6 py-3 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white rounded font-semibold transition-all shadow"
           aria-label="New Project"
         >
           <Plus className="w-5 h-5" />
@@ -132,14 +127,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
           <div
             key={project.path}
             onClick={() => handleOpenProject(project.path)}
-            className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-[var(--accent)]/30 hover:bg-white/[0.08] transition-all cursor-pointer group flex flex-col h-full"
+            className="bg-[var(--bg-surface)] border border-[var(--border-default)] p-6 rounded hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] transition-all cursor-pointer group flex flex-col h-full"
           >
             <div className="flex justify-between items-start mb-4">
-              <div className="p-3 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] group-hover:scale-110 transition-transform">
+              <div className="p-3 rounded bg-[var(--bg-elevated)] text-[var(--accent-primary)] group-hover:scale-105 transition-transform">
                 <FileText className="w-6 h-6" />
               </div>
-              <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-[var(--text-muted)] uppercase tracking-wider">
-                {project.type === 'elemental-sketch' ? 'Elemental Sketch' : 'Electrical'}
+              <span className="text-[10px] font-bold px-2 py-1 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] uppercase tracking-wider">
+                {project.type === 'elemental-sketch' ? 'System Diagram' : 'Electrical'}
               </span>
             </div>
 
@@ -150,7 +145,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
               <span>{project.lastModified.toLocaleDateString()}</span>
             </div>
 
-            <div className="mt-auto flex items-center justify-between text-[var(--accent)] text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="mt-auto flex items-center justify-between text-[var(--accent-primary)] text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
               <span>Open project</span>
               <ChevronRight className="w-4 h-4" />
             </div>
@@ -158,10 +153,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
         ))}
 
         {projects.length === 0 && (
-          <div className="col-span-full py-32 flex flex-col items-center justify-center border-2 border-dashed border-white/5 rounded-3xl text-[var(--text-muted)]">
-            <FileText className="w-12 h-12 mb-4 opacity-10" />
+          <div className="col-span-full py-32 flex flex-col items-center justify-center border border-dashed border-[var(--border-default)] rounded text-[var(--text-muted)]">
+            <FileText className="w-12 h-12 mb-4 opacity-20" />
             <p className="text-lg font-medium">No projects yet</p>
-            <p className="text-sm">Click "New Project" to get started.</p>
+            <p className="text-sm">Click "New Project" to start building architectures.</p>
           </div>
         )}
       </div>

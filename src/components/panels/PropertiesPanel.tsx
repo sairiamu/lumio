@@ -13,13 +13,13 @@ export const PropertiesPanel: React.FC = () => {
 
   if (!selectedNode && !selectedEdge) {
     return (
-      <div className="w-64 h-full glass-panel border-y-0 border-r-0 rounded-none flex flex-col z-40">
-        <div className="p-4 border-b border-border flex items-center gap-2">
-          <Settings2 className="w-4 h-4 text-accent" />
-          <h2 className="font-sora font-semibold text-[13px] uppercase tracking-wider text-text">Properties</h2>
+      <div className="w-64 h-full bg-[var(--bg-surface)] border-l border-[var(--border-default)] flex flex-col z-40">
+        <div className="p-4 border-b border-[var(--border-default)] flex items-center gap-2">
+          <Settings2 className="w-4 h-4 text-[var(--accent-primary)]" />
+          <h2 className="font-sora font-semibold text-[13px] uppercase tracking-wider text-[var(--text-primary)]">Properties</h2>
         </div>
         <div className="p-4 flex flex-col gap-6 overflow-y-auto flex-1 min-h-0">
-          <div className="text-center py-10 text-text-muted text-[11px]">
+          <div className="text-center py-10 text-[var(--text-muted)] text-[11px]">
             Select an element to edit its properties
           </div>
         </div>
@@ -28,10 +28,10 @@ export const PropertiesPanel: React.FC = () => {
   }
 
   return (
-    <div className="w-64 h-full glass-panel border-y-0 border-r-0 rounded-none flex flex-col z-40">
-      <div className="p-4 border-b border-border flex items-center gap-2">
-        <Settings2 className="w-4 h-4 text-accent" />
-        <h2 className="font-sora font-semibold text-[13px] uppercase tracking-wider text-text">Properties</h2>
+    <div className="w-64 h-full bg-[var(--bg-surface)] border-l border-[var(--border-default)] flex flex-col z-40">
+      <div className="p-4 border-b border-[var(--border-default)] flex items-center gap-2">
+        <Settings2 className="w-4 h-4 text-[var(--accent-primary)]" />
+        <h2 className="font-sora font-semibold text-[13px] uppercase tracking-wider text-[var(--text-primary)]">Properties</h2>
       </div>
 
       <div className="p-4 flex flex-col gap-6 overflow-y-auto flex-1 min-h-0">
@@ -39,7 +39,7 @@ export const PropertiesPanel: React.FC = () => {
           <>
             <SemanticIdentity />
             <DynamicCatalogProperties />
-            <div className="h-px w-full bg-border/50 my-1" />
+            <div className="h-px w-full bg-[var(--border-default)] my-1" />
             <ColourPicker mode="node" />
           </>
         ) : (
