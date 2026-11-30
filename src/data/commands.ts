@@ -3,7 +3,7 @@ import {
   Undo2, Redo2, MousePointer2, Copy, ClipboardPaste, Trash2, Group, Ungroup,
   Layout, Maximize, Grid, Map, ZoomIn, ZoomOut, RefreshCcw,
   Square, Circle, Diamond, Type, CreditCard, Library,
-  Presentation, PanelRight, Moon, Palette, PenTool,
+  Presentation, PanelRight, SunMoon, Palette, PenTool,
   LucideIcon
 } from 'lucide-react';
 import { useCanvasStore } from '../store/canvasStore';
@@ -353,7 +353,7 @@ export const useCommandList = () => {
       id: 'toggle-dark-light',
       label: 'Toggle Dark/Light',
       description: 'Switch between dark and light themes',
-      icon: Moon,
+      icon: SunMoon,
       category: 'view',
       action: () => {
         const theme = store.currentTheme;

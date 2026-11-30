@@ -3,7 +3,7 @@ import * as Lucide from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { SHAPE_LIBRARY } from '../../data/shapeLibrary';
 import { ShapeLibraryItem } from '../../types';
-import { Plate, Lcd, Key } from '../../design/primitives';
+import { Plate, Lcd, Key, Bezel } from '../../design/primitives';
 
 export const ShapeLibrary: React.FC = () => {
   const {
@@ -143,11 +143,11 @@ export const ShapeLibrary: React.FC = () => {
           <div className="flex flex-col gap-4">
             {filteredCategories.map((category) => (
               <div key={category.id} className="flex flex-col gap-2">
-                <div className="sticky top-0 z-10 flex items-center justify-between bg-[var(--surface-raised)] py-1 px-2 -mx-2 border-y border-[var(--border-default)]">
-                  <span className="text-[9px] font-bold text-[var(--text-muted)] tracking-wider uppercase">
+                <div className="sticky top-0 z-10 flex items-center justify-between bg-[var(--surface-raised)] py-1.5 px-2 -mx-2 border-y border-[var(--border-default)] shadow-xs">
+                  <span className="text-[9px] font-bold text-[var(--text-muted)] tracking-wider uppercase font-mono">
                     {category.label}
                   </span>
-                  <span className="text-[9px] text-[var(--text-muted)] font-bold bg-[var(--surface-inset)] px-1.5 rounded">
+                  <span className="text-[9px] text-[var(--text-primary)] font-bold bg-[var(--surface-inset)] px-1.5 rounded-[var(--borderRadius-xs)] border border-[var(--border-subtle)]">
                     {category.shapes.length}
                   </span>
                 </div>
@@ -160,12 +160,12 @@ export const ShapeLibrary: React.FC = () => {
                         key={shape.id}
                         onClick={() => handleShapeSelect(shape)}
                         title={shape.label}
-                        className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-md)] transition-all hover:bg-[var(--surface-raised)] active:scale-95 border border-[var(--border-default)] hover:border-[var(--border-focus)] shadow-sm"
+                        className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-default)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
                       >
-                        <div className="text-[var(--text-muted)] group-hover:text-[var(--accent-blue-default)] transition-colors">
+                        <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent-blue-default)] transition-colors">
                           <Icon size={22} />
                         </div>
-                        <span className="text-[10px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors truncate w-full text-center px-0.5">
+                        <span className="text-[9px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors truncate w-full text-center px-0.5 font-medium">
                           {shape.label}
                         </span>
                       </button>
@@ -177,8 +177,8 @@ export const ShapeLibrary: React.FC = () => {
 
             {filteredCategories.length === 0 && (
               <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)] py-20">
-                <Lucide.SearchX size={24} className="mb-2 opacity-20" />
-                <p className="text-[10px]">No shapes found</p>
+                <Lucide.SearchX size={24} className="mb-2 opacity-40" />
+                <p className="text-[10px] font-mono uppercase tracking-wider">No shapes found</p>
               </div>
             )}
           </div>

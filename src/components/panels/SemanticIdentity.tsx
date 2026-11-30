@@ -16,6 +16,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { SemanticCategory, SemanticMetadata, SEMANTIC_CATEGORIES } from '../../types/semantic';
+import { Plate, Key } from '../../design/primitives';
 
 const SEMANTIC_ICONS: Record<SemanticCategory, React.ElementType> = {
   user: User,
@@ -116,37 +117,35 @@ export const SemanticIdentity: React.FC = () => {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 mb-1">
-        <div className="p-1.5 rounded-lg bg-accent/20 text-accent">
-          <Icon size={14} />
-        </div>
-        <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-text">
-          Semantic Identity
-        </h3>
+        <Plate className="flex items-center gap-2 w-full">
+          <Icon size={14} className="text-[var(--accent-blue-default)]" />
+          <span>Semantic Identity</span>
+        </Plate>
       </div>
 
-      <div className="flex flex-col gap-4 p-4 rounded-[var(--borderRadius-lg)] bg-[var(--surface-inset)] border border-[var(--border-subtle)]">
+      <div className="flex flex-col gap-4 p-3.5 rounded-[var(--borderRadius-lg)] bg-[var(--surface-inset)] border border-[var(--border-default)]">
         {/* Basic Info Grid */}
         <div className="grid grid-cols-[80px_1fr] gap-y-3 items-center">
-          <span className="text-[9px] font-black uppercase tracking-widest text-text-muted/50">Type</span>
+          <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] font-mono">Type</span>
           <div className="relative" ref={selectorRef}>
             <button
               onClick={() => setIsSelectorOpen(!isSelectorOpen)}
-              className="flex items-center gap-1.5 text-[11px] font-bold text-accent uppercase tracking-wider hover:opacity-80 transition-opacity"
+              className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--accent-blue-default)] uppercase tracking-wider hover:opacity-80 transition-opacity"
             >
               {SEMANTIC_DISPLAY_NAMES[category]}
               <ChevronDown size={10} className={`transition-transform ${isSelectorOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isSelectorOpen && (
-              <div className="absolute top-full left-0 mt-2 p-1.5 rounded-xl glass-panel border border-white/10 shadow-2xl z-[100] w-40 max-h-48 overflow-y-auto custom-scrollbar">
+              <div className="absolute top-full left-0 mt-2 p-1.5 rounded-[var(--borderRadius-xl)] bg-[var(--surface-panel)] border border-[var(--border-default)] shadow-[var(--elevation-3)] z-[100] w-44 max-h-48 overflow-y-auto custom-scrollbar">
                 {SEMANTIC_CATEGORIES.map((cat) => {
                   const CatIcon = SEMANTIC_ICONS[cat] || Box;
                   return (
                     <button
                       key={cat}
                       onClick={() => handleCategoryChange(cat)}
-                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[9px] font-bold uppercase transition-colors ${
-                        category === cat ? 'bg-accent text-white' : 'hover:bg-white/10 text-text-muted'
+                      className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--borderRadius-md)] text-[9px] font-bold uppercase transition-colors ${
+                        category === cat ? 'bg-[var(--accent-blue-default)] text-white' : 'hover:bg-[var(--surface-raised)] text-[var(--text-secondary)]'
                       }`}
                     >
                       <CatIcon size={12} />
@@ -158,45 +157,45 @@ export const SemanticIdentity: React.FC = () => {
             )}
           </div>
 
-          <span className="text-[9px] font-black uppercase tracking-widest text-text-muted/50">Stack</span>
+          <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] font-mono">Stack</span>
           <input
             type="text"
             value={tech || ''}
             onChange={handleTechChange}
             placeholder="e.g. React, Node.js"
-            className="bg-transparent border-none p-0 text-[11px] font-bold text-text outline-none placeholder:text-text-muted/30"
+            className="bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)] transition-colors"
           />
 
-          <span className="text-[9px] font-black uppercase tracking-widest text-text-muted/50">Env</span>
+          <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] font-mono">Env</span>
           <div className="flex gap-1">
             {(['development', 'staging', 'production', 'infrastructure'] as const).map((e) => (
               <button
                 key={e}
                 onClick={() => handleEnvChange(env === e ? undefined : e)}
                 title={e}
-                className={`w-6 h-5 rounded-md text-[7px] font-black uppercase transition-all border flex items-center justify-center ${
+                className={`w-6 h-5 rounded-[var(--borderRadius-xs)] text-[7px] font-black uppercase transition-all border flex items-center justify-center ${
                   env === e
-                    ? 'bg-accent border-accent text-white shadow-lg shadow-accent/20'
-                    : 'bg-white/5 border-transparent text-text-muted hover:bg-white/10'
+                    ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                    : 'bg-[var(--surface-panel)] border-[var(--border-default)] text-[var(--text-muted)] hover:bg-[var(--surface-raised)]'
                 }`}
               >
                 {e.slice(0, 1)}
               </button>
             ))}
-            {!env && <span className="text-[8px] text-text-muted/40 italic ml-1 self-center">None</span>}
+            {!env && <span className="text-[8px] text-[var(--text-muted)] italic ml-1 self-center">None</span>}
           </div>
         </div>
 
         {/* Description Field */}
-        <div className="flex flex-col gap-2 pt-3 border-t border-white/5">
-          <label className="text-[9px] font-black uppercase tracking-widest text-text-muted/50">
+        <div className="flex flex-col gap-2 pt-3 border-t border-[var(--border-subtle)]">
+          <label className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] font-mono">
             Description
           </label>
           <textarea
             value={description || ''}
             onChange={handleDescriptionChange}
             placeholder="What does this component do?"
-            className="w-full bg-void/30 border border-white/5 rounded-xl px-3 py-2 text-[10px] text-text-muted leading-relaxed placeholder:text-text-muted/30 focus:outline-none focus:border-accent/30 transition-colors resize-none h-16 custom-scrollbar"
+            className="w-full bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] px-2.5 py-2 text-[10px] text-[var(--text-primary)] leading-relaxed placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-colors resize-none h-16 custom-scrollbar"
           />
         </div>
       </div>

@@ -16,7 +16,7 @@ Tokens flow downward hierarchically:
 - **Primitive Tokens**: Color ramps (blue, yellow, neutral, status), spacing (4px scale), radius (`xs`, `sm`, `md`, `lg`, `xl`, `full`), typography (`Inter`, `JetBrains Mono`), z-index, durations.
 - **Semantic Tokens**: Surfaces (`canvas`, `panel`, `raised`, `inset`, `overlay`), borders (`subtle`, `default`, `strong`, `focus`), text (`primary`, `secondary`, `muted`, `on-accent`, `link`), accents, and category tints/bands.
 - **Material & Instrument Tokens**: Physical elevation layers (`elevation.0..4`), bezels, keys, wells, etched text, LCD displays, LEDs, jacks, cables, and paper textures.
-- **Component Tokens**: Mappings for nodes, edges, handles, panels, toolbars, inspector, and simulation heat scales.
+- **Component Tokens**: Mappings for nodes, edges, handles, panels, toolbars, Shape Library, Command Palette, inspector, and simulation heat scales.
 
 ---
 
@@ -39,6 +39,11 @@ Tokens flow downward hierarchically:
 | `Badge` | `variant` (success/warning/danger/info) | Rest | Status and tag indicators. |
 | `Divider` | `orientation` (horizontal/vertical) | Rest | Structural separators. |
 | `ScrollArea` | `children` | Scrollable | Custom styled scrollable container. |
+| `Key` | `active`, `pressed`, `children` | Rest, Hover, Active | Raised physical instrument key with yellow lamp indicator. |
+| `Lcd` | `value`, `label` | Rest | Inset instrument display well with tabular mono digits. |
+| `Led` | `color`, `glow` | On, Off | Status lens with radial gradient and glow. |
+| `Plate` | `children` | Rest | Etched label plate for rack units and section headings. |
+| `Bezel` | `children` | Rest | Raised container frame (`e3`, radius `xl`). |
 
 ---
 

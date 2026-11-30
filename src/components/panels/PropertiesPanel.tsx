@@ -13,7 +13,7 @@ export const PropertiesPanel: React.FC = () => {
   const selectedEdge = edges.find((e) => selectedEdgeIds.includes(e.id));
 
   return (
-    <Panel elevation={2} className="w-full h-full rounded-none border-0 border-l border-[var(--border-default)] flex flex-col min-h-0 nowheel nopan nodrag">
+    <Panel elevation={2} className="w-full h-full rounded-[var(--borderRadius-none)] border-0 border-l border-[var(--border-default)] flex flex-col min-h-0 nowheel nopan nodrag bg-[var(--surface-panel)]">
       <div className="sticky top-0 z-20 bg-[var(--surface-panel)] border-b border-[var(--border-default)] p-3">
         <Plate className="flex items-center gap-2">
           <Settings2 size={14} />
@@ -21,10 +21,10 @@ export const PropertiesPanel: React.FC = () => {
         </Plate>
       </div>
 
-      <ScrollArea className="p-4 flex flex-col gap-6 flex-1 min-h-0 overflow-y-auto">
+      <ScrollArea className="p-4 flex flex-col gap-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
         {!selectedNode && !selectedEdge ? (
-          <div className="text-center py-10 text-[var(--text-muted)] text-[11px]">
-            Select an element to edit its properties
+          <div className="text-center py-12 text-[var(--text-muted)] text-[11px] font-mono uppercase tracking-wider">
+            Select an element to inspect
           </div>
         ) : selectedNode ? (
           <>

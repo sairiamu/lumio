@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { Plate, Key } from '../../design/primitives';
 
 const PRESET_COLORS = [
   '#7EB8F7', '#B48EF7', '#6EDBB4', '#F7A97E', '#F78EBF',
@@ -170,16 +171,16 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
   return (
     <div className="flex flex-col gap-4">
       {mode === 'node' && (
-        <div className="grid grid-cols-2 rounded-xl overflow-hidden border border-border bg-white/5 text-[11px]">
+        <div className="grid grid-cols-2 rounded-[var(--borderRadius-md)] overflow-hidden border border-[var(--border-default)] bg-[var(--surface-inset)] text-[11px]">
           {COLOR_TABS.map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`py-2 text-sm font-semibold transition ${
+              className={`py-1.5 text-xs font-semibold uppercase tracking-wider transition ${
                 activeTab === tab
-                  ? 'bg-accent text-white'
-                  : 'bg-panel text-text hover:bg-white/10'
+                  ? 'bg-[var(--accent-blue-default)] text-white shadow-xs'
+                  : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
               {tab === 'fill' ? 'Fill' : 'Stroke'}
@@ -189,9 +190,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
       )}
 
       {mode === 'edge' && (
-        <label className="block text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted mb-[-8px]">
-          Line Colour
-        </label>
+        <Plate className="w-full">Line Colour</Plate>
       )}
 
       <div className="grid grid-cols-6 gap-2">
@@ -200,9 +199,9 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
             key={color}
             type="button"
             onClick={() => handleSwatchSelect(color)}
-            className={`h-7 w-7 rounded-xl transition-transform duration-150 ${
+            className={`h-7 w-7 rounded-[var(--borderRadius-md)] transition-transform duration-150 border border-[var(--border-default)] ${
               isSelectedSwatch(color)
-                ? 'ring-2 ring-offset-1 ring-accent'
+                ? 'ring-2 ring-offset-1 ring-[var(--accent-blue-default)] scale-105'
                 : 'hover:scale-110'
             }`}
             style={{ backgroundColor: color }}
@@ -212,15 +211,13 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
       </div>
 
       <div className="flex items-end gap-3">
-        <div className="rounded-2xl bg-linear-to-br from-accent/70 via-white/10 to-accent/40 p-px">
-          <button
-            type="button"
-            onClick={openColorInput}
-            className="min-w-23 rounded-2xl bg-panel px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-text transition hover:border-white/20"
-          >
-            Custom
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={openColorInput}
+          className="rounded-[var(--borderRadius-sm)] bg-[var(--surface-raised)] border border-[var(--border-default)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)] transition hover:border-[var(--border-focus)] shadow-xs"
+        >
+          Custom
+        </button>
 
         <input
           ref={colorInputRef}
@@ -230,20 +227,20 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
           className="sr-only"
         />
 
-        <div className="flex-1 rounded-2xl border border-border bg-white/5 px-3 py-2">
-          <label className="block text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted">Hex</label>
+        <div className="flex-1 rounded-[var(--borderRadius-sm)] border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1">
+          <label className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] font-mono">Hex</label>
           <input
             type="text"
             value={activeHex}
             onChange={(event) => handleHexChange(event.target.value)}
-            className="mt-1 w-full bg-transparent text-[13px] font-mono text-text outline-none placeholder:text-text-muted"
+            className="mt-0.5 w-full bg-transparent text-[12px] font-mono text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
             placeholder="#000000"
           />
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-white/5 p-3">
-        <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-text-muted">
+      <div className="rounded-[var(--borderRadius-md)] border border-[var(--border-default)] bg-[var(--surface-inset)] p-3">
+        <div className="mb-2 flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] font-mono">
           <span>Opacity</span>
           <span>{activeOpacity}%</span>
         </div>
@@ -254,7 +251,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
           step={1}
           value={activeOpacity}
           onChange={(event) => handleOpacityChange(Number(event.target.value))}
-          className="w-full accent-accent"
+          className="w-full accent-[var(--accent-blue-default)] cursor-pointer"
         />
       </div>
     </div>
