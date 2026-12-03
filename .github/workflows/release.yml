@@ -42,6 +42,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -61,7 +62,14 @@ jobs:
             pkg-config
 
       - name: Install frontend deps
-        run: npm install
+        run: npm ci
+
+      - name: Check updater pubkey
+        run: |
+          if grep -q "REPLACE_WITH_NEW_PUBKEY" src-tauri/tauri.conf.json; then
+            echo "Error: TAURI_SIGNING_PUBLIC_KEY is still set to placeholder REPLACE_WITH_NEW_PUBKEY. Please configure the real public key in src-tauri/tauri.conf.json before releasing."
+            exit 1
+          fi
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0
@@ -99,6 +107,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: Create latest.json update manifest
         run: |
