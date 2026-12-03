@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Tauri keys and private data
+~
+*.key
+!*.key.pub
