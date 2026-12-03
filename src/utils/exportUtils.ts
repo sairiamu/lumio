@@ -1,10 +1,9 @@
-import { toPng, toSvg } from 'html-to-image';
-import { jsPDF } from 'jspdf';
 import { useCanvasStore } from '../store/canvasStore';
 import { Node, Edge } from '@xyflow/react';
 import { NodeData, EdgeData, Stroke, ShapeStyle, ProjectMetadata } from '../types';
 
 export async function exportPNG(): Promise<Uint8Array> {
+  const { toPng } = await import('html-to-image');
   const node = document.querySelector('.react-flow__viewport') as HTMLElement;
   if (!node) throw new Error('Viewport element not found');
 
@@ -31,6 +30,7 @@ export async function exportPNG(): Promise<Uint8Array> {
 }
 
 export async function exportSVG(): Promise<Uint8Array> {
+  const { toSvg } = await import('html-to-image');
   const node = document.querySelector('.react-flow') as HTMLElement;
   if (!node) throw new Error('Canvas not found');
 
@@ -163,6 +163,9 @@ export function buildProjectJSON(): string {
 }
 
 export async function exportPDF(): Promise<Uint8Array> {
+  const { toPng } = await import('html-to-image');
+  const { jsPDF } = await import('jspdf');
+
   const node = document.querySelector('.react-flow__viewport') as HTMLElement;
   if (!node) throw new Error('Canvas not found');
 
@@ -201,6 +204,7 @@ export async function exportPDF(): Promise<Uint8Array> {
 }
 
 export async function copyCanvasToClipboard(): Promise<void> {
+  const { toPng } = await import('html-to-image');
   const node = document.querySelector('.react-flow__viewport') as HTMLElement;
   if (!node) throw new Error('Canvas not found');
 
