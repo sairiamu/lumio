@@ -2,7 +2,9 @@ name: PR Check
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, chore/repo-hygiene]
+  push:
+    branches: [main, develop, chore/repo-hygiene]
 
 jobs:
   typecheck:
@@ -12,7 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm install
+          cache: 'npm'
+      - run: npm ci
       - run: npx tsc --noEmit
 
   lint:
@@ -20,9 +23,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - run: npm install
-      - run: npx eslint src/ --max-warnings 0
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run test
+
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
 
   rust-check:
     runs-on: ubuntu-22.04
