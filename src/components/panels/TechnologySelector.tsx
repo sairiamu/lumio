@@ -21,23 +21,9 @@ export const TechnologySelector: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (!selectedNode) return null;
-
-  const currentSemantic = selectedNode.data.semantic;
+  const currentSemantic = selectedNode?.data.semantic;
   const currentCategory = currentSemantic?.category || 'generic';
   const currentTech = currentSemantic?.metadata?.technology || '';
-
-  const handleTechChange = (tech: string) => {
-    updateNodeData(selectedNode.id, {
-      semantic: {
-        category: currentCategory,
-        metadata: {
-          ...(currentSemantic?.metadata || {}),
-          technology: tech
-        }
-      }
-    });
-  };
 
   const { recommended, other } = useMemo(() => {
     const categoryTechs = CATEGORY_TECH_MAP[currentCategory as SemanticCategory] || [];
@@ -53,6 +39,20 @@ export const TechnologySelector: React.FC = () => {
 
     return { recommended: filteredRecommended, other: filteredOther };
   }, [currentCategory, filter]);
+
+  if (!selectedNode) return null;
+
+  const handleTechChange = (tech: string) => {
+    updateNodeData(selectedNode.id, {
+      semantic: {
+        category: currentCategory,
+        metadata: {
+          ...(currentSemantic?.metadata || {}),
+          technology: tech
+        }
+      }
+    });
+  };
 
   return (
     <div className="flex flex-col gap-3" ref={containerRef}>

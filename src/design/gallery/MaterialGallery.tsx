@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { Key, Lcd, Led, Plate, Bezel } from '../primitives';
 
 export const MaterialGallery: React.FC = () => {
-  if (!import.meta.env.DEV) {
-    return null;
-  }
-
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [fxMode, setFxMode] = useState<'default' | 'lite'>('default');
   const [activeKey, setActiveKey] = useState(true);
+
+  if (!import.meta.env.DEV) {
+    return null;
+  }
 
   return (
     <div
