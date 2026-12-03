@@ -1,9 +1,9 @@
 import {
-  FilePlus, FolderOpen, Save, Share2, FileCode, FileImage, FileText,
+  FilePlus, FolderOpen, Save, FileCode, FileImage, FileText,
   Undo2, Redo2, MousePointer2, Copy, ClipboardPaste, Trash2, Group, Ungroup,
   Layout, Maximize, Grid, Map, ZoomIn, ZoomOut, RefreshCcw,
   Square, Circle, Diamond, Type, CreditCard, Library,
-  Presentation, PanelRight, SunMoon, Palette, PenTool,
+  PanelRight, SunMoon, Palette, PenTool,
   LucideIcon
 } from 'lucide-react';
 import { useCanvasStore } from '../store/canvasStore';
@@ -89,14 +89,6 @@ export const useCommandList = () => {
       icon: FileText,
       category: 'file',
       action: () => { handlePDFExport(); }
-    },
-    {
-      id: 'share-project',
-      label: 'Share Project',
-      description: 'Invite others to collaborate',
-      icon: Share2,
-      category: 'file',
-      action: () => { store.setShareModalOpen(true); }
     },
 
     // EDIT
@@ -318,6 +310,7 @@ export const useCommandList = () => {
       label: 'Add Card',
       description: 'Insert a rich information card',
       icon: CreditCard,
+      shortcut: 'K',
       category: 'shape',
       action: () => { store.setCurrentTool('card'); }
     },
@@ -332,15 +325,6 @@ export const useCommandList = () => {
     },
 
     // VIEW
-    {
-      id: 'toggle-presentation',
-      label: 'Toggle Presentation Mode',
-      description: 'Switch to full-screen focus view',
-      icon: Presentation,
-      shortcut: 'F11',
-      category: 'view',
-      action: () => { store.togglePresentationMode(); }
-    },
     {
       id: 'toggle-properties',
       label: 'Toggle Properties Panel',

@@ -2,18 +2,14 @@ import React, { useState, useEffect, useCallback } from "react";
 import ReactDOM from "react-dom/client";
 import { ReactFlowProvider } from "@xyflow/react";
 import App, { markSplashAsShown } from "./App";
-import { ShareViewer } from "./pages/ShareViewer";
-import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { SplashScreen } from "./components/shell/SplashScreen";
-import { V2_ENABLED } from "./config";
 import { ensureProjectsDir } from "./utils/projectDir";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import "./index.css";
 
 const V2Shell: React.FC = () => {
   const [showSplash, setShowSplash] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [projectSelected, setProjectSelected] = useState(false);
 
   useEffect(() => {
@@ -38,10 +34,6 @@ const V2Shell: React.FC = () => {
     return <SplashScreen onAnimationEnd={handleSplashEnd} />;
   }
 
-  if (!isAuthenticated) {
-    return <Login onAuthenticated={() => setIsAuthenticated(true)} />;
-  }
-
   if (!projectSelected) {
     return <Dashboard onProjectSelected={() => setProjectSelected(true)} />;
   }
@@ -50,15 +42,9 @@ const V2Shell: React.FC = () => {
 };
 
 const Main: React.FC = () => {
-  const isSharePage = window.location.hash.length > 50;
-
-  if (isSharePage) {
-    return <ShareViewer />;
-  }
-
   return (
     <ReactFlowProvider>
-      {V2_ENABLED ? <V2Shell /> : <App />}
+      <V2Shell />
     </ReactFlowProvider>
   );
 };

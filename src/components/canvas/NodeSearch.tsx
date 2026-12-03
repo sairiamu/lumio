@@ -8,7 +8,6 @@ export const NodeSearch: React.FC = () => {
     searchQuery,
     setSearchQuery,
     searchResults,
-    isPresentationMode,
     isSearchOpen,
     setIsSearchOpen
   } = useCanvasStore();
@@ -43,7 +42,7 @@ export const NodeSearch: React.FC = () => {
     }
   };
 
-  if (!isSearchOpen || isPresentationMode) return null;
+  if (!isSearchOpen) return null;
 
   return (
     <div className="absolute top-6 left-1/2 -translate-x-1/2 z-[100] w-[320px] animate-in fade-in slide-in-from-top-4 duration-300">

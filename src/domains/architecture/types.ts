@@ -22,7 +22,6 @@ export interface ArchitectureModelV2 {
   freehandStrokes: Stroke[];
   cloudExtensions?: Record<string, CloudExtension>;
   simulationConfig?: SimulationConfig;
-  projectType?: 'elemental-sketch' | 'electrical';
 }
 
 export type ArchitectureModel = ArchitectureModelV2;

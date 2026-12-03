@@ -22,7 +22,7 @@ export const ToolButton: React.FC<ToolButtonProps> = ({
       active={isActive}
       onClick={onClick}
       title={`${label}${shortcut ? ` (${shortcut})` : ''}`}
-      className="w-10 h-10 p-0 flex items-center justify-center rounded-[var(--borderRadius-md)]"
+      className="w-9 h-9 p-0 flex items-center justify-center rounded-[var(--borderRadius-md)] focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] transition-all duration-100"
     >
       <Icon size={18} />
     </Key>

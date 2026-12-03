@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useReactFlow } from '@xyflow/react';
-import { Waypoints, Presentation, Trash2, Group, Ungroup, ZoomIn, LayoutDashboard } from 'lucide-react';
+import { Waypoints, Group, Ungroup, ZoomIn, LayoutDashboard } from 'lucide-react';
 import { autoLayout, autoLayoutSelected } from '../../utils/layoutUtils';
 
 interface ContextMenuProps {
@@ -21,8 +21,6 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
     updateNodeData,
     trackedNodeId,
     setTrackedNodeId,
-    addToStepNodes,
-    clearStepNodes,
     selectedNodeIds,
     groupSelectedNodes,
     ungroupSelectedNodes
@@ -36,193 +34,158 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
   useEffect(() => {
     if (!visible) return;
 
-    // check clipboard for a copied node
     (async () => {
       try {
         const text = await navigator.clipboard.readText();
-        if (!text) {
-          setHasPaste(false);
-          return;
-        }
-        const parsed = JSON.parse(text);
-        // basic heuristic: object with type and data
-        if (parsed && (parsed.type || parsed.data)) {
-          setHasPaste(true);
-        } else {
-          setHasPaste(false);
-        }
+        setHasPaste(text.includes('lumio') || text.startsWith('[') || text.startsWith('{'));
       } catch {
-        setHasPaste(false);
+        setHasPaste(true); // fallback
       }
     })();
-  }, [visible]);
 
-  useEffect(() => {
-    if (!visible) return;
-    // clamp position after mount so menu doesn't overflow
-    requestAnimationFrame(() => {
-      const el = ref.current;
-      if (!el) return;
+    const el = ref.current;
+    if (el) {
       const rect = el.getBoundingClientRect();
-      const pageW = window.innerWidth;
-      const pageH = window.innerHeight;
-      let left = x;
-      let top = y;
-      if (left + rect.width > pageW - 8) left = Math.max(8, pageW - rect.width - 8);
-      if (top + rect.height > pageH - 8) top = Math.max(8, pageH - rect.height - 8);
-      setClampedPos({ left, top });
-    });
+      const parent = el.offsetParent as HTMLElement;
+      const parentWidth = parent ? parent.clientWidth : window.innerWidth;
+      const parentHeight = parent ? parent.clientHeight : window.innerHeight;
+
+      let finalLeft = x;
+      let finalTop = y;
+
+      if (x + rect.width > parentWidth) {
+        finalLeft = parentWidth - rect.width - 10;
+      }
+      if (y + rect.height > parentHeight) {
+        finalTop = parentHeight - rect.height - 10;
+      }
+
+      setClampedPos({ left: Math.max(10, finalLeft), top: Math.max(10, finalTop) });
+    }
   }, [visible, x, y]);
 
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const handleClick = (e: MouseEvent) => {
-      const el = ref.current;
-      if (el && !el.contains(e.target as Node)) {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
         onClose();
       }
     };
-
     if (visible) {
-      window.addEventListener('keydown', handleKey);
-      window.addEventListener('click', handleClick);
+      document.addEventListener('mousedown', handleClickOutside);
     }
     return () => {
-      window.removeEventListener('keydown', handleKey);
-      window.removeEventListener('click', handleClick);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [visible, onClose]);
 
   const close = () => onClose();
 
   const handleDuplicate = () => {
-    if (!targetNodeId) return;
-    const node = nodes.find((n) => n.id === targetNodeId);
-    if (!node) return;
-    const newNode = {
-      ...node,
-      id: `node_${Date.now()}`,
-      position: { x: (node.position as any).x + 24, y: (node.position as any).y + 24 },
-    } as any;
-    setNodes([...nodes, newNode]);
-    close();
-  };
-
-  const handleTrackRelations = () => {
-    if (!targetNodeId) return;
-    if (trackedNodeId === targetNodeId) {
-      setTrackedNodeId(null);
-    } else {
-      setTrackedNodeId(targetNodeId);
+    if (targetNodeId) {
+      const target = nodes.find(n => n.id === targetNodeId);
+      if (target) {
+        useCanvasStore.getState().pushHistory();
+        const newId = `node_${Date.now()}`;
+        const newNode = {
+          ...target,
+          id: newId,
+          position: { x: target.position.x + 30, y: target.position.y + 30 },
+          selected: false,
+        };
+        setNodes([...nodes, newNode]);
+      }
     }
-    close();
-  };
-
-  const handleEditProperties = () => {
-    if (!targetNodeId) return;
-    // mark the node as selected and open properties (PropertiesPanel reads selectedNodeIds)
-    const updated = nodes.map((n) => ({ ...n, selected: n.id === targetNodeId }));
-    // set nodes and selectedNodeIds together
-    useCanvasStore.setState({ nodes: updated, selectedNodeIds: [targetNodeId] });
-    // try to focus properties panel if present
-    const panel = document.querySelector('.glass-panel');
-    (panel as HTMLElement | null)?.focus?.();
-    close();
-  };
-
-  const handleOpenColour = () => {
-    if (!targetNodeId) return;
-    const node = nodes.find((n) => n.id === targetNodeId);
-    setTempColour((node?.data?.clayColor as string) || 'var(--accent-light)');
-    setShowColourPicker(true);
-  };
-
-  const applyColour = () => {
-    if (!targetNodeId) return;
-    updateNodeData(targetNodeId, { clayColor: tempColour });
-    setShowColourPicker(false);
     close();
   };
 
   const handleDelete = () => {
-    if (!targetNodeId) return;
-    const node = nodes.find((n) => n.id === targetNodeId);
-    if (!node) return;
-    const edgesToDelete = edges.filter((e) => e.source === targetNodeId || e.target === targetNodeId);
-    deleteElements({ nodes: [node], edges: edgesToDelete });
-    // remove from store
-    const newNodes = nodes.filter((n) => n.id !== targetNodeId);
-    const newEdges = edges.filter((e) => e.source !== targetNodeId && e.target !== targetNodeId);
-    useCanvasStore.setState({ nodes: newNodes, edges: newEdges, selectedNodeIds: [] });
-    close();
-  };
-
-  const handlePaste = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      const parsed = JSON.parse(text);
-      if (!parsed) return;
-      // basic node paste: reuse type/data and position at center
-      const newNode = {
-        ...parsed,
-        id: `node_${Date.now()}`,
-        position: { x: window.innerWidth / 2 - 100, y: window.innerHeight / 2 - 40 },
-      } as any;
-      setNodes([...nodes, newNode]);
-      close();
-    } catch {
-      // ignore
+    if (targetNodeId) {
+      const target = nodes.find(n => n.id === targetNodeId);
+      const targetEdges = edges.filter(e => e.source === targetNodeId || e.target === targetNodeId);
+      if (target) {
+        deleteElements({ nodes: [target], edges: targetEdges });
+        useCanvasStore.getState().deleteSelectedNodes();
+      }
     }
-  };
-
-  const handleSelectAll = () => {
-    const allIds = nodes.map((n) => n.id);
-    const updated = nodes.map((n) => ({ ...n, selected: true }));
-    useCanvasStore.setState({ nodes: updated, selectedNodeIds: allIds });
     close();
   };
 
-  const handleFitView = () => {
-    fitView();
+  const handleZoomToNode = () => {
+    if (targetNodeId) {
+      const target = nodes.find(n => n.id === targetNodeId);
+      if (target) {
+        fitView({ nodes: [target], duration: 500, padding: 0.4 });
+      }
+    }
+    close();
+  };
+
+  const handleAutoLayoutSelected = () => {
+    useCanvasStore.getState().pushHistory();
+    const ids = selectedNodeIds.length > 0 ? selectedNodeIds : (targetNodeId ? [targetNodeId] : []);
+    if (ids.length > 0) {
+      const laid = autoLayoutSelected(nodes, edges, ids, useCanvasStore.getState().preferredLayoutDirection, useCanvasStore.getState().currentLayoutPreset);
+      setNodes(laid as any);
+      setTimeout(() => {
+        const selNodes = laid.filter(n => ids.includes(n.id));
+        fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
+      }, 50);
+    }
     close();
   };
 
   const handleAutoLayout = () => {
-    const { preferredLayoutDirection, currentLayoutPreset, pushHistory } = useCanvasStore.getState();
-    pushHistory();
-    const laid = autoLayout(nodes, edges, preferredLayoutDirection, currentLayoutPreset);
+    useCanvasStore.getState().pushHistory();
+    const laid = autoLayout(nodes, edges, useCanvasStore.getState().preferredLayoutDirection, useCanvasStore.getState().currentLayoutPreset);
     setNodes(laid as any);
     setTimeout(() => fitView({ padding: 0.25, duration: 400 }), 50);
     close();
   };
 
-  const handleAutoLayoutSelected = () => {
-    const { preferredLayoutDirection, currentLayoutPreset, pushHistory } = useCanvasStore.getState();
-    pushHistory();
-    const ids = selectedNodeIds && selectedNodeIds.length > 0 ? selectedNodeIds : (targetNodeId ? [targetNodeId] : []);
-    if (ids.length === 0) return;
-    const laid = autoLayoutSelected(nodes, edges, ids, preferredLayoutDirection, currentLayoutPreset);
-    setNodes(laid as any);
-    setTimeout(() => {
-      const selNodes = laid.filter(n => ids.includes(n.id));
-      fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
-    }, 50);
-    close();
-  };
-
-  const handleZoomToNode = () => {
-    if (!targetNodeId) return;
-    const node = nodes.find(n => n.id === targetNodeId);
-    if (node) {
-      fitView({ nodes: [node], duration: 800, padding: 0.5 });
+  const handleTrackRelations = () => {
+    if (targetNodeId) {
+      setTrackedNodeId(trackedNodeId === targetNodeId ? null : targetNodeId);
     }
     close();
   };
 
+  const handleEditProperties = () => {
+    if (targetNodeId) {
+      useCanvasStore.getState().setSelectedNodeIds([targetNodeId]);
+      useCanvasStore.getState().setIsPanelOpen(true);
+    }
+    close();
+  };
+
+  const handleOpenColour = () => {
+    setShowColourPicker(true);
+  };
+
+  const applyColour = () => {
+    if (targetNodeId) {
+      updateNodeData(targetNodeId, { accentColor: tempColour, clayColorOverride: tempColour });
+    }
+    setShowColourPicker(false);
+    close();
+  };
+
+  const handleSelectAll = () => {
+    useCanvasStore.getState().selectAll();
+    close();
+  };
+
+  const handleFitView = () => {
+    fitView({ duration: 400, padding: 0.25 });
+    close();
+  };
+
+  const handlePaste = () => {
+    useCanvasStore.getState().paste();
+    close();
+  };
+
   const handleSaveAsTemplate = () => {
-    const name = window.prompt('Enter template name:');
+    const name = prompt('Enter template name:', 'Custom Architecture Template');
     if (name) {
       const newTemplate = {
         id: `custom_${Date.now()}`,
@@ -235,18 +198,6 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
       };
       useCanvasStore.getState().addCustomTemplate(newTemplate);
     }
-    close();
-  };
-
-  const handleAddToPresentation = () => {
-    if (targetNodeId) {
-      addToStepNodes(targetNodeId);
-    }
-    close();
-  };
-
-  const handleClearPresentation = () => {
-    clearStepNodes();
     close();
   };
 
@@ -296,13 +247,6 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
           </button>
           <button
             className="flex items-center gap-2 text-left px-3 py-2 hover:bg-white/10 rounded transition-colors"
-            onClick={handleAddToPresentation}
-          >
-            <Presentation size={16} className="text-accent" />
-            Add to Presentation
-          </button>
-          <button
-            className="flex items-center gap-2 text-left px-3 py-2 hover:bg-white/10 rounded transition-colors"
             onClick={handleZoomToNode}
           >
             <ZoomIn size={16} className="text-accent" />
@@ -339,13 +283,6 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
           >
             <LayoutDashboard size={16} />
             Auto Layout
-          </button>
-          <button
-            className="flex items-center gap-2 text-left px-3 py-2 hover:bg-white/10 rounded transition-colors text-danger"
-            onClick={handleClearPresentation}
-          >
-            <Trash2 size={16} />
-            Clear Presentation Order
           </button>
           <div className="my-1 border-t border-border" />
           <button className="text-left px-3 py-2 hover:bg-white/10 rounded transition-colors text-accent font-medium" onClick={handleSaveAsTemplate}>Save as Template</button>

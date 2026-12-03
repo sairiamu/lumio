@@ -169,7 +169,6 @@ describe('Lumio Semantic Metadata', () => {
     const originalProject: LumioProject = {
       version: LUMIO_PROJECT_VERSION,
       projectName: 'Architecture Schema',
-      projectType: 'elemental-sketch',
       exportedAt: new Date().toISOString(),
       nodes: [
         {

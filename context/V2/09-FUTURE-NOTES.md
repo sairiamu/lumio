@@ -1,3 +1,5 @@
+> **SUPERSEDED**: Replaced by final AI Engineering Workbench product direction.
+
 # Notes for a Future "KiCad / Agentic Circuit Design" Stage — NOT ACTIONABLE NOW
 
 Not a task. Read-only context so Stage 6's data model doesn't need revisiting later.

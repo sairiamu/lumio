@@ -1,3 +1,5 @@
+> **SUPERSEDED**: Replaced by final AI Engineering Workbench product direction.
+
 # Stage 3 — Themes: 10 → Dark + Light
 
 ## Read First

@@ -1,27 +1,21 @@
-# Lumio — Illuminate Your Ideas
-Visual Communication & Presentation Platform for Educators and Teams
+# Lumio — AI Engineering Workbench
 
 ## What It Is
-A desktop-first visual planning and diagramming tool built with React + Vite + Tauri.
-Users design system diagrams, app flows, teaching content, and wireframes on a canvas,
-then export clean SVG or self-contained HTML files.
+Lumio is a desktop-first professional system-design and system-simulation tool for cloud architects and software engineers. Local-first, offline-capable, zero auth, and zero mobile.
 
 ## Core Philosophy
 - AI-written codebase: every file must be self-explanatory and modular
-- No backend complexity: pure frontend + Tauri for native shell
-- Beautiful by default: glassmorphism panels + claymorphism shapes
+- No backend complexity: pure frontend + Tauri v2 for native desktop shell
+- Beautiful by default: skeuomorphic surfaces with consistent rounded corners (Drafting Desk palette: orange, white, GitHub blue)
 - Fast to use: keyboard shortcuts, snap-to-grid, intuitive tools
 
 ## Target Users
-- Developers sketching system architecture
-- Teachers designing visual lesson content
-- Product managers mapping app flows
-- Anyone who wants a beautiful, exportable diagram
-
-## Time Budget
-Built in ~3 hours of AI-assisted coding sprints.
+- Cloud architects designing enterprise infrastructure
+- Software engineers mapping system topologies
+- Anyone requiring a professional, exportable system design workbench
 
 ## Export Targets
 - SVG (vector, scalable)
+- PNG / PDF
 - Self-contained HTML (single file, shareable)
-- JSON (save/load project state)
+- JSON (`.lumio.json` project state)

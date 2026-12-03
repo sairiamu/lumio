@@ -1,3 +1,5 @@
+> **SUPERSEDED**: Replaced by final AI Engineering Workbench product direction.
+
 # Stage 2 — New Project: Type Selection
 
 ## Read First

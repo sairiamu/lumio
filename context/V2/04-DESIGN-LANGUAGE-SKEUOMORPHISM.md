@@ -1,3 +1,5 @@
+> **SUPERSEDED**: Replaced by final AI Engineering Workbench product direction.
+
 # Stage 4 — Design Spec: Skeuomorphism (Doc Only, No Code)
 
 ## Read First

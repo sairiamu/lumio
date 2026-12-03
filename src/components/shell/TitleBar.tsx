@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   FolderOpen,
-  Save, Clock, ChevronDown, Layout, Monitor, Search, Grid3X3, HelpCircle, RefreshCcw,
+  Save, Clock, ChevronDown, Layout, Search, Grid3X3, HelpCircle, RefreshCcw,
   Minus, Maximize2, Minimize2, X
 } from 'lucide-react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -20,8 +20,6 @@ export const TitleBar: React.FC = () => {
     isHelpModalOpen,
     recentProjects,
     setTemplateModalOpen,
-    togglePresentationMode,
-    isPresentationMode,
     toggleCommandPalette,
     toggleGrid,
     isGridEnabled
@@ -33,6 +31,8 @@ export const TitleBar: React.FC = () => {
   const fileMenuRef = useRef<HTMLDivElement>(null);
   const helpMenuRef = useRef<HTMLDivElement>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     appWindow.isMaximized().then(setIsMaximized);
@@ -90,12 +90,41 @@ export const TitleBar: React.FC = () => {
     }
   };
 
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(false);
+    try {
+      const success = await saveProject(projectName);
+      if (!success) {
+        setSaveError(true);
+      }
+    } catch {
+      setSaveError(true);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const getLedStatus = () => {
+    if (isSaving) return 'blue';
+    if (saveError) return 'error';
+    if (isDirty) return 'warn';
+    return 'ok';
+  };
+
+  const getLedLabel = () => {
+    if (isSaving) return 'Saving...';
+    if (saveError) return 'Error';
+    if (isDirty) return 'Unsaved';
+    return 'Saved';
+  };
+
   return (
     <div data-flush className="h-10 bg-[var(--surface-raised)] border-b border-[var(--border-subtle)] flex items-center justify-between select-none z-[150] shrink-0">
       {/* Drag Region */}
       <div
         data-tauri-drag-region
-        className="flex-grow flex items-center px-4 h-full gap-4"
+        className="flex-grow flex items-center px-4 h-full gap-3"
       >
         <div className="flex items-center gap-2 pointer-events-none">
           <img
@@ -140,7 +169,7 @@ export const TitleBar: React.FC = () => {
               </button>
               <button
                 onClick={() => {
-                  saveProject(projectName);
+                  handleSave();
                   setIsFileMenuOpen(false);
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
@@ -184,10 +213,11 @@ export const TitleBar: React.FC = () => {
         <Key
           onClick={toggleCommandPalette}
           className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium"
-          title="Command Palette (Ctrl+P)"
+          title="Command Palette (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-[var(--accent-blue-default)]" />
-          Commands
+          <span>Commands</span>
+          <span className="text-[10px] font-mono text-[var(--text-muted)] ml-1 bg-[var(--surface-inset)] px-1 py-0.5 rounded border border-[var(--border-subtle)]">Ctrl+K</span>
         </Key>
 
         <Key
@@ -201,24 +231,18 @@ export const TitleBar: React.FC = () => {
         </Key>
 
         <div className="flex items-center gap-3 pointer-events-none ml-2">
-          <div className="bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-[var(--borderRadius-sm)] font-mono text-xs text-[var(--text-primary)] max-w-[180px] truncate">
+          <div
+            className="bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-[var(--borderRadius-sm)] font-mono text-xs text-[var(--text-primary)] max-w-[180px] truncate shadow-[var(--instrument-key-pressed)]"
+            title={projectName}
+          >
             {projectName}
           </div>
-          <Led status={isDirty ? 'warn' : 'ok'} label={isDirty ? 'Unsaved' : 'Saved'} />
+          <Led status={getLedStatus() as any} label={getLedLabel()} />
         </div>
       </div>
 
       {/* Control Buttons - NO drag region here */}
       <div className="flex items-center h-full gap-1 px-2 pointer-events-auto">
-        <Key
-          active={isPresentationMode}
-          onClick={togglePresentationMode}
-          className="p-2 rounded-[var(--borderRadius-sm)]"
-          title="Presentation Mode (F11)"
-        >
-          <Monitor className="w-4 h-4" />
-        </Key>
-
         <div className="relative" ref={helpMenuRef}>
           <Key
             active={isHelpMenuOpen || isHelpModalOpen}
@@ -273,7 +297,7 @@ export const TitleBar: React.FC = () => {
           </Key>
           <Key
             onClick={handleClose}
-            className="p-2 rounded-[var(--borderRadius-sm)] hover:bg-[var(--status-danger)] hover:text-white"
+            className="p-2 rounded-[var(--borderRadius-sm)] hover:bg-[var(--status-danger)] hover:text-white transition-colors"
             title="Close"
           >
             <X className="w-4 h-4" />

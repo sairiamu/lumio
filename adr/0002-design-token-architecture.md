@@ -1,6 +1,6 @@
 # ADR 0002: Design Token Architecture
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2025-02-25
 - **Context**: To maintain absolute visual consistency across the "Drafting Desk" aesthetic and prevent ad-hoc color and dimension usage, styles must be strictly decoupled from component code and centralized into a generated, typed design token system.
 - **Decision**:

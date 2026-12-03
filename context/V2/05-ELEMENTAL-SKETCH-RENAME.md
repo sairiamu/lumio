@@ -1,3 +1,5 @@
+> **SUPERSEDED**: Replaced by final AI Engineering Workbench product direction.
+
 # Stage 5 — Route Existing Canvas as "Elemental Sketch"
 
 ## Read First

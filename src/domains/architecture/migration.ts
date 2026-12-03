@@ -11,7 +11,7 @@ export interface LegacyProjectFile {
   nodes?: Node<NodeData>[];
   edges?: Edge<EdgeData>[];
   freehandStrokes?: Stroke[];
-  projectType?: 'elemental-sketch' | 'electrical';
+  projectType?: string;
   [key: string]: unknown;
 }
 
@@ -27,21 +27,20 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
   const schemaVersion = file.schemaVersion || file.version || '1.0';
 
   if (schemaVersion === '2.0') {
-    return file as ArchitectureModelV2;
+    const { projectType: _, ...rest } = file as any;
+    return rest as ArchitectureModelV2;
   }
 
   // Migration from v1.x
   const nodes = Array.isArray(file.nodes) ? file.nodes : [];
   const edges = Array.isArray(file.edges) ? file.edges : [];
   const freehandStrokes = Array.isArray(file.freehandStrokes) ? file.freehandStrokes : [];
-  const projectName = file.projectName || file.name || 'Imported Project';
-  const projectType = file.projectType || 'elemental-sketch';
 
   const metadata: ProjectMetadata = file.metadata || {
     description: '',
     tags: [],
     semanticVersion: '2.0',
-    createdWith: 'Lumio Modular Engineering Studio',
+    createdWith: 'Lumio AI Engineering Workbench',
   };
 
   return {
@@ -53,7 +52,6 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
     nodes,
     edges,
     freehandStrokes,
-    projectType,
     cloudExtensions: {},
     simulationConfig: {
       enabled: false,
@@ -70,12 +68,11 @@ export function createDefaultArchitectureModel(name = 'Untitled Project'): Archi
       description: '',
       tags: [],
       semanticVersion: '2.0',
-      createdWith: 'Lumio Modular Engineering Studio',
+      createdWith: 'Lumio AI Engineering Workbench',
     },
     nodes: [],
     edges: [],
     freehandStrokes: [],
-    projectType: 'elemental-sketch',
     cloudExtensions: {},
     simulationConfig: {
       enabled: false,

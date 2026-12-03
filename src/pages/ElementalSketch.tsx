@@ -2,13 +2,11 @@ import React, { useEffect } from 'react';
 import { CanvasWrapper } from '../components/canvas/CanvasWrapper';
 import { PenToolbar } from '../components/toolbar/PenToolbar';
 import { TemplateModal } from '../components/modals/TemplateModal';
-import { PresentationSetupModal } from '../components/modals/PresentationSetupModal';
 import { useCanvasStore } from '../store/canvasStore';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 
 export const ElementalSketch: React.FC = () => {
   const {
-    isPresentationMode,
     setHelpModalOpen
   } = useCanvasStore();
 
@@ -28,8 +26,7 @@ export const ElementalSketch: React.FC = () => {
       </div>
 
       <TemplateModal />
-      <PresentationSetupModal />
-      {!isPresentationMode && <PenToolbar />}
+      <PenToolbar />
     </>
   );
 };
