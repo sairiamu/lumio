@@ -1,50 +1,49 @@
 {
   "color": {
     "blue": {
-      "50": { "$value": "#EFF6FF", "$type": "color" },
-      "100": { "$value": "#DBEAFE", "$type": "color" },
-      "200": { "$value": "#BFDBFE", "$type": "color" },
-      "300": { "$value": "#93C5FD", "$type": "color" },
-      "400": { "$value": "#60A5FA", "$type": "color" },
-      "500": { "$value": "#3B82F6", "$type": "color" },
-      "600": { "$value": "#2563EB", "$type": "color" },
-      "700": { "$value": "#1D4ED8", "$type": "color" },
-      "800": { "$value": "#1E40AF", "$type": "color" },
-      "900": { "$value": "#1E3A8A", "$type": "color" },
-      "950": { "$value": "#0F172A", "$type": "color" }
+      "50": { "$value": "#E6F1FE", "$type": "color" },
+      "100": { "$value": "#B7D9FF", "$type": "color" },
+      "200": { "$value": "#80BFFF", "$type": "color" },
+      "300": { "$value": "#388BFD", "$type": "color" },
+      "400": { "$value": "#2F81F6", "$type": "color" },
+      "500": { "$value": "#0969DA", "$type": "color" },
+      "600": { "$value": "#0550AE", "$type": "color" },
+      "700": { "$value": "#033D8B", "$type": "color" },
+      "800": { "$value": "#022B66", "$type": "color" },
+      "900": { "$value": "#011A44", "$type": "color" },
+      "955": { "$value": "#0D1117", "$type": "color" }
     },
-    "yellow": {
-      "50": { "$value": "#FEFCE8", "$type": "color" },
-      "100": { "$value": "#FEF9C3", "$type": "color" },
-      "200": { "$value": "#FEF08A", "$type": "color" },
-      "300": { "$value": "#FDE047", "$type": "color" },
-      "400": { "$value": "#FACC15", "$type": "color" },
-      "500": { "$value": "#EAB308", "$type": "color" },
-      "600": { "$value": "#CA8A04", "$type": "color" },
-      "700": { "$value": "#A16207", "$type": "color" },
-      "800": { "$value": "#854D0E", "$type": "color" },
-      "900": { "$value": "#713F12", "$type": "color" },
-      "950": { "$value": "#422006", "$type": "color" }
+    "orange": {
+      "50": { "$value": "#FFF8F0", "$type": "color" },
+      "100": { "$value": "#FFDDC7", "$type": "color" },
+      "200": { "$value": "#FFBE99", "$type": "color" },
+      "300": { "$value": "#FA853A", "$type": "color" },
+      "400": { "$value": "#F0883E", "$type": "color" },
+      "500": { "$value": "#BC4C00", "$type": "color" },
+      "600": { "$value": "#9A3E00", "$type": "color" },
+      "700": { "$value": "#DB6D28", "$type": "color" },
+      "800": { "$value": "#7A3100", "$type": "color" },
+      "900": { "$value": "#522100", "$type": "color" }
     },
     "neutral": {
       "0": { "$value": "#FFFFFF", "$type": "color" },
-      "50": { "$value": "#F8F9FA", "$type": "color" },
-      "100": { "$value": "#F1F5F9", "$type": "color" },
-      "200": { "$value": "#E2E8F0", "$type": "color" },
-      "300": { "$value": "#CBD5E1", "$type": "color" },
-      "400": { "$value": "#94A3B8", "$type": "color" },
-      "500": { "$value": "#64748B", "$type": "color" },
-      "600": { "$value": "#475569", "$type": "color" },
-      "700": { "$value": "#334155", "$type": "color" },
-      "800": { "$value": "#1E293B", "$type": "color" },
-      "900": { "$value": "#0F172A", "$type": "color" },
-      "950": { "$value": "#0A1128", "$type": "color" }
+      "50": { "$value": "#F6F8FA", "$type": "color" },
+      "100": { "$value": "#EDF2F7", "$type": "color" },
+      "200": { "$value": "#D0D7DE", "$type": "color" },
+      "300": { "$value": "#AFB8C1", "$type": "color" },
+      "400": { "$value": "#8B949E", "$type": "color" },
+      "500": { "$value": "#656D76", "$type": "color" },
+      "600": { "$value": "#484F58", "$type": "color" },
+      "700": { "$value": "#30363D", "$type": "color" },
+      "800": { "$value": "#21262D", "$type": "color" },
+      "900": { "$value": "#161B22", "$type": "color" },
+      "950": { "$value": "#0D1117", "$type": "color" }
     },
     "status": {
-      "success": { "$value": "#10B981", "$type": "color" },
-      "warning": { "$value": "#F59E0B", "$type": "color" },
-      "danger": { "$value": "#EF4444", "$type": "color" },
-      "info": { "$value": "#3B82F6", "$type": "color" }
+      "success": { "$value": "#1A7F37", "$type": "color" },
+      "warning": { "$value": "#BC4C00", "$type": "color" },
+      "danger": { "$value": "#CF222E", "$type": "color" },
+      "info": { "$value": "#0969DA", "$type": "color" }
     }
   },
   "spacing": {
@@ -63,12 +62,12 @@
     "md": { "$value": "8px", "$type": "dimension" },
     "lg": { "$value": "12px", "$type": "dimension" },
     "xl": { "$value": "16px", "$type": "dimension" },
-    "full": { "$value": "9999px", "$type": "dimension" }
+    "pill": { "$value": "9999px", "$type": "dimension" }
   },
   "fontFamily": {
     "sans": { "$value": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif", "$type": "string" },
     "mono": { "$value": "\"JetBrains Mono\", monospace", "$type": "string" },
-    "heading": { "$value": "\"Inter\", sans-serif", "$type": "string" }
+    "sora": { "$value": "\"Sora\", sans-serif", "$type": "string" }
   },
   "fontSize": {
     "xs": { "$value": "11px", "$type": "dimension" },

@@ -13,7 +13,7 @@ export const Key: React.FC<KeyProps> = ({ active, pressed, children, className =
         active || pressed
           ? 'bg-[var(--surface-inset)] text-[var(--text-primary)] translate-y-px shadow-[var(--instrument-key-pressed)]'
           : 'bg-[var(--surface-raised)] text-[var(--text-primary)] shadow-[var(--instrument-key)] hover:bg-[var(--surface-panel)]'
-      } ${className}`}
+      } focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary-default)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ${className}`}
       style={{
         border: '1px solid var(--border-default)',
         ...style
@@ -21,7 +21,7 @@ export const Key: React.FC<KeyProps> = ({ active, pressed, children, className =
       {...props}
     >
       {active && (
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-yellow-default)] shadow-[0_0_6px_var(--accent-yellow-default)] shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary-default)] shadow-[0_0_6px_var(--accent-secondary-default)] shrink-0" />
       )}
       {children}
     </button>

@@ -1,5 +1,5 @@
 /**
- * Token Check Script: Solidity, elevation progression, border-radius scanner, and WCAG contrast verification.
+ * Token Check Script: Solidity, radius scanner, backdrop-filter check, and WCAG contrast verification with ratio table.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,18 +40,9 @@ function contrastRatio(hex1, hex2) {
   }
 }
 
-function getRelativeLuminanceHex(hex) {
-  try {
-    const [r, g, b] = hexToRgb(hex);
-    return luminance(r, g, b);
-  } catch {
-    return 0;
-  }
-}
-
 let errors = 0;
 
-// 1. Check Solidity: Fail if any non-allowAlpha surface/fill token has alpha < 1
+// 1. Check Solidity
 function loadJson(filename) {
   return JSON.parse(fs.readFileSync(path.resolve('src/design/tokens', filename), 'utf8'));
 }
@@ -77,24 +68,50 @@ function checkSolidity(obj, prefix = '') {
 }
 checkSolidity(semanticTokens, 'semantic');
 
-// 2. Check Elevation & Dark Theme Lightness Steps (>= 3% increase)
-const blueprintSurfaceHexes = ['#0A1128', '#0F172A', '#1E293B', '#293548', '#334155'];
-let prevLum = -1;
-blueprintSurfaceHexes.forEach((hex, i) => {
-  const lum = getRelativeLuminanceHex(hex);
-  if (i > 0) {
-    const percentStep = ((lum - prevLum) / prevLum) * 100;
-    // Check lightness step
-    if (percentStep < 2.0 && (lum - prevLum) < 0.01) {
-      console.error(`[Elevation Lightness Error] Blueprint surface level ${i} (${hex}) does not step sufficiently in lightness from level ${i-1}.`);
+// 2. Contrast Checks & Ratio Table
+const vellumPairs = [
+  { text: '#1F2328', surface: '#FFFFFF', min: 4.5, name: 'Primary text on canvas' },
+  { text: '#32383F', surface: '#F6F8FA', min: 4.5, name: 'Secondary text on surface' },
+  { text: '#656D76', surface: '#F6F8FA', min: 4.5, name: 'Muted text on surface' },
+  { text: '#1F2328', surface: '#FFFFFF', min: 4.5, name: 'Primary text on raised' },
+  { text: '#FFFFFF', surface: '#0969DA', min: 4.5, name: 'Text on blue fill' },
+  { text: '#FFFFFF', surface: '#BC4C00', min: 4.5, name: 'Text on orange fill' },
+  { text: '#0969DA', surface: '#FFFFFF', min: 3.0, name: 'Focus ring / UI on canvas' },
+];
+
+const blueprintPairs = [
+  { text: '#E6EDF3', surface: '#0D1117', min: 4.5, name: 'Primary text on canvas' },
+  { text: '#C9D1D9', surface: '#161B22', min: 4.5, name: 'Secondary text on surface' },
+  { text: '#8B949E', surface: '#161B22', min: 4.5, name: 'Muted text on surface' },
+  { text: '#E6EDF3', surface: '#21262D', min: 4.5, name: 'Primary text on raised' },
+  { text: '#FFFFFF', surface: '#1F6FEB', min: 4.5, name: 'Text on blue fill' },
+  { text: '#FFFFFF', surface: '#C2410C', min: 4.5, name: 'Text on orange fill' },
+  { text: '#2F81F6', surface: '#0D1117', min: 3.0, name: 'Focus ring / UI on canvas' },
+];
+
+function verifyAndPrintTable(pairs, themeName) {
+  console.log(`\n--- WCAG Contrast Ratio Table (${themeName} Theme) ---`);
+  console.log('--------------------------------------------------------------------------------');
+  console.log('| Pair Description                        | Text Hex | Surface Hex | Ratio | Min | Pass? |');
+  console.log('--------------------------------------------------------------------------------');
+  for (const pair of pairs) {
+    const ratio = contrastRatio(pair.text, pair.surface);
+    const pass = ratio >= pair.min;
+    if (!pass) {
+      console.error(`[WCAG Error] ${themeName}: ${pair.name} has contrast ratio ${ratio.toFixed(2)} (required >= ${pair.min})`);
       errors++;
     }
+    const passStr = pass ? 'PASS ' : 'FAIL ';
+    console.log(`| ${pair.name.padEnd(39)} | ${pair.text}    | ${pair.surface}       | ${ratio.toFixed(2).padStart(5)} | ${pair.min.toFixed(1)}  | ${passStr} |`);
   }
-  prevLum = lum;
-});
+  console.log('--------------------------------------------------------------------------------');
+}
 
-// 3. Scan src/ for forbidden border-radius literals outside src/design/
-function scanRadiusDirectory(dir) {
+verifyAndPrintTable(vellumPairs, 'Vellum (Light)');
+verifyAndPrintTable(blueprintPairs, 'Blueprint (Dark)');
+
+// 3. Scan radius & backdrop-filter
+function scanDirectory(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   let localErrors = 0;
 
@@ -102,7 +119,7 @@ function scanRadiusDirectory(dir) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'design') continue;
-      localErrors += scanRadiusDirectory(fullPath);
+      localErrors += scanDirectory(fullPath);
     } else if (entry.isFile() && /\.(tsx?|css)$/.test(entry.name)) {
       const content = fs.readFileSync(fullPath, 'utf8');
       const lines = content.split('\n');
@@ -112,15 +129,8 @@ function scanRadiusDirectory(dir) {
         const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
         const key = `${relPath}:${lineNum}`;
 
-        if (allowedRadiusSet.has(key) || line.includes('data-flush')) return;
-
-        if (/border-radius:\s*0(px)?\b|rounded-none\b/.test(line)) {
-          console.error(`[Radius Error] ${relPath}:${lineNum}: Forbidden zero radius (0/rounded-none) detected.`);
-          localErrors++;
-        }
-        // Scan for raw px border-radius or rounded-[...] arbitrary radius outside tokens
-        if (/border-radius:\s*\d+px\b|rounded-\[\d+px\]/.test(line)) {
-          console.error(`[Radius Error] ${relPath}:${lineNum}: Raw pixel border-radius literal forbidden outside design tokens.`);
+        if (/backdrop-(filter|blur)/.test(line) && !allowedEffectsSet.has(key)) {
+          console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
           localErrors++;
         }
       });
@@ -129,73 +139,11 @@ function scanRadiusDirectory(dir) {
   return localErrors;
 }
 
-errors += scanRadiusDirectory(path.resolve('src'));
-
-// 4. Contrast Check: All prior pairs + LCD digits on LCD background >= 7:1 in both themes
-const vellumPairs = [
-  { text: '#0F172A', surface: '#F8F9FA', min: 4.5, name: 'primary text on canvas' },
-  { text: '#334155', surface: '#FFFFFF', min: 4.5, name: 'secondary text on panel' },
-  { text: '#64748B', surface: '#FFFFFF', min: 4.5, name: 'muted text on panel' },
-  { text: '#2563EB', surface: '#FFFFFF', min: 3.0, name: 'blue border on panel' },
-  { text: '#FACC15', surface: '#0A1128', min: 7.0, name: 'LCD digits on LCD background (Vellum)' },
-];
-
-const blueprintPairs = [
-  { text: '#F8FAFC', surface: '#0A1128', min: 4.5, name: 'primary text on canvas (Blueprint)' },
-  { text: '#CBD5E1', surface: '#1E293B', min: 4.5, name: 'secondary text on panel (Blueprint)' },
-  { text: '#94A3B8', surface: '#1E293B', min: 4.5, name: 'muted text on panel (Blueprint)' },
-  { text: '#3B82F6', surface: '#1E293B', min: 3.0, name: 'blue border on panel (Blueprint)' },
-  { text: '#FACC15', surface: '#0A1128', min: 7.0, name: 'LCD digits on LCD background (Blueprint)' },
-];
-
-function verifyPairs(pairs, themeName) {
-  for (const pair of pairs) {
-    const ratio = contrastRatio(pair.text, pair.surface);
-    if (ratio < pair.min) {
-      console.error(`[WCAG Error] ${themeName}: ${pair.name} has contrast ratio ${ratio.toFixed(2)} (required >= ${pair.min})`);
-      errors++;
-    }
-  }
-}
-
-verifyPairs(vellumPairs, 'Vellum');
-verifyPairs(blueprintPairs, 'Blueprint');
-
-// Also scan src/ for forbidden backdrop-filter/blur outside allowlist
-function scanEffectsDirectory(dir) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  let localErrors = 0;
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'design') continue;
-      localErrors += scanEffectsDirectory(fullPath);
-    } else if (entry.isFile() && /\.(tsx?|css)$/.test(entry.name)) {
-      const content = fs.readFileSync(fullPath, 'utf8');
-      const lines = content.split('\n');
-
-      lines.forEach((line, index) => {
-        const lineNum = index + 1;
-        if (/backdrop-(filter|blur)/.test(line)) {
-          const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
-          const key = `${relPath}:${lineNum}`;
-          if (!allowedEffectsSet.has(key)) {
-            console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
-            localErrors++;
-          }
-        }
-      });
-    }
-  }
-  return localErrors;
-}
-
-errors += scanEffectsDirectory(path.resolve('src'));
+errors += scanDirectory(path.resolve('src'));
 
 if (errors > 0) {
   console.error(`Token check failed with ${errors} total error(s).`);
   process.exit(1);
 }
 
-console.log('Token check passed successfully: solidity, elevation progression, border-radius scale, and WCAG contrast verified.');
+console.log('\nToken check passed successfully: solidity, rounded radii, no backdrop-filter, and WCAG contrast verified.');

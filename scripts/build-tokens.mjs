@@ -33,8 +33,30 @@ function flattenTokens(obj, prefix = '') {
 }
 
 const primitivesFlat = flattenTokens(primitive);
-const semanticFlat = flattenTokens(semantic);
-const materialFlat = flattenTokens(material);
+
+function extractThemeTokens(obj, themeKey, prefix = '') {
+  let result = {};
+  for (const [key, val] of Object.entries(obj)) {
+    const name = prefix ? `${prefix}-${key}` : key;
+    if (val && typeof val === 'object') {
+      if (themeKey in val && '$value' in val[themeKey]) {
+        result[name] = val[themeKey].$value;
+      } else if ('$value' in val) {
+        result[name] = val.$value;
+      } else {
+        Object.assign(result, extractThemeTokens(val, themeKey, name));
+      }
+    }
+  }
+  return result;
+}
+
+const semanticLightFlat = extractThemeTokens(semantic, 'light');
+const semanticDarkFlat = extractThemeTokens(semantic, 'dark');
+
+const materialLightFlat = extractThemeTokens(material, 'light');
+const materialDarkFlat = extractThemeTokens(material, 'dark');
+
 const componentFlat = flattenTokens(component);
 
 function resolveValue(val, flatMap) {
@@ -43,102 +65,107 @@ function resolveValue(val, flatMap) {
     if (flatMap[key]) {
       return resolveValue(flatMap[key], flatMap);
     }
-    const primKey = val.slice(1, -1).replace(/\./g, '-');
-    if (primitivesFlat[primKey]) {
-      return primitivesFlat[primKey];
+    if (primitivesFlat[key]) {
+      return primitivesFlat[key];
     }
   }
   return val;
 }
 
-const allFlat = { ...primitivesFlat, ...semanticFlat, ...materialFlat, ...componentFlat };
-const resolvedSemantic = {};
-for (const [k, v] of Object.entries(semanticFlat)) {
-  resolvedSemantic[k] = resolveValue(v, { ...primitivesFlat, ...semanticFlat });
+const resolvedSemanticLight = {};
+for (const [k, v] of Object.entries(semanticLightFlat)) {
+  resolvedSemanticLight[k] = resolveValue(v, { ...primitivesFlat, ...semanticLightFlat });
 }
 
-const resolvedMaterial = {};
-for (const [k, v] of Object.entries(materialFlat)) {
-  resolvedMaterial[k] = resolveValue(v, { ...primitivesFlat, ...semanticFlat, ...materialFlat });
+const resolvedSemanticDark = {};
+for (const [k, v] of Object.entries(semanticDarkFlat)) {
+  resolvedSemanticDark[k] = resolveValue(v, { ...primitivesFlat, ...semanticDarkFlat });
 }
 
-const resolvedComponent = {};
-for (const [k, v] of Object.entries(componentFlat)) {
-  resolvedComponent[k] = resolveValue(v, { ...primitivesFlat, ...semanticFlat, ...materialFlat, ...componentFlat });
+const resolvedMaterialLight = {};
+for (const [k, v] of Object.entries(materialLightFlat)) {
+  resolvedMaterialLight[k] = resolveValue(v, { ...primitivesFlat, ...semanticLightFlat, ...materialLightFlat });
+}
+
+const resolvedMaterialDark = {};
+for (const [k, v] of Object.entries(materialDarkFlat)) {
+  resolvedMaterialDark[k] = resolveValue(v, { ...primitivesFlat, ...semanticDarkFlat, ...materialDarkFlat });
 }
 
 // Vellum Theme (Light)
 const vellumCss = `/* GENERATED, do not edit */
-[data-theme='light'], :root {
-  --surface-canvas: ${resolvedSemantic['surface-canvas']};
-  --surface-panel: ${resolvedSemantic['surface-panel']};
-  --surface-raised: ${resolvedSemantic['surface-raised']};
-  --surface-inset: ${resolvedSemantic['surface-inset']};
-  --surface-overlay: ${resolvedSemantic['surface-overlay']};
+[data-theme='light'] {
+  --surface-canvas: ${resolvedSemanticLight['surface-canvas']};
+  --surface-panel: ${resolvedSemanticLight['surface-surface']};
+  --surface-raised: ${resolvedSemanticLight['surface-raised']};
+  --surface-inset: ${resolvedSemanticLight['surface-inset']};
+  --surface-overlay: ${resolvedSemanticLight['surface-overlay']};
 
-  --border-subtle: ${resolvedSemantic['border-subtle']};
-  --border-default: ${resolvedSemantic['border-default']};
-  --border-strong: ${resolvedSemantic['border-strong']};
-  --border-focus: ${resolvedSemantic['border-focus']};
+  --border-subtle: ${resolvedSemanticLight['border-subtle']};
+  --border-default: ${resolvedSemanticLight['border-default']};
+  --border-strong: ${resolvedSemanticLight['border-strong']};
+  --border-focus: ${resolvedSemanticLight['border-focus']};
 
-  --text-primary: ${resolvedSemantic['text-primary']};
-  --text-secondary: ${resolvedSemantic['text-secondary']};
-  --text-muted: ${resolvedSemantic['text-muted']};
-  --text-on-accent: ${resolvedSemantic['text-on-accent']};
-  --text-link: ${resolvedSemantic['text-link']};
+  --text-primary: ${resolvedSemanticLight['text-primary']};
+  --text-secondary: ${resolvedSemanticLight['text-secondary']};
+  --text-muted: ${resolvedSemanticLight['text-muted']};
+  --text-on-accent: ${resolvedSemanticLight['text-on-accent']};
+  --text-link: ${resolvedSemanticLight['text-link']};
 
-  --accent-blue-default: ${resolvedSemantic['accent-blue-default']};
-  --accent-blue-hover: ${resolvedSemantic['accent-blue-hover']};
-  --accent-blue-active: ${resolvedSemantic['accent-blue-active']};
-  --accent-blue-subtle: ${resolvedSemantic['accent-blue-subtle']};
+  --accent-primary-default: ${resolvedSemanticLight['accent-primary-default']};
+  --accent-primary-hover: ${resolvedSemanticLight['accent-primary-hover']};
+  --accent-primary-active: ${resolvedSemanticLight['accent-primary-active']};
+  --accent-primary-subtle: ${resolvedSemanticLight['accent-primary-subtle']};
 
-  --accent-yellow-default: ${resolvedSemantic['accent-yellow-default']};
-  --accent-yellow-hover: ${resolvedSemantic['accent-yellow-hover']};
-  --accent-yellow-active: ${resolvedSemantic['accent-yellow-active']};
-  --accent-yellow-subtle: ${resolvedSemantic['accent-yellow-subtle']};
+  --accent-secondary-default: ${resolvedSemanticLight['accent-secondary-default']};
+  --accent-secondary-hover: ${resolvedSemanticLight['accent-secondary-hover']};
+  --accent-secondary-active: ${resolvedSemanticLight['accent-secondary-active']};
+  --accent-secondary-subtle: ${resolvedSemanticLight['accent-secondary-subtle']};
 
-  --status-success: ${resolvedSemantic['status-success']};
-  --status-warning: ${resolvedSemantic['status-warning']};
-  --status-danger: ${resolvedSemantic['status-danger']};
-  --status-info: ${resolvedSemantic['status-info']};
+  --status-success: ${resolvedSemanticLight['status-success']};
+  --status-warning: ${resolvedSemanticLight['status-warning']};
+  --status-danger: ${resolvedSemanticLight['status-danger']};
+  --status-info: ${resolvedSemanticLight['status-info']};
 
-  --elevation-0: ${resolvedMaterial['elevation-0']};
-  --elevation-1: ${resolvedMaterial['elevation-1']};
-  --elevation-2: ${resolvedMaterial['elevation-2']};
-  --elevation-3: ${resolvedMaterial['elevation-3']};
-  --elevation-4: ${resolvedMaterial['elevation-4']};
+  --focus-ring: ${resolvedSemanticLight['focus-ring']};
 
-  --bevel-raised: ${resolvedMaterial['bevel-raised']};
-  --bevel-inset: ${resolvedMaterial['bevel-inset']};
+  --elevation-0: ${resolvedMaterialLight['elevation-0']};
+  --elevation-1: ${resolvedMaterialLight['elevation-1']};
+  --elevation-2: ${resolvedMaterialLight['elevation-2']};
+  --elevation-3: ${resolvedMaterialLight['elevation-3']};
+  --elevation-4: ${resolvedMaterialLight['elevation-4']};
 
-  --instrument-bezel: ${resolvedMaterial['instrument-bezel']};
-  --instrument-key: ${resolvedMaterial['instrument-key']};
-  --instrument-key-pressed: ${resolvedMaterial['instrument-key-pressed']};
-  --instrument-well: ${resolvedMaterial['instrument-well']};
-  --instrument-etched-text: ${resolvedMaterial['instrument-etched-text']};
-  --instrument-lcd-bg: ${resolvedMaterial['instrument-lcd-bg']};
-  --instrument-lcd-fg: ${resolvedMaterial['instrument-lcd-fg']};
-  --instrument-lcd-shadow: ${resolvedMaterial['instrument-lcd-shadow']};
-  --instrument-led-off: ${resolvedMaterial['instrument-led-off']};
-  --instrument-led-blue: ${resolvedMaterial['instrument-led-blue']};
-  --instrument-led-yellow: ${resolvedMaterial['instrument-led-yellow']};
-  --instrument-led-ok: ${resolvedMaterial['instrument-led-ok']};
-  --instrument-led-warn: ${resolvedMaterial['instrument-led-warn']};
-  --instrument-led-error: ${resolvedMaterial['instrument-led-error']};
-  --instrument-jack-ring: ${resolvedMaterial['instrument-jack-ring']};
-  --instrument-jack-hole: ${resolvedMaterial['instrument-jack-hole']};
-  --instrument-cable-width: ${resolvedMaterial['instrument-cable-width']};
-  --instrument-cable-selected: ${resolvedMaterial['instrument-cable-selected']};
+  --bevel-raised: ${resolvedMaterialLight['bevel-raised']};
+  --bevel-inset: ${resolvedMaterialLight['bevel-inset']};
 
-  --gradient-surface-raised: ${resolvedMaterial['gradient-surface-raised']};
-  --gradient-surface-inset: ${resolvedMaterial['gradient-surface-inset']};
-  --gradient-key: ${resolvedMaterial['gradient-key']};
-  --gradient-key-pressed: ${resolvedMaterial['gradient-key-pressed']};
-  --gradient-key-accent-blue: ${resolvedMaterial['gradient-key-accent-blue']};
-  --gradient-key-accent-yellow: ${resolvedMaterial['gradient-key-accent-yellow']};
-  --gradient-header-band: ${resolvedMaterial['gradient-header-band']};
+  --instrument-bezel: ${resolvedMaterialLight['instrument-bezel']};
+  --instrument-key: ${resolvedMaterialLight['instrument-key']};
+  --instrument-key-pressed: ${resolvedMaterialLight['instrument-key-pressed']};
+  --instrument-well: ${resolvedMaterialLight['instrument-well']};
+  --instrument-etched-text: ${resolvedMaterialLight['instrument-etched-text']};
+  --instrument-lcd-bg: ${resolvedMaterialLight['instrument-lcd-bg']};
+  --instrument-lcd-fg: ${resolvedMaterialLight['instrument-lcd-fg']};
+  --instrument-lcd-shadow: ${resolvedMaterialLight['instrument-lcd-shadow']};
+  --instrument-led-off: ${resolvedMaterialLight['instrument-led-off']};
+  --instrument-led-blue: ${resolvedMaterialLight['instrument-led-blue']};
+  --instrument-led-orange: ${resolvedMaterialLight['instrument-led-orange']};
+  --instrument-led-ok: ${resolvedMaterialLight['instrument-led-ok']};
+  --instrument-led-warn: ${resolvedMaterialLight['instrument-led-warn']};
+  --instrument-led-error: ${resolvedMaterialLight['instrument-led-error']};
+  --instrument-jack-ring: ${resolvedMaterialLight['instrument-jack-ring']};
+  --instrument-jack-hole: ${resolvedMaterialLight['instrument-jack-hole']};
+  --instrument-cable-width: ${resolvedMaterialLight['instrument-cable-width']};
+  --instrument-cable-selected: ${resolvedMaterialLight['instrument-cable-selected']};
 
-  --texture-paper: ${resolvedMaterial['texture-paper']};
+  --gradient-surface-raised: ${resolvedMaterialLight['gradient-surface-raised']};
+  --gradient-surface-inset: ${resolvedMaterialLight['gradient-surface-inset']};
+  --gradient-key: ${resolvedMaterialLight['gradient-key']};
+  --gradient-key-pressed: ${resolvedMaterialLight['gradient-key-pressed']};
+  --gradient-key-accent-blue: ${resolvedMaterialLight['gradient-key-accent-blue']};
+  --gradient-key-accent-orange: ${resolvedMaterialLight['gradient-key-accent-orange']};
+  --gradient-header-band: ${resolvedMaterialLight['gradient-header-band']};
+
+  --texture-paper: ${resolvedMaterialLight['texture-paper']};
 }
 
 [data-fx='lite'] {
@@ -155,78 +182,80 @@ const vellumCss = `/* GENERATED, do not edit */
 }
 `;
 
-// Blueprint Theme (Dark)
+// Blueprint Theme (Dark - default for :root and [data-theme='dark'])
 const blueprintCss = `/* GENERATED, do not edit */
-[data-theme='dark'] {
-  --surface-canvas: ${primitivesFlat['color-neutral-950']};
-  --surface-panel: ${primitivesFlat['color-neutral-900']};
-  --surface-raised: ${primitivesFlat['color-neutral-800']};
-  --surface-inset: ${primitivesFlat['color-neutral-950']};
-  --surface-overlay: ${primitivesFlat['color-neutral-900']};
+[data-theme='dark'], :root {
+  --surface-canvas: ${resolvedSemanticDark['surface-canvas']};
+  --surface-panel: ${resolvedSemanticDark['surface-surface']};
+  --surface-raised: ${resolvedSemanticDark['surface-raised']};
+  --surface-inset: ${resolvedSemanticDark['surface-inset']};
+  --surface-overlay: ${resolvedSemanticDark['surface-overlay']};
 
-  --border-subtle: ${primitivesFlat['color-neutral-700']};
-  --border-default: ${primitivesFlat['color-neutral-600']};
-  --border-strong: ${primitivesFlat['color-neutral-400']};
-  --border-focus: ${primitivesFlat['color-blue-400']};
+  --border-subtle: ${resolvedSemanticDark['border-subtle']};
+  --border-default: ${resolvedSemanticDark['border-default']};
+  --border-strong: ${resolvedSemanticDark['border-strong']};
+  --border-focus: ${resolvedSemanticDark['border-focus']};
 
-  --text-primary: ${primitivesFlat['color-neutral-50']};
-  --text-secondary: ${primitivesFlat['color-neutral-200']};
-  --text-muted: ${primitivesFlat['color-neutral-400']};
-  --text-on-accent: ${primitivesFlat['color-neutral-900']};
-  --text-link: ${primitivesFlat['color-blue-400']};
+  --text-primary: ${resolvedSemanticDark['text-primary']};
+  --text-secondary: ${resolvedSemanticDark['text-secondary']};
+  --text-muted: ${resolvedSemanticDark['text-muted']};
+  --text-on-accent: ${resolvedSemanticDark['text-on-accent']};
+  --text-link: ${resolvedSemanticDark['text-link']};
 
-  --accent-blue-default: ${primitivesFlat['color-blue-500']};
-  --accent-blue-hover: ${primitivesFlat['color-blue-400']};
-  --accent-blue-active: ${primitivesFlat['color-blue-600']};
-  --accent-blue-subtle: ${primitivesFlat['color-blue-900']};
+  --accent-primary-default: ${resolvedSemanticDark['accent-primary-default']};
+  --accent-primary-hover: ${resolvedSemanticDark['accent-primary-hover']};
+  --accent-primary-active: ${resolvedSemanticDark['accent-primary-active']};
+  --accent-primary-subtle: ${resolvedSemanticDark['accent-primary-subtle']};
 
-  --accent-yellow-default: ${primitivesFlat['color-yellow-400']};
-  --accent-yellow-hover: ${primitivesFlat['color-yellow-300']};
-  --accent-yellow-active: ${primitivesFlat['color-yellow-500']};
-  --accent-yellow-subtle: ${primitivesFlat['color-yellow-950']};
+  --accent-secondary-default: ${resolvedSemanticDark['accent-secondary-default']};
+  --accent-secondary-hover: ${resolvedSemanticDark['accent-secondary-hover']};
+  --accent-secondary-active: ${resolvedSemanticDark['accent-secondary-active']};
+  --accent-secondary-subtle: ${resolvedSemanticDark['accent-secondary-subtle']};
 
-  --status-success: ${primitivesFlat['color-status-success']};
-  --status-warning: ${primitivesFlat['color-status-warning']};
-  --status-danger: ${primitivesFlat['color-status-danger']};
-  --status-info: ${primitivesFlat['color-status-info']};
+  --status-success: ${resolvedSemanticDark['status-success']};
+  --status-warning: ${resolvedSemanticDark['status-warning']};
+  --status-danger: ${resolvedSemanticDark['status-danger']};
+  --status-info: ${resolvedSemanticDark['status-info']};
 
-  --elevation-0: none;
-  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --elevation-4: 0 20px 25px -5px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --focus-ring: ${resolvedSemanticDark['focus-ring']};
 
-  --bevel-raised: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --bevel-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  --elevation-0: ${resolvedMaterialDark['elevation-0']};
+  --elevation-1: ${resolvedMaterialDark['elevation-1']};
+  --elevation-2: ${resolvedMaterialDark['elevation-2']};
+  --elevation-3: ${resolvedMaterialDark['elevation-3']};
+  --elevation-4: ${resolvedMaterialDark['elevation-4']};
 
-  --instrument-bezel: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.5);
-  --instrument-key: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 3px rgba(0, 0, 0, 0.4);
-  --instrument-key-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 1px rgba(0, 0, 0, 0.5);
-  --instrument-well: inset 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.4);
-  --instrument-etched-text: 0 1px 0 rgba(0, 0, 0, 0.9);
-  --instrument-lcd-bg: ${primitivesFlat['color-neutral-950']};
-  --instrument-lcd-fg: ${primitivesFlat['color-yellow-400']};
-  --instrument-lcd-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
-  --instrument-led-off: ${primitivesFlat['color-neutral-500']};
-  --instrument-led-blue: ${primitivesFlat['color-blue-400']};
-  --instrument-led-yellow: ${primitivesFlat['color-yellow-400']};
-  --instrument-led-ok: ${primitivesFlat['color-status-success']};
-  --instrument-led-warn: ${primitivesFlat['color-status-warning']};
-  --instrument-led-error: ${primitivesFlat['color-status-danger']};
-  --instrument-jack-ring: ${primitivesFlat['color-neutral-500']};
-  --instrument-jack-hole: ${primitivesFlat['color-neutral-950']};
-  --instrument-cable-width: 2px;
-  --instrument-cable-selected: ${primitivesFlat['color-yellow-400']};
+  --bevel-raised: ${resolvedMaterialDark['bevel-raised']};
+  --bevel-inset: ${resolvedMaterialDark['bevel-inset']};
 
-  --gradient-surface-raised: linear-gradient(to bottom, #1E293B, #0F172A);
-  --gradient-surface-inset: linear-gradient(to bottom, #0A1128, #0F172A);
-  --gradient-key: linear-gradient(to bottom, #334155, #1E293B);
-  --gradient-key-pressed: linear-gradient(to bottom, #0F172A, #1E293B);
-  --gradient-key-accent-blue: linear-gradient(to bottom, #60A5FA, #3B82F6);
-  --gradient-key-accent-yellow: linear-gradient(to bottom, #FACC15, #EAB308);
-  --gradient-header-band: linear-gradient(to right, #3B82F6, #2563EB);
+  --instrument-bezel: ${resolvedMaterialDark['instrument-bezel']};
+  --instrument-key: ${resolvedMaterialDark['instrument-key']};
+  --instrument-key-pressed: ${resolvedMaterialDark['instrument-key-pressed']};
+  --instrument-well: ${resolvedMaterialDark['instrument-well']};
+  --instrument-etched-text: ${resolvedMaterialDark['instrument-etched-text']};
+  --instrument-lcd-bg: ${resolvedMaterialDark['instrument-lcd-bg']};
+  --instrument-lcd-fg: ${resolvedMaterialDark['instrument-lcd-fg']};
+  --instrument-lcd-shadow: ${resolvedMaterialDark['instrument-lcd-shadow']};
+  --instrument-led-off: ${resolvedMaterialDark['instrument-led-off']};
+  --instrument-led-blue: ${resolvedMaterialDark['instrument-led-blue']};
+  --instrument-led-orange: ${resolvedMaterialDark['instrument-led-orange']};
+  --instrument-led-ok: ${resolvedMaterialDark['instrument-led-ok']};
+  --instrument-led-warn: ${resolvedMaterialDark['instrument-led-warn']};
+  --instrument-led-error: ${resolvedMaterialDark['instrument-led-error']};
+  --instrument-jack-ring: ${resolvedMaterialDark['instrument-jack-ring']};
+  --instrument-jack-hole: ${resolvedMaterialDark['instrument-jack-hole']};
+  --instrument-cable-width: ${resolvedMaterialDark['instrument-cable-width']};
+  --instrument-cable-selected: ${resolvedMaterialDark['instrument-cable-selected']};
 
-  --texture-paper: none;
+  --gradient-surface-raised: ${resolvedMaterialDark['gradient-surface-raised']};
+  --gradient-surface-inset: ${resolvedMaterialDark['gradient-surface-inset']};
+  --gradient-key: ${resolvedMaterialDark['gradient-key']};
+  --gradient-key-pressed: ${resolvedMaterialDark['gradient-key-pressed']};
+  --gradient-key-accent-blue: ${resolvedMaterialDark['gradient-key-accent-blue']};
+  --gradient-key-accent-orange: ${resolvedMaterialDark['gradient-key-accent-orange']};
+  --gradient-header-band: ${resolvedMaterialDark['gradient-header-band']};
+
+  --texture-paper: ${resolvedMaterialDark['texture-paper']};
 }
 
 [data-fx='lite'] {
@@ -269,15 +298,15 @@ const tokensCss = `/* GENERATED, do not edit directly */
   --color-text-on-accent: var(--text-on-accent);
   --color-text-link: var(--text-link);
 
-  --color-accent-blue-default: var(--accent-blue-default);
-  --color-accent-blue-hover: var(--accent-blue-hover);
-  --color-accent-blue-active: var(--accent-blue-active);
-  --color-accent-blue-subtle: var(--accent-blue-subtle);
+  --color-accent-blue-default: var(--accent-primary-default);
+  --color-accent-blue-hover: var(--accent-primary-hover);
+  --color-accent-blue-active: var(--accent-primary-active);
+  --color-accent-blue-subtle: var(--accent-primary-subtle);
 
-  --color-accent-yellow-default: var(--accent-yellow-default);
-  --color-accent-yellow-hover: var(--accent-yellow-hover);
-  --color-accent-yellow-active: var(--accent-yellow-active);
-  --color-accent-yellow-subtle: var(--accent-yellow-subtle);
+  --color-accent-orange-default: var(--accent-secondary-default);
+  --color-accent-orange-hover: var(--accent-secondary-hover);
+  --color-accent-orange-active: var(--accent-secondary-active);
+  --color-accent-orange-subtle: var(--accent-secondary-subtle);
 
   --color-status-success: var(--status-success);
   --color-status-warning: var(--status-warning);

@@ -1,18 +1,16 @@
 /*
  * Legacy Aliases & Compatibility Shim
- * Maps legacy glass/clay classes to Drafting Desk design tokens.
- * Migration target: Step 3 component refactoring.
+ * Maps legacy classes and variables to Drafting Desk design tokens.
  */
 
 .glass-panel {
   background-color: var(--surface-panel);
   border: 1px solid var(--border-default);
   box-shadow: var(--elevation-2);
-  border-radius: 12px;
+  border-radius: var(--borderRadius-lg);
 }
 
-/* Legacy variables mapped to new token system */
-:root {
+:root, [data-theme='dark'] {
   --bg-base: var(--surface-canvas);
   --bg-surface: var(--surface-panel);
   --bg-elevated: var(--surface-raised);
@@ -21,8 +19,27 @@
   --text-primary: var(--text-primary);
   --text-muted: var(--text-muted);
   --text-subtle: var(--text-muted);
-  --accent-primary: var(--accent-blue-default);
-  --accent-hover: var(--accent-blue-hover);
+  --accent-primary: var(--accent-primary-default);
+  --accent-hover: var(--accent-primary-hover);
+  --success: var(--status-success);
+  --warning: var(--status-warning);
+  --danger: var(--status-danger);
+  --info: var(--status-info);
+  --grid-color: var(--border-subtle);
+}
+
+[data-theme='light'] {
+  --bg-base: var(--surface-canvas);
+  --bg-surface: var(--surface-panel);
+  --bg-elevated: var(--surface-raised);
+  --border-default: var(--border-default);
+  --border-focus: var(--border-focus);
+  --text-primary: var(--text-primary);
+  --text-secondary: var(--text-secondary);
+  --text-muted: var(--text-muted);
+  --text-subtle: var(--text-muted);
+  --accent-primary: var(--accent-primary-default);
+  --accent-hover: var(--accent-primary-hover);
   --success: var(--status-success);
   --warning: var(--status-warning);
   --danger: var(--status-danger);
