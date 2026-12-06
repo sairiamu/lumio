@@ -33,7 +33,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ content, shortcut, children, s
           className={`
             absolute z-[200] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap
             bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-default)]
-            rounded-[var(--borderRadius-lg)] shadow-[var(--elevation-3)] pointer-events-none
+            rounded-[var(--borderRadius-xs)] shadow-[var(--elevation-3)] pointer-events-none
             animate-in fade-in duration-150 flex items-center gap-2
             ${sideStyles[side]}
           `}

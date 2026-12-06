@@ -17,9 +17,9 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
   ...props
 }, ref) => {
   const sizeStyles = {
-    sm: 'px-2 py-1 text-xs rounded-[var(--borderRadius-md)] pr-7',
-    md: 'px-3 py-1.5 text-sm rounded-[var(--borderRadius-lg)] pr-8',
-    lg: 'px-4 py-2 text-base rounded-[var(--borderRadius-xl)] pr-10',
+    sm: 'px-2 py-1 text-xs rounded-[var(--borderRadius-xs)] pr-7',
+    md: 'px-3 py-1.5 text-sm rounded-[var(--borderRadius-sm)] pr-8',
+    lg: 'px-4 py-2 text-base rounded-[var(--borderRadius-md)] pr-10',
   };
 
   return (

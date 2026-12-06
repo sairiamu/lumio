@@ -7,14 +7,15 @@ describe('Design Token Layer & Material v2 Verification', () => {
   const semantic = JSON.parse(fs.readFileSync(path.resolve('src/design/tokens/semantic.json'), 'utf8'));
   const material = JSON.parse(fs.readFileSync(path.resolve('src/design/tokens/material.json'), 'utf8'));
 
-  it('contains the all-rounded radius scale without 0 or 2', () => {
+  it('contains the tiny-radius scale (xs: 2px, sm: 3px, md: 4px, lg: 5px, xl: 6px, pill: 9999px)', () => {
     const radius = primitive.borderRadius;
-    expect(radius).toHaveProperty('xs');
-    expect(radius).toHaveProperty('sm');
-    expect(radius).toHaveProperty('md');
-    expect(radius).toHaveProperty('lg');
-    expect(radius).toHaveProperty('xl');
-    expect(radius).toHaveProperty('full');
+    expect(radius.xs.$value).toBe('2px');
+    expect(radius.sm.$value).toBe('3px');
+    expect(radius.md.$value).toBe('4px');
+    expect(radius.lg.$value).toBe('5px');
+    expect(radius.xl.$value).toBe('6px');
+    expect(radius.pill.$value).toBe('9999px');
+    expect(radius).not.toHaveProperty('full');
     expect(radius).not.toHaveProperty('none');
   });
 

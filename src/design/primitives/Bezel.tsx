@@ -7,7 +7,7 @@ export interface BezelProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Bezel: React.FC<BezelProps> = ({ children, className = '', style, ...props }) => {
   return (
     <div
-      className={`p-3 rounded-[var(--borderRadius-xl)] flex items-center gap-3 select-none ${className}`}
+      className={`p-3 rounded-[var(--borderRadius-md)] flex items-center gap-3 select-none ${className}`}
       style={{
         backgroundColor: 'var(--surface-panel)',
         boxShadow: 'var(--instrument-bezel), var(--elevation-3)',

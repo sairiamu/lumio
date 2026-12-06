@@ -14,9 +14,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
   ...props
 }, ref) => {
   const sizeStyles = {
-    sm: 'px-2 py-1 text-xs rounded-[var(--borderRadius-md)]',
-    md: 'px-3 py-1.5 text-sm rounded-[var(--borderRadius-lg)]',
-    lg: 'px-4 py-2 text-base rounded-[var(--borderRadius-xl)]',
+    sm: 'px-2 py-1 text-xs rounded-[var(--borderRadius-xs)]',
+    md: 'px-3 py-1.5 text-sm rounded-[var(--borderRadius-sm)]',
+    lg: 'px-4 py-2 text-base rounded-[var(--borderRadius-md)]',
   };
 
   return (
