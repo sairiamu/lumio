@@ -30,8 +30,9 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
 
     const updatedNodes = nodes.map(n => {
       if (n.parentId === id) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { parentId, extent, ...rest } = n;
+        void parentId;
+        void extent;
         return {
           ...rest,
           position: {

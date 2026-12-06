@@ -8,83 +8,21 @@
   --font-sans: "Inter", sans-serif;
   --font-sora: "Sora", sans-serif;
 
-  --color-bg-base: var(--bg-base);
-  --color-bg-surface: var(--bg-surface);
-  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-base: var(--surface-canvas);
+  --color-bg-surface: var(--surface-panel);
+  --color-bg-elevated: var(--surface-raised);
   --color-border-default: var(--border-default);
   --color-border-focus: var(--border-focus);
   --color-text-primary: var(--text-primary);
   --color-text-muted: var(--text-muted);
-  --color-text-subtle: var(--text-subtle);
-  --color-accent-primary: var(--accent-primary);
-  --color-accent-hover: var(--accent-hover);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-danger: var(--danger);
-  --color-info: var(--info);
-  --color-grid: var(--grid-color);
-
-  /* Legacy aliases mapped to new tokens */
-  --color-bg: var(--bg-base);
-  --color-canvas: var(--bg-base);
-  --color-panel: var(--bg-surface);
-  --color-border: var(--border-default);
-  --color-text: var(--text-primary);
-  --color-accent: var(--accent-primary);
-}
-
-:root {
-  --bg-base: #0D0F12;
-  --bg-surface: #161920;
-  --bg-elevated: #1E222B;
-  --border-default: #2A2F3D;
-  --border-focus: #6366F1;
-  --text-primary: #F8F9FA;
-  --text-muted: #9CA3AF;
-  --text-subtle: #6B7280;
-  --accent-primary: #6366F1;
-  --accent-hover: #4F46E5;
-  --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --info: #3B82F6;
-  --grid-color: rgba(255, 255, 255, 0.04);
-}
-
-[data-theme='dark'] {
-  --bg-base: #0D0F12;
-  --bg-surface: #161920;
-  --bg-elevated: #1E222B;
-  --border-default: #2A2F3D;
-  --border-focus: #6366F1;
-  --text-primary: #F8F9FA;
-  --text-muted: #9CA3AF;
-  --text-subtle: #6B7280;
-  --accent-primary: #6366F1;
-  --accent-hover: #4F46E5;
-  --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --info: #3B82F6;
-  --grid-color: rgba(255, 255, 255, 0.04);
-}
-
-[data-theme='light'] {
-  --bg-base: #F8F9FA;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #F1F3F5;
-  --border-default: #DDE1E5;
-  --border-focus: #4F46E5;
-  --text-primary: #111827;
-  --text-muted: #6B7280;
-  --text-subtle: #9CA3AF;
-  --accent-primary: #4F46E5;
-  --accent-hover: #4338CA;
-  --success: #059669;
-  --warning: #D97706;
-  --danger: #DC2626;
-  --info: #2563EB;
-  --grid-color: rgba(0, 0, 0, 0.06);
+  --color-text-subtle: var(--text-muted);
+  --color-accent-primary: var(--accent-primary-default);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
+  --color-grid: var(--border-subtle);
 }
 
 html, body, #root {
@@ -92,26 +30,32 @@ html, body, #root {
   padding: 0;
   height: 100%;
   width: 100%;
-  background-color: var(--bg-base);
+  background-color: var(--surface-canvas);
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Professional Workbench Panel (replaces glass-panel) */
+/* Tabular numerals utility for metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Professional Workbench Panel */
 .workbench-panel {
-  background-color: var(--bg-surface);
+  background-color: var(--surface-panel);
   border: 1px solid var(--border-default);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--elevation-2);
+  border-radius: var(--borderRadius-lg);
 }
 
 /* Professional Form Controls */
 .workbench-input {
-  background-color: var(--bg-elevated);
+  background-color: var(--surface-raised);
   border: 1px solid var(--border-default);
   color: var(--text-primary);
-  border-radius: 6px;
+  border-radius: var(--borderRadius-sm);
   padding: 6px 10px;
   font-size: 13px;
   outline: none;
@@ -120,22 +64,15 @@ html, body, #root {
 
 .workbench-input:focus {
   border-color: var(--border-focus);
+  box-shadow: var(--focus-ring);
+}
+
+.custom-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scrollbar-gutter: stable;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: 2px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  display: none;
 }

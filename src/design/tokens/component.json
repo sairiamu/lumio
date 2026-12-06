@@ -3,30 +3,34 @@
     "background": { "$value": "{surface.raised}", "$type": "color" },
     "border": { "$value": "{border.default}", "$type": "color" },
     "shadow": { "$value": "{elevation.2}", "$type": "shadow" },
-    "radius": { "$value": "{borderRadius.2xl}", "$type": "dimension" }
+    "radius": { "$value": "{borderRadius.lg}", "$type": "dimension" }
   },
   "edge": {
     "stroke": { "$value": "{accent.blue.default}", "$type": "color" },
-    "width": { "$value": "2px", "$type": "dimension" }
+    "width": { "$value": "{instrument.cable.width}", "$type": "dimension" }
   },
   "handle": {
     "background": { "$value": "{surface.panel}", "$type": "color" },
-    "border": { "$value": "{accent.blue.default}", "$type": "color" }
+    "border": { "$value": "{accent.blue.default}", "$type": "color" },
+    "radius": { "$value": "{borderRadius.full}", "$type": "dimension" }
   },
   "panel": {
     "background": { "$value": "{surface.panel}", "$type": "color" },
     "border": { "$value": "{border.default}", "$type": "color" },
     "shadow": { "$value": "{elevation.2}", "$type": "shadow" },
-    "radius": { "$value": "{borderRadius.2xl}", "$type": "dimension" }
+    "radius": { "$value": "{borderRadius.lg}", "$type": "dimension" }
   },
   "toolbar": {
     "background": { "$value": "{surface.raised}", "$type": "color" },
     "border": { "$value": "{border.subtle}", "$type": "color" },
-    "shadow": { "$value": "{elevation.1}", "$type": "shadow" }
+    "shadow": { "$value": "{elevation.1}", "$type": "shadow" },
+    "radius": { "$value": "{borderRadius.xl}", "$type": "dimension" }
   },
   "inspector": {
     "background": { "$value": "{surface.panel}", "$type": "color" },
-    "border": { "$value": "{border.default}", "$type": "color" }
+    "border": { "$value": "{border.default}", "$type": "color" },
+    "shadow": { "$value": "{elevation.3}", "$type": "shadow" },
+    "radius": { "$value": "{borderRadius.lg}", "$type": "dimension" }
   },
   "canvas": {
     "bg": { "$value": "{surface.canvas}", "$type": "color" },

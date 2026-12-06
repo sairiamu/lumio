@@ -18,7 +18,7 @@
 
 ## 📂 Planned Directory Architecture
 - `src/app/` — Application shell, routing, root providers, and initialization.
-- `src/design/` — Design tokens, themes ("Vellum" / "Blueprint"), and core primitives.
+- `src/design/` — Design tokens, themes ("Blueprint" / "Vellum"), and core primitives.
 - `src/domain/` — Pure TypeScript domain models and validation rules (Zero React/Tauri/Zustand imports).
 - `src/features/` — Feature modules:
   - `canvas/` — Diagram canvas rendering and interaction layers.
@@ -35,11 +35,18 @@
 ## 🛑 Hard "Never" Rules (Zero Tolerance)
 1. **No raw color, box-shadow, or gradient literals** outside `src/design/`.
 2. **No `backdrop-filter` or `backdrop-blur` effects**.
-3. **No yellow as text color**; text on yellow fills must use ink (deep navy `#0D0F12` / `#111827`).
+3. **No orange as text color**; text on orange fills must use ink (`#0D0F12` / `#111827`).
 4. **No domain imports of React, Tauri, or Zustand** in `src/domain/`.
 5. **No new npm dependencies** without a corresponding Architecture Decision Record (ADR).
 6. **No hand-edits** to generated token files.
 7. **No mobile or authentication code** (Lumio is desktop-only and local-first).
+
+---
+
+## 🎨 Visual Identity & Palette
+- **Palette**: Orange, white, and GitHub blue.
+- **Surfaces**: Skeuomorphic surfaces with consistent rounded corners.
+- **Themes**: Dark **"Blueprint"** (default) and light **"Vellum"** (secondary).
 
 ---
 

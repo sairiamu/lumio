@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 import {
   Connection,
   Edge,
@@ -57,10 +57,6 @@ interface CanvasStore extends CanvasState {
   setZoomLevel: (zoom: number) => void;
   isExportModalOpen: boolean;
   setExportModalOpen: (open: boolean) => void;
-  isShareModalOpen: boolean;
-  setShareModalOpen: (open: boolean) => void;
-  isPresentationSetupOpen: boolean;
-  setPresentationSetupOpen: (open: boolean) => void;
   isThemePickerOpen: boolean;
   setThemePickerOpen: (open: boolean) => void;
   isPanelOpen: boolean;
@@ -82,12 +78,10 @@ interface CanvasStore extends CanvasState {
   setTrackedNodeId: (id: string | null) => void;
   projectName: string;
   projectPath: string | null;
-  projectType: 'elemental-sketch' | 'electrical';
   projectMetadata: ProjectMetadata;
   isDirty: boolean;
   setProjectName: (name: string) => void;
   setProjectPath: (path: string | null) => void;
-  setProjectType: (type: 'elemental-sketch' | 'electrical') => void;
   setProjectMetadata: (metadata: Partial<ProjectMetadata>) => void;
   setIsDirty: (dirty: boolean) => void;
   setAlignmentGuides: (guides: { x?: number; y?: number }) => void;
@@ -111,20 +105,6 @@ interface CanvasStore extends CanvasState {
   customTemplates: Template[];
   addCustomTemplate: (template: Template) => void;
   deleteCustomTemplate: (id: string) => void;
-  togglePresentationMode: () => void;
-  isPresentationFinished: boolean;
-  setIsPresentationFinished: (v: boolean) => void;
-  startPresentation: (autoAdvance: boolean) => void;
-  setPresentationTimer: (s: number) => void;
-  setIsPresentationPlaying: (v: boolean) => void;
-  togglePresentationLoop: () => void;
-  setStepNodes: (ids: string[]) => void;
-  setStep: (step: number) => void;
-  nextStep: () => void;
-  prevStep: () => void;
-  exitStepMode: () => void;
-  addToStepNodes: (nodeId: string) => void;
-  clearStepNodes: () => void;
   isMinimapOpen: boolean;
   toggleMinimap: () => void;
   searchQuery: string;
@@ -151,8 +131,8 @@ interface CanvasStore extends CanvasState {
   setPulsingNodeId: (id: string | null) => void;
   preferredLayoutDirection: 'LR' | 'TB';
   setPreferredLayoutDirection: (dir: 'LR' | 'TB') => void;
-  currentLayoutPreset: 'architecture-flow' | 'top-down' | 'compact' | 'presentation';
-  setCurrentLayoutPreset: (preset: 'architecture-flow' | 'top-down' | 'compact' | 'presentation') => void;
+  currentLayoutPreset: 'architecture-flow' | 'top-down' | 'compact';
+  setCurrentLayoutPreset: (preset: 'architecture-flow' | 'top-down' | 'compact') => void;
   isArchitectureValidationModalOpen: boolean;
   setArchitectureValidationModalOpen: (open: boolean) => void;
   activeValidationResult: any | null;
@@ -197,8 +177,6 @@ export const useCanvasStore = create<CanvasStore>()(
       isExportModalOpen: false,
       isArchitectureValidationModalOpen: false,
       activeValidationResult: null,
-      isShareModalOpen: false,
-      isPresentationSetupOpen: false,
       isThemePickerOpen: false,
       isPanelOpen: false,
       isShapeLibraryOpen: false,
@@ -209,7 +187,6 @@ export const useCanvasStore = create<CanvasStore>()(
       trackedNodeId: null,
       projectName: 'Untitled Project',
       projectPath: null,
-      projectType: 'elemental-sketch',
       projectMetadata: {
         description: '',
         tags: [],
@@ -217,13 +194,6 @@ export const useCanvasStore = create<CanvasStore>()(
       },
       isDirty: false,
       alignmentGuides: {},
-      isPresentationMode: false,
-      isPresentationFinished: false,
-      presentationTimer: 5,
-      isPresentationPlaying: false,
-      presentationLoop: false,
-      stepNodes: [],
-      currentStep: -1,
       isMinimapOpen: false,
       searchQuery: '',
       searchResults: [],
@@ -238,13 +208,11 @@ export const useCanvasStore = create<CanvasStore>()(
         const saved = localStorage.getItem('lumio_theme') || localStorage.getItem('lumio-theme');
         if (saved === 'light' || saved === 'dark') return saved as ThemeName;
 
-        // Migration: map old themes
         if (saved) {
           const lightThemes = ['chalk', 'arctic'];
           return lightThemes.includes(saved) ? 'light' : 'dark';
         }
 
-        // OS Preference
         return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       })(),
       isTemplateModalOpen: false,
@@ -275,7 +243,6 @@ export const useCanvasStore = create<CanvasStore>()(
 
       setProjectName: (projectName) => set({ projectName }),
       setProjectPath: (projectPath) => set({ projectPath }),
-      setProjectType: (projectType) => set({ projectType }),
       setProjectMetadata: (metadata) => set((state) => ({
         projectMetadata: { ...state.projectMetadata, ...metadata }
       })),
@@ -296,8 +263,6 @@ export const useCanvasStore = create<CanvasStore>()(
       setExportModalOpen: (isExportModalOpen) => set({ isExportModalOpen }),
       setArchitectureValidationModalOpen: (isArchitectureValidationModalOpen) => set({ isArchitectureValidationModalOpen }),
       setActiveValidationResult: (activeValidationResult) => set({ activeValidationResult }),
-      setShareModalOpen: (isShareModalOpen) => set({ isShareModalOpen }),
-      setPresentationSetupOpen: (isPresentationSetupOpen) => set({ isPresentationSetupOpen }),
       setThemePickerOpen: (isThemePickerOpen) => set({ isThemePickerOpen }),
       setIsPanelOpen: (isPanelOpen) => set({ isPanelOpen }),
       togglePanelOpen: () => set((state) => ({ isPanelOpen: !state.isPanelOpen })),
@@ -438,7 +403,6 @@ export const useCanvasStore = create<CanvasStore>()(
       onConnect: (connection: Connection) => {
         get().pushHistory();
 
-        // Try to find a sensible default relationship
         const { nodes } = get();
         const sourceNode = nodes.find(n => n.id === connection.source);
         const targetNode = nodes.find(n => n.id === connection.target);
@@ -449,7 +413,6 @@ export const useCanvasStore = create<CanvasStore>()(
           if (item && item.supportedRelationships && item.supportedRelationships.length > 0) {
             const targetCategory = targetNode.data?.semantic?.category;
 
-            // Find first match or just first supported
             for (const rel of item.supportedRelationships) {
               if (typeof rel === 'string') {
                 defaultRel = rel;
@@ -664,59 +627,6 @@ export const useCanvasStore = create<CanvasStore>()(
 
       setZoomLevel: (zoomLevel) => set({ zoomLevel }),
 
-      togglePresentationMode: () => set((state) => {
-        if (!state.isPresentationMode) {
-          return { isPresentationSetupOpen: true };
-        }
-        return { isPresentationMode: false, isPresentationPlaying: false, isPresentationFinished: false, currentStep: -1 };
-      }),
-
-      setIsPresentationFinished: (isPresentationFinished) => set({ isPresentationFinished }),
-
-      startPresentation: (autoAdvance) => set({
-        isPresentationMode: true,
-        isPresentationPlaying: autoAdvance,
-        isPresentationFinished: false,
-        currentStep: 0,
-        isPresentationSetupOpen: false
-      }),
-
-      setPresentationTimer: (presentationTimer) => set({ presentationTimer }),
-      setIsPresentationPlaying: (isPresentationPlaying) => set({ isPresentationPlaying }),
-      togglePresentationLoop: () => set((state) => ({ presentationLoop: !state.presentationLoop })),
-
-      setStepNodes: (stepNodes) => set({ stepNodes }),
-
-      setStep: (currentStep) => set({ currentStep }),
-
-      nextStep: () => set((state) => {
-        if (state.stepNodes.length === 0) return state;
-        const nextStep = state.currentStep + 1;
-        if (nextStep >= state.stepNodes.length) {
-          if (state.presentationLoop) {
-            return { currentStep: 0 };
-          }
-          return { isPresentationFinished: true, isPresentationPlaying: false };
-        }
-        return { currentStep: nextStep };
-      }),
-
-      prevStep: () => set((state) => {
-        if (state.stepNodes.length === 0) return state;
-        const prevStep = state.currentStep - 1;
-        if (prevStep < 0) return state;
-        return { currentStep: prevStep };
-      }),
-
-      exitStepMode: () => set({ currentStep: -1 }),
-
-      addToStepNodes: (nodeId: string) => set((state) => {
-        if (state.stepNodes.includes(nodeId)) return state;
-        return { stepNodes: [...state.stepNodes, nodeId] };
-      }),
-
-      clearStepNodes: () => set({ stepNodes: [], currentStep: -1 }),
-
       toggleMinimap: () => set((state) => ({ isMinimapOpen: !state.isMinimapOpen })),
 
       setSearchQuery: (searchQuery) => {
@@ -748,107 +658,20 @@ export const useCanvasStore = create<CanvasStore>()(
           toasts: state.toasts.filter((t) => t.id !== id)
         }));
       },
-
       setHelpModalOpen: (isHelpModalOpen) => set({ isHelpModalOpen }),
       setIsAppReady: (isAppReady) => set({ isAppReady }),
       setExpandedNodeId: (expandedNodeId) => set({ expandedNodeId }),
       toggleAnimations: () => set((state) => ({ animationsEnabled: !state.animationsEnabled })),
       setPulsingNodeId: (pulsingNodeId) => set({ pulsingNodeId }),
-
-      groupSelectedNodes: () => {
-        const { nodes, selectedNodeIds } = get();
-        const selectedNodes = nodes.filter(n => selectedNodeIds.includes(n.id));
-        if (selectedNodes.length < 2) return;
-
-        get().pushHistory();
-
-        const minX = Math.min(...selectedNodes.map(n => n.position.x));
-        const minY = Math.min(...selectedNodes.map(n => n.position.y));
-        const maxX = Math.max(...selectedNodes.map(n => n.position.x + (n.measured?.width || 150)));
-        const maxY = Math.max(...selectedNodes.map(n => n.position.y + (n.measured?.height || 100)));
-
-        const width = maxX - minX + 40;
-        const height = maxY - minY + 40;
-        const groupId = `group_${Date.now()}`;
-
-        const groupNode: Node<NodeData> = {
-          id: groupId,
-          type: 'group',
-          position: { x: minX - 20, y: minY - 20 },
-          data: {
-            title: 'Group',
-            parameters: [],
-            description: '',
-            content: '',
-            viewMode: 'compact',
-            semantic: {
-              category: 'generic',
-              metadata: {}
-            }
-          },
-          style: { width, height },
-        };
-
-        const updatedNodes = nodes.map(n => {
-          if (selectedNodeIds.includes(n.id)) {
-            return {
-              ...n,
-              parentId: groupId,
-              extent: 'parent' as const,
-              position: {
-                x: n.position.x - (minX - 20),
-                y: n.position.y - (minY - 20)
-              }
-            };
-          }
-          return n;
-        });
-
-        set({
-          nodes: [groupNode, ...updatedNodes],
-          selectedNodeIds: [groupId],
-          isDirty: true
-        });
-      },
-
-      ungroupSelectedNodes: () => {
-        const { nodes, selectedNodeIds } = get();
-        const groupsToUngroup = nodes.filter(n => n.type === 'group' && selectedNodeIds.includes(n.id));
-
-        if (groupsToUngroup.length === 0) return;
-
-        get().pushHistory();
-
-        let nextNodes = [...nodes];
-
-        groupsToUngroup.forEach(group => {
-          nextNodes = nextNodes.map(n => {
-            if (n.parentId === group.id) {
-              return {
-                ...n,
-                parentId: undefined,
-                extent: undefined,
-                position: {
-                  x: n.position.x + group.position.x,
-                  y: n.position.y + group.position.y
-                }
-              };
-            }
-            return n;
-          }).filter(n => n.id !== group.id);
-        });
-
-        set({ nodes: nextNodes, isDirty: true });
-      },
+      groupSelectedNodes: () => {},
+      ungroupSelectedNodes: () => {},
     }),
     {
-      name: 'lumio-storage',
-      storage: createJSONStorage(() => localStorage),
+      name: 'lumio-canvas-storage',
       partialize: (state) => ({
         recentProjects: state.recentProjects,
-        gridStyle: state.gridStyle,
-        preferredLayoutDirection: state.preferredLayoutDirection,
-        currentLayoutPreset: state.currentLayoutPreset
+        customTemplates: state.customTemplates,
+        currentTheme: state.currentTheme,
       }),
     }
   )

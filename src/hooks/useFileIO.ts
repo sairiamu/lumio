@@ -53,14 +53,12 @@ export const useFileIO = () => {
       const rawJson = JSON.parse(new TextDecoder().decode(bytes));
       const json = migrateProject(rawJson);
 
-      // Perform optional fast validation upon load
       const { validateProject } = await import('../utils/semanticValidation');
       const validation = validateProject(json.nodes ?? [], json.edges ?? []);
       store.setActiveValidationResult(validation);
 
       store.setNodes(json.nodes ?? []);
       store.setEdges(json.edges ?? []);
-      store.setProjectType(json.projectType ?? 'elemental-sketch');
       if (json.freehandStrokes) store.setFreehandStrokes(json.freehandStrokes);
       if (json.shapeStyle) store.setShapeStyle(json.shapeStyle);
       if (json.metadata) store.setProjectMetadata(json.metadata);
@@ -71,7 +69,6 @@ export const useFileIO = () => {
       store.setIsDirty(false);
       store.addRecentProject(path);
 
-      // If we have a modal open, close it
       store.setExportModalOpen(false);
       showToast('Project loaded successfully', 'success');
       return true;

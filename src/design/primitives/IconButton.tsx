@@ -37,7 +37,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
   };
 
   const stateStyles = active || pressed
-    ? 'bg-[var(--accent-blue-default)] text-[var(--text-on-accent)] shadow-sm translate-y-[1px]'
+    ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-sm translate-y-[1px]'
     : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)] shadow-[var(--elevation-1)]';
 
   const buttonElement = (
@@ -47,7 +47,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
       disabled={disabled}
       className={`
         inline-flex items-center justify-center transition-all select-none cursor-pointer
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-yellow-default)]
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary-default)] focus-visible:ring-offset-2
         disabled:opacity-50 disabled:pointer-events-none
         ${sizeStyles[size]}
         ${stateStyles}

@@ -1,3 +1,5 @@
+> **SUPERSEDED**: Replaced by final AI Engineering Workbench product direction.
+
 # Stage 1 — Login Gate → Dashboard
 
 ## Read First

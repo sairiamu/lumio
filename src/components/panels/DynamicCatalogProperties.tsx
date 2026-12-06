@@ -2,6 +2,7 @@ import React from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { getCatalogItem } from '../../data/architectureCatalog';
 import { Cpu } from 'lucide-react';
+import { Plate } from '../../design/primitives';
 
 export const DynamicCatalogProperties: React.FC = () => {
   const { nodes, selectedNodeIds, updateNodeData } = useCanvasStore();
@@ -32,15 +33,13 @@ export const DynamicCatalogProperties: React.FC = () => {
   return (
     <div className="flex flex-col gap-3 mt-4">
       <div className="flex items-center gap-2 mb-1">
-        <div className="p-1.5 rounded-lg bg-accent/20 text-accent">
-          <Cpu size={14} />
-        </div>
-        <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-text">
-          Technical Parameters
-        </h3>
+        <Plate className="flex items-center gap-2 w-full">
+          <Cpu size={14} className="text-[var(--accent-blue-default)]" />
+          <span>Technical Parameters</span>
+        </Plate>
       </div>
 
-      <div className="flex flex-col gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 shadow-inner backdrop-blur-sm">
+      <div className="flex flex-col gap-4 p-3.5 rounded-[var(--borderRadius-lg)] bg-[var(--surface-inset)] border border-[var(--border-default)]">
         <div className="flex flex-col gap-3">
           {catalogItem.properties.map((prop) => {
             const currentParam = currentParameters.find((p) => p.key === prop.key);
@@ -48,7 +47,7 @@ export const DynamicCatalogProperties: React.FC = () => {
 
             return (
               <div key={prop.key} className="flex flex-col gap-1.5">
-                <label className="text-[9px] font-black uppercase tracking-widest text-text-muted/60">
+                <label className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] font-mono">
                   {prop.label}
                 </label>
 
@@ -56,10 +55,10 @@ export const DynamicCatalogProperties: React.FC = () => {
                   <select
                     value={currentValue}
                     onChange={(e) => handlePropertyChange(prop.key, e.target.value)}
-                    className="w-full bg-void/40 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-text outline-none focus:border-accent/40 transition-colors"
+                    className="w-full bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] px-2.5 py-1.5 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--border-focus)] transition-colors"
                   >
                     {prop.options?.map((opt) => (
-                      <option key={opt} value={opt} className="bg-graphite text-white">
+                      <option key={opt} value={opt} className="bg-[var(--surface-panel)] text-[var(--text-primary)]">
                         {opt}
                       </option>
                     ))}
@@ -71,9 +70,9 @@ export const DynamicCatalogProperties: React.FC = () => {
                       id={`prop-${prop.key}`}
                       checked={currentValue === 'true'}
                       onChange={(e) => handlePropertyChange(prop.key, String(e.target.checked))}
-                      className="w-3.5 h-3.5 rounded bg-void/40 border border-white/10 text-accent focus:ring-0 focus:ring-offset-0"
+                      className="w-3.5 h-3.5 rounded-[var(--borderRadius-xs)] bg-[var(--surface-panel)] border border-[var(--border-default)] text-[var(--accent-blue-default)] focus:ring-0 focus:ring-offset-0 cursor-pointer"
                     />
-                    <label htmlFor={`prop-${prop.key}`} className="text-[11px] text-text-muted select-none cursor-pointer">
+                    <label htmlFor={`prop-${prop.key}`} className="text-[11px] text-[var(--text-secondary)] select-none cursor-pointer">
                       {prop.description || 'Enable capability'}
                     </label>
                   </div>
@@ -83,7 +82,7 @@ export const DynamicCatalogProperties: React.FC = () => {
                     value={currentValue}
                     onChange={(e) => handlePropertyChange(prop.key, e.target.value)}
                     placeholder={prop.description || prop.label}
-                    className="w-full bg-void/40 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-text outline-none focus:border-accent/40 transition-colors placeholder:text-text-muted/30"
+                    className="w-full bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] px-2.5 py-1.5 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--border-focus)] transition-colors placeholder:text-[var(--text-muted)]"
                   />
                 )}
               </div>

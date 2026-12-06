@@ -52,7 +52,7 @@ export const ArchitectureValidationPanel: React.FC = () => {
   };
 
   return (
-    <div className="fixed right-4 top-24 w-[340px] max-h-[calc(100vh-140px)] z-50 glass-panel flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200 shadow-2xl border border-white/10 rounded-2xl bg-graphite/90 backdrop-blur-2xl text-white">
+    <div className="fixed right-4 top-24 w-[340px] max-h-[calc(100vh-140px)] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)]">
       {/* Header */}
       <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
         <div className="flex items-center gap-2">

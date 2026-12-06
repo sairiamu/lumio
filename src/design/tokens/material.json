@@ -1,24 +1,152 @@
 {
   "elevation": {
-    "0": { "$value": "none", "$type": "shadow" },
-    "1": { "$value": "0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04)", "$type": "shadow" },
-    "2": { "$value": "0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.06)", "$type": "shadow" },
-    "3": { "$value": "0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08)", "$type": "shadow" }
+    "0": {
+      "light": { "$value": "none", "$type": "shadow" },
+      "dark": { "$value": "none", "$type": "shadow" }
+    },
+    "1": {
+      "light": { "$value": "0 1px 2px rgba(31, 35, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8)", "$type": "shadow" },
+      "dark": { "$value": "0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08)", "$type": "shadow" }
+    },
+    "2": {
+      "light": { "$value": "0 4px 6px -1px rgba(31, 35, 40, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8)", "$type": "shadow" },
+      "dark": { "$value": "0 4px 6px -1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08)", "$type": "shadow" }
+    },
+    "3": {
+      "light": { "$value": "0 10px 15px -3px rgba(31, 35, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9)", "$type": "shadow" },
+      "dark": { "$value": "0 10px 15px -3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1)", "$type": "shadow" }
+    },
+    "4": {
+      "light": { "$value": "0 20px 25px -5px rgba(31, 35, 40, 0.15), inset 0 1px 0 rgba(255, 255, 255, 1)", "$type": "shadow" },
+      "dark": { "$value": "0 20px 25px -5px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12)", "$type": "shadow" }
+    }
   },
   "bevel": {
-    "raised": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.12)", "$type": "shadow" },
-    "inset": { "$value": "inset 0 2px 4px rgba(15, 23, 42, 0.12), inset 0 1px 2px rgba(15, 23, 42, 0.08)", "$type": "shadow" }
+    "raised": {
+      "light": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(31, 35, 40, 0.08)", "$type": "shadow" },
+      "dark": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4)", "$type": "shadow" }
+    },
+    "inset": {
+      "light": { "$value": "inset 0 2px 4px rgba(31, 35, 40, 0.12), inset 0 1px 2px rgba(31, 35, 40, 0.08)", "$type": "shadow" },
+      "dark": { "$value": "inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.4)", "$type": "shadow" }
+    }
   },
   "gradient": {
-    "surface-raised": { "$value": "linear-gradient(to bottom, #FFFFFF, #F8F9FA)", "$type": "string" },
-    "surface-inset": { "$value": "linear-gradient(to bottom, #E2E8F0, #F1F5F9)", "$type": "string" },
-    "key": { "$value": "linear-gradient(to bottom, #FFFFFF, #F1F5F9)", "$type": "string" },
-    "key-pressed": { "$value": "linear-gradient(to bottom, #E2E8F0, #CBD5E1)", "$type": "string" },
-    "key-accent-blue": { "$value": "linear-gradient(to bottom, #3B82F6, #2563EB)", "$type": "string" },
-    "key-accent-yellow": { "$value": "linear-gradient(to bottom, #FDE047, #FACC15)", "$type": "string" },
-    "header-band": { "$value": "linear-gradient(to right, #2563EB, #1D4ED8)", "$type": "string" }
+    "surface-raised": {
+      "light": { "$value": "linear-gradient(to bottom, #FFFFFF, #F6F8FA)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to bottom, #21262D, #161B22)", "$type": "string" }
+    },
+    "surface-inset": {
+      "light": { "$value": "linear-gradient(to bottom, #EDF2F7, #F6F8FA)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to bottom, #0D1117, #161B22)", "$type": "string" }
+    },
+    "key": {
+      "light": { "$value": "linear-gradient(to bottom, #FFFFFF, #EDF2F7)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to bottom, #21262D, #161B22)", "$type": "string" }
+    },
+    "key-pressed": {
+      "light": { "$value": "linear-gradient(to bottom, #EDF2F7, #D0D7DE)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to bottom, #161B22, #21262D)", "$type": "string" }
+    },
+    "key-accent-blue": {
+      "light": { "$value": "linear-gradient(to bottom, #2F81F6, #0969DA)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to bottom, #388BFD, #2F81F6)", "$type": "string" }
+    },
+    "key-accent-orange": {
+      "light": { "$value": "linear-gradient(to bottom, #F0883E, #BC4C00)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to bottom, #FA853A, #F0883E)", "$type": "string" }
+    },
+    "header-band": {
+      "light": { "$value": "linear-gradient(to right, #0969DA, #0550AE)", "$type": "string" },
+      "dark": { "$value": "linear-gradient(to right, #2F81F6, #1F6FEB)", "$type": "string" }
+    }
+  },
+  "instrument": {
+    "bezel": {
+      "light": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 4px rgba(31, 35, 40, 0.08)", "$type": "shadow" },
+      "dark": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.5)", "$type": "shadow" }
+    },
+    "key": {
+      "light": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(31, 35, 40, 0.06)", "$type": "shadow" },
+      "dark": { "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 3px rgba(0, 0, 0, 0.4)", "$type": "shadow" }
+    },
+    "key-pressed": {
+      "light": { "$value": "inset 0 2px 4px rgba(31, 35, 40, 0.12), 0 0 1px rgba(31, 35, 40, 0.08)", "$type": "shadow" },
+      "dark": { "$value": "inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 1px rgba(0, 0, 0, 0.5)", "$type": "shadow" }
+    },
+    "well": {
+      "light": { "$value": "inset 0 2px 4px rgba(31, 35, 40, 0.1), inset 0 1px 2px rgba(31, 35, 40, 0.06)", "$type": "shadow" },
+      "dark": { "$value": "inset 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.4)", "$type": "shadow" }
+    },
+    "etched-text": {
+      "light": { "$value": "0 1px 0 rgba(255, 255, 255, 0.8)", "$type": "shadow" },
+      "dark": { "$value": "0 1px 0 rgba(0, 0, 0, 0.9)", "$type": "shadow" }
+    },
+    "lcd": {
+      "bg": {
+        "light": { "$value": "#0D1117", "$type": "color" },
+        "dark": { "$value": "#0D1117", "$type": "color" }
+      },
+      "fg": {
+        "light": { "$value": "#F0883E", "$type": "color" },
+        "dark": { "$value": "#F0883E", "$type": "color" }
+      },
+      "shadow": {
+        "light": { "$value": "inset 0 2px 5px rgba(0, 0, 0, 0.8)", "$type": "shadow" },
+        "dark": { "$value": "inset 0 2px 5px rgba(0, 0, 0, 0.9)", "$type": "shadow" }
+      }
+    },
+    "led": {
+      "off": {
+        "light": { "$value": "#656D76", "$type": "color" },
+        "dark": { "$value": "#8B949E", "$type": "color" }
+      },
+      "blue": {
+        "light": { "$value": "#0969DA", "$type": "color" },
+        "dark": { "$value": "#2F81F6", "$type": "color" }
+      },
+      "orange": {
+        "light": { "$value": "#BC4C00", "$type": "color" },
+        "dark": { "$value": "#F0883E", "$type": "color" }
+      },
+      "ok": {
+        "light": { "$value": "#1A7F37", "$type": "color" },
+        "dark": { "$value": "#238636", "$type": "color" }
+      },
+      "warn": {
+        "light": { "$value": "#BC4C00", "$type": "color" },
+        "dark": { "$value": "#F0883E", "$type": "color" }
+      },
+      "error": {
+        "light": { "$value": "#CF222E", "$type": "color" },
+        "dark": { "$value": "#F85149", "$type": "color" }
+      }
+    },
+    "jack": {
+      "ring": {
+        "light": { "$value": "#8B949E", "$type": "color" },
+        "dark": { "$value": "#8B949E", "$type": "color" }
+      },
+      "hole": {
+        "light": { "$value": "#0D1117", "$type": "color" },
+        "dark": { "$value": "#0D1117", "$type": "color" }
+      }
+    },
+    "cable": {
+      "width": {
+        "light": { "$value": "2px", "$type": "dimension" },
+        "dark": { "$value": "2px", "$type": "dimension" }
+      },
+      "selected": {
+        "light": { "$value": "#BC4C00", "$type": "color" },
+        "dark": { "$value": "#F0883E", "$type": "color" }
+      }
+    }
   },
   "texture": {
-    "paper": { "$value": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E\")", "$type": "string" }
+    "paper": {
+      "light": { "$value": "none", "$type": "string" },
+      "dark": { "$value": "none", "$type": "string" }
+    }
   }
 }

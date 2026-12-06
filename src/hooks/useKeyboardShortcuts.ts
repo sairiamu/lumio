@@ -31,10 +31,6 @@ export const useKeyboardShortcuts = () => {
     setIsArchitectureCatalogOpen,
     setTrackedNodeId,
     projectName,
-    isPresentationMode,
-    togglePresentationMode,
-    nextStep,
-    prevStep,
     groupSelectedNodes,
     ungroupSelectedNodes,
     setIsSearchOpen,
@@ -71,28 +67,24 @@ export const useKeyboardShortcuts = () => {
 
       // Meta/Ctrl shortcuts
       if (e.ctrlKey || e.metaKey) {
-        // Handle Ctrl+Shift+Z separately
         if (e.shiftKey && e.key.toLowerCase() === 'z') {
           e.preventDefault();
           redo();
           return;
         }
 
-        // Handle Ctrl+Shift+G for ungroup
         if (e.shiftKey && e.key.toLowerCase() === 'g') {
           e.preventDefault();
           ungroupSelectedNodes();
           return;
         }
 
-        // Handle Ctrl+Shift+C for copy canvas image
         if (e.shiftKey && e.key.toLowerCase() === 'c') {
           e.preventDefault();
           copyCanvas();
           return;
         }
 
-        // Handle Ctrl+Shift+L for Auto Layout Selected
         if (e.shiftKey && e.key.toLowerCase() === 'l') {
           e.preventDefault();
           if (selectedNodeIds.length > 0) {
@@ -187,23 +179,6 @@ export const useKeyboardShortcuts = () => {
           e.preventDefault();
           setHelpModalOpen(!isHelpModalOpen);
           break;
-        case 'f11':
-          e.preventDefault();
-          togglePresentationMode();
-          break;
-        case 'arrowright':
-        case ' ':
-          if (isPresentationMode) {
-            e.preventDefault();
-            nextStep();
-          }
-          break;
-        case 'arrowleft':
-          if (isPresentationMode) {
-            e.preventDefault();
-            prevStep();
-          }
-          break;
         case 'g':
           toggleGrid();
           break;
@@ -260,17 +235,13 @@ export const useKeyboardShortcuts = () => {
               selectedNodeIds.includes(e.target)
             );
 
-            // Delete from ReactFlow
             deleteElements({ nodes: nodesToDelete, edges: edgesToDelete });
-            // Remove from our zustand store and clear selection
             deleteSelectedNodes();
           }
           break;
         case 'escape':
           if (isExportModalOpen) {
             setExportModalOpen(false);
-          } else if (isPresentationMode) {
-            togglePresentationMode();
           } else {
             deselectAll();
             setIsPanelOpen(false);
@@ -311,10 +282,6 @@ export const useKeyboardShortcuts = () => {
     setTrackedNodeId,
     saveProject,
     projectName,
-    isPresentationMode,
-    togglePresentationMode,
-    nextStep,
-    prevStep,
     groupSelectedNodes,
     ungroupSelectedNodes,
     setIsSearchOpen,

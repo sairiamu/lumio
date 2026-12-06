@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { useCanvasStore } from '../store/canvasStore';
 import { useReactFlow } from '@xyflow/react';
 import { NodeData } from '../types';

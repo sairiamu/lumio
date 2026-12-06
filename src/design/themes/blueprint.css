@@ -1,52 +1,87 @@
 /* GENERATED, do not edit */
-[data-theme='dark'] {
-  --surface-canvas: #0A1128;
-  --surface-panel: #0F172A;
-  --surface-raised: #1E293B;
-  --surface-inset: #0A1128;
-  --surface-overlay: #0F172A;
+[data-theme='dark'], :root {
+  --surface-canvas: #0D1117;
+  --surface-panel: #161B22;
+  --surface-raised: #21262D;
+  --surface-inset: #0D1117;
+  --surface-overlay: rgba(22, 27, 34, 0.9);
 
-  --border-subtle: #334155;
-  --border-default: #475569;
-  --border-strong: #94A3B8;
-  --border-focus: #60A5FA;
+  --border-subtle: #30363D;
+  --border-default: #30363D;
+  --border-strong: #8B949E;
+  --border-focus: #2F81F6;
 
-  --text-primary: #F8F9FA;
-  --text-secondary: #E2E8F0;
-  --text-muted: #94A3B8;
-  --text-on-accent: #0F172A;
-  --text-link: #60A5FA;
+  --text-primary: #E6EDF3;
+  --text-secondary: #C9D1D9;
+  --text-muted: #8B949E;
+  --text-on-accent: #FFFFFF;
+  --text-link: #2F81F6;
 
-  --accent-blue-default: #3B82F6;
-  --accent-blue-hover: #60A5FA;
-  --accent-blue-active: #2563EB;
-  --accent-blue-subtle: #1E3A8A;
+  --accent-primary-default: #1F6FEB;
+  --accent-primary-hover: #388BFD;
+  --accent-primary-active: #1F6FEB;
+  --accent-primary-subtle: rgba(47, 129, 246, 0.15);
 
-  --accent-yellow-default: #FACC15;
-  --accent-yellow-hover: #FDE047;
-  --accent-yellow-active: #EAB308;
-  --accent-yellow-subtle: #422006;
+  --accent-secondary-default: #C2410C;
+  --accent-secondary-hover: #EA580C;
+  --accent-secondary-active: #9A3412;
+  --accent-secondary-subtle: rgba(194, 65, 12, 0.15);
 
-  --status-success: #10B981;
-  --status-warning: #F59E0B;
-  --status-danger: #EF4444;
-  --status-info: #3B82F6;
+  --status-success: #238636;
+  --status-warning: #C2410C;
+  --status-danger: #F85149;
+  --status-info: #2F81F6;
+
+  --focus-ring: 0 0 0 2px #0D1117, 0 0 0 4px #2F81F6;
 
   --elevation-0: none;
-  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-  --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --elevation-4: 0 20px 25px -5px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
   --bevel-raised: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --bevel-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  --bevel-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.4);
 
-  --gradient-surface-raised: linear-gradient(to bottom, #1E293B, #0F172A);
-  --gradient-surface-inset: linear-gradient(to bottom, #0A1128, #0F172A);
-  --gradient-key: linear-gradient(to bottom, #334155, #1E293B);
-  --gradient-key-pressed: linear-gradient(to bottom, #0F172A, #1E293B);
-  --gradient-key-accent-blue: linear-gradient(to bottom, #60A5FA, #3B82F6);
-  --gradient-key-accent-yellow: linear-gradient(to bottom, #FACC15, #EAB308);
-  --gradient-header-band: linear-gradient(to right, #3B82F6, #2563EB);
+  --instrument-bezel: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.5);
+  --instrument-key: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --instrument-key-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 1px rgba(0, 0, 0, 0.5);
+  --instrument-well: inset 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  --instrument-etched-text: 0 1px 0 rgba(0, 0, 0, 0.9);
+  --instrument-lcd-bg: #0D1117;
+  --instrument-lcd-fg: #F0883E;
+  --instrument-lcd-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  --instrument-led-off: #8B949E;
+  --instrument-led-blue: #2F81F6;
+  --instrument-led-orange: #F0883E;
+  --instrument-led-ok: #238636;
+  --instrument-led-warn: #F0883E;
+  --instrument-led-error: #F85149;
+  --instrument-jack-ring: #8B949E;
+  --instrument-jack-hole: #0D1117;
+  --instrument-cable-width: 2px;
+  --instrument-cable-selected: #F0883E;
+
+  --gradient-surface-raised: linear-gradient(to bottom, #21262D, #161B22);
+  --gradient-surface-inset: linear-gradient(to bottom, #0D1117, #161B22);
+  --gradient-key: linear-gradient(to bottom, #21262D, #161B22);
+  --gradient-key-pressed: linear-gradient(to bottom, #161B22, #21262D);
+  --gradient-key-accent-blue: linear-gradient(to bottom, #388BFD, #2F81F6);
+  --gradient-key-accent-orange: linear-gradient(to bottom, #FA853A, #F0883E);
+  --gradient-header-band: linear-gradient(to right, #2F81F6, #1F6FEB);
 
   --texture-paper: none;
+}
+
+[data-fx='lite'] {
+  --elevation-1: none;
+  --elevation-2: none;
+  --elevation-3: none;
+  --elevation-4: none;
+  --bevel-raised: none;
+  --bevel-inset: none;
+  --gradient-surface-raised: none;
+  --gradient-surface-inset: none;
+  --gradient-key: none;
+  --gradient-key-pressed: none;
 }

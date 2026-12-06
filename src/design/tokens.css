@@ -20,15 +20,15 @@
   --color-text-on-accent: var(--text-on-accent);
   --color-text-link: var(--text-link);
 
-  --color-accent-blue-default: var(--accent-blue-default);
-  --color-accent-blue-hover: var(--accent-blue-hover);
-  --color-accent-blue-active: var(--accent-blue-active);
-  --color-accent-blue-subtle: var(--accent-blue-subtle);
+  --color-accent-blue-default: var(--accent-primary-default);
+  --color-accent-blue-hover: var(--accent-primary-hover);
+  --color-accent-blue-active: var(--accent-primary-active);
+  --color-accent-blue-subtle: var(--accent-primary-subtle);
 
-  --color-accent-yellow-default: var(--accent-yellow-default);
-  --color-accent-yellow-hover: var(--accent-yellow-hover);
-  --color-accent-yellow-active: var(--accent-yellow-active);
-  --color-accent-yellow-subtle: var(--accent-yellow-subtle);
+  --color-accent-orange-default: var(--accent-secondary-default);
+  --color-accent-orange-hover: var(--accent-secondary-hover);
+  --color-accent-orange-active: var(--accent-secondary-active);
+  --color-accent-orange-subtle: var(--accent-secondary-subtle);
 
   --color-status-success: var(--status-success);
   --color-status-warning: var(--status-warning);

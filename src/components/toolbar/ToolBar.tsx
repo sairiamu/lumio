@@ -42,24 +42,30 @@ export const ToolBar: React.FC = () => {
   ];
 
   return (
-    <div className="w-full h-full bg-[var(--surface-panel)] border-r border-[var(--border-default)] flex flex-col items-center py-3 gap-2 select-none">
-      <div className="flex-1 flex flex-col gap-1.5 items-center">
-        {tools.map((tool) => (
-          <ToolButton
-            key={tool.type}
-            icon={tool.icon}
-            label={tool.label}
-            shortcut={tool.shortcut}
-            isActive={currentTool === tool.type}
-            onClick={() => {
-              setCurrentTool(tool.type);
-              setIsShapeLibraryOpen(false);
-              setIsArchitectureCatalogOpen(false);
-            }}
-          />
-        ))}
+    <div className="w-full h-full bg-[var(--surface-panel)] border-r border-[var(--border-default)] flex flex-col items-center py-3 gap-2 select-none nowheel nopan nodrag overflow-y-auto overscroll-contain custom-scrollbar">
+      <div className="flex-1 flex flex-col gap-1.5 items-center w-full">
+        {/* Drawing & Selection Tools Group */}
+        <div className="flex flex-col gap-1 items-center w-full">
+          {tools.map((tool) => (
+            <ToolButton
+              key={tool.type}
+              icon={tool.icon}
+              label={tool.label}
+              shortcut={tool.shortcut}
+              isActive={currentTool === tool.type}
+              onClick={() => {
+                setCurrentTool(tool.type);
+                setIsShapeLibraryOpen(false);
+                setIsArchitectureCatalogOpen(false);
+              }}
+            />
+          ))}
+        </div>
 
-        <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] w-8 flex flex-col items-center gap-1.5">
+        <div className="h-px bg-[var(--border-subtle)] w-6 my-1" />
+
+        {/* Engineering Components & Catalog Group */}
+        <div className="flex flex-col gap-1 items-center w-full">
           <ToolButton
             icon={LayoutGrid}
             label="Shape Library"
@@ -92,7 +98,8 @@ export const ToolBar: React.FC = () => {
         </div>
       </div>
 
-      <div className="pt-3 border-t border-[var(--border-subtle)] w-8 flex flex-col items-center gap-1.5">
+      {/* Utilities Group */}
+      <div className="pt-2 border-t border-[var(--border-subtle)] w-full flex flex-col items-center gap-1">
         <ToolButton
           icon={Layout}
           label="Templates"

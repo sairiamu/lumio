@@ -1,45 +1,30 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Handle, Position, NodeProps, Node } from '@xyflow/react';
-import { NodeData } from '../../types';
+import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
+import { Handle, Position, NodeProps } from '@xyflow/react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useTrackedRelations } from '../../hooks/useTrackedRelations';
+import { NodeData } from '../../types';
+import * as Lucide from 'lucide-react';
 
-interface BaseNodeProps extends NodeProps<Node<NodeData>> {
+export interface BaseNodeProps extends NodeProps {
   children?: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
   clayColor?: string;
-  contentClassName?: string;
   contentStyle?: React.CSSProperties;
   hideHeader?: boolean;
+  contentClassName?: string;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
-export const BaseNode: React.FC<BaseNodeProps> = (props) => {
-  const {
-    id,
-    data,
-    selected,
-    className = "",
-    style,
-    clayColor = "var(--node-default-bg)",
-    contentClassName = "",
-    contentStyle,
-    hideHeader = false,
-    children
-  } = props;
+export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
+  const { id, data, selected, children, contentStyle, hideHeader, contentClassName, className, style } = props;
   const typedData = data as NodeData;
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState<NodeData>(data as NodeData);
+  const [editData, setEditData] = useState<NodeData>(typedData);
   const {
     nodes,
     setNodes,
-    isPresentationMode,
-    stepNodes,
-    currentStep,
     searchQuery,
     searchResults,
-    setExpandedNodeId,
-    expandedNodeId
   } = useCanvasStore();
   const editRef = useRef<HTMLDivElement>(null);
   const { glowNodeIds, trackedNodeId } = useTrackedRelations();
@@ -47,18 +32,11 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
   const isTracked = glowNodeIds.includes(id);
   const isOrigin = trackedNodeId === id;
 
-  const stepIndex = stepNodes.indexOf(id);
-  const isInStepOrder = stepIndex !== -1;
-  const isCurrentStep = isInStepOrder && currentStep === stepIndex;
-
   const isSearchActive = searchQuery.length > 0;
   const isMatch = isSearchActive && searchResults.includes(id);
 
-  // Opacity logic: if in presentation mode and stepping, dim other nodes
   let opacity = 1;
-  if (isPresentationMode && currentStep !== -1 && !isCurrentStep) {
-    opacity = 0.2;
-  } else if (isSearchActive && !isMatch) {
+  if (isSearchActive && !isMatch) {
     opacity = 0.25;
   }
 
@@ -68,270 +46,143 @@ export const BaseNode: React.FC<BaseNodeProps> = (props) => {
   const titleSize = Math.max(11, Math.min(17, 14 * scale));
   const bodySize = Math.max(9, Math.min(12, 10 * scale));
 
-  const hasParams = typedData.parameters && typedData.parameters.length > 0;
-  const hasDesc = !!typedData.description;
-  const showDivider = !hideHeader && (hasParams || hasDesc);
-
   const handleDoubleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     setIsEditing(true);
     setEditData(typedData);
   }, [typedData]);
 
-  const handleCommit = useCallback(() => {
-    if (!isEditing) return;
+  const handleSave = useCallback(() => {
     setIsEditing(false);
-
-    // Update store
+    useCanvasStore.getState().pushHistory();
     const updatedNodes = nodes.map((n) => {
       if (n.id === id) {
-        return { ...n, data: { ...n.data, ...editData } };
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            title: editData.title,
+            description: editData.description,
+          },
+        };
       }
       return n;
     });
     setNodes(updatedNodes);
-  }, [id, editData, nodes, setNodes, isEditing]);
+  }, [id, editData, nodes, setNodes]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (isEditing && editRef.current && !editRef.current.contains(event.target as globalThis.Node)) {
-        handleCommit();
+      if (editRef.current && !editRef.current.contains(event.target as Node)) {
+        if (isEditing) handleSave();
       }
     };
     if (isEditing) {
       document.addEventListener('mousedown', handleClickOutside);
     }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isEditing, handleCommit]);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isEditing, handleSave]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleCommit();
-    }
-    if (e.key === 'Escape') {
-      setIsEditing(false);
-      setEditData(typedData);
-    }
-  };
+  const textColor = 'var(--text)';
 
-  const updateParam = (index: number, keyOrValue: 'key' | 'value', val: string) => {
-    const newParams = [...(editData.parameters || [])];
-    newParams[index] = { ...newParams[index], [keyOrValue]: val };
-    setEditData({ ...editData, parameters: newParams });
-  };
+  const boxShadow = selected
+    ? '0 0 0 3px var(--accent), 0 0 24px 6px var(--accent-subtle)'
+    : isTracked
+      ? isOrigin
+        ? '0 0 0 3px var(--accent-blue-default), 0 0 24px 6px var(--accent-blue-subtle)'
+        : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
+      : 'var(--elevation-2)';
 
-  const addParam = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditData({
-      ...editData,
-      parameters: [...(editData.parameters || []), { key: '', value: '' }]
-    });
-  };
+  const handleClick = useCallback((e: React.MouseEvent) => {}, []);
 
-  const removeParam = (e: React.MouseEvent, index: number) => {
-    e.stopPropagation();
-    const newParams = (editData.parameters || []).filter((_, i) => i !== index);
-    setEditData({ ...editData, parameters: newParams });
-  };
-
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    if (isPresentationMode) {
-      e.stopPropagation();
-      setExpandedNodeId(id);
-    }
-  }, [id, isPresentationMode, setExpandedNodeId]);
+  const IconComponent = typedData.cardIcon && (Lucide as any)[typedData.cardIcon]
+    ? (Lucide as any)[typedData.cardIcon]
+    : null;
 
   return (
     <div
       onDoubleClick={handleDoubleClick}
       onClick={handleClick}
-      className={`clay-shape relative ${selected ? 'ring-2 ring-accent ring-offset-2 ring-offset-bg' : ''} ${className}`}
+      className={`clay-shape relative rounded-[var(--borderRadius-lg)] ${className || typedData.className || ''}`}
       style={{
-        backgroundColor: typedData.clayColor || clayColor,
-        border: isMatch ? '2px solid var(--success)' : (typedData.strokeColor ? `1.5px solid ${typedData.strokeColor}` : '1.5px solid var(--border)'),
-        boxShadow: isCurrentStep
-          ? '0 0 0 3px var(--accent), 0 0 32px 8px var(--accent-light)'
-          : isTracked
-            ? isOrigin
-              ? '0 0 0 3px var(--accent), 0 0 24px 6px var(--accent-light)'
-              : '0 0 0 2px var(--success), 0 0 16px 4px rgba(52,211,153,0.3)'
-            : 'none',
-        opacity: opacity,
-        transition: 'all 0.4s ease-in-out',
-        ...style,
         width: '100%',
-        height: '100%'
+        height: '100%',
+        backgroundColor: 'var(--surface-raised)',
+        border: `2px solid ${selected ? 'var(--accent)' : 'var(--border-default)'}`,
+        boxShadow,
+        opacity,
+        transition: 'box-shadow 200s ease, border-color 200s ease, opacity 200s ease',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '12px',
+        color: textColor,
+        cursor: 'pointer',
+        ...style,
       }}
     >
-      {isInStepOrder && (
-        <div
-          className="absolute -top-2 -right-2 w-[18px] h-[18px] bg-accent text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg border border-white/20 z-50 animate-in zoom-in duration-300"
-        >
-          {stepIndex + 1}
+      <Handle type="target" position={Position.Top} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+      <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+
+      {isEditing ? (
+        <div ref={editRef} className="flex flex-col gap-2 w-full h-full justify-center" onClick={(e) => e.stopPropagation()}>
+          <input
+            type="text"
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] px-2 py-1 rounded text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            value={editData.title}
+            onChange={(e) => setEditData({ ...editData, title: e.target.value })}
+            autoFocus
+          />
+          <textarea
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] px-2 py-1 rounded text-[10px] text-[var(--text-muted)] outline-none resize-none focus:border-[var(--accent)]"
+            rows={2}
+            value={editData.description}
+            onChange={(e) => setEditData({ ...editData, description: e.target.value })}
+          />
+          <button
+            onClick={handleSave}
+            className="self-end px-3 py-1 bg-[var(--accent)] text-white rounded text-[10px] font-semibold hover:opacity-90"
+          >
+            Done
+          </button>
+        </div>
+      ) : children ? (
+        <div className={`w-full h-full flex flex-col items-center justify-center ${contentClassName || ''}`} style={contentStyle}>
+          {children}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center text-center w-full h-full overflow-hidden" style={contentStyle}>
+          {IconComponent && (
+            <div className="mb-1 text-[var(--accent)]">
+              <IconComponent size={Math.max(16, Math.min(28, 20 * scale))} />
+            </div>
+          )}
+          <div
+            className="font-sora font-bold tracking-tight truncate w-full px-1"
+            style={{ fontSize: `${titleSize}px`, color: 'var(--text-primary)' }}
+            title={typedData.title}
+          >
+            {typedData.title || 'Untitled Node'}
+          </div>
+          {typedData.description && (
+            <div
+              className="font-inter text-[var(--text-muted)] truncate w-full px-1 mt-0.5"
+              style={{ fontSize: `${bodySize}px` }}
+              title={typedData.description}
+            >
+              {typedData.description}
+            </div>
+          )}
         </div>
       )}
-      <Handle type="target" position={Position.Top} className="w-2 h-2 !bg-success border-none" />
-      <Handle type="source" position={Position.Bottom} className="w-2 h-2 !bg-success border-none" />
-      <Handle type="target" position={Position.Left} className="w-1.5 h-1.5 !bg-success border-none" />
-      <Handle type="source" position={Position.Right} className="w-1.5 h-1.5 !bg-success border-none" />
 
-      <div
-        className={`text-text ${contentClassName}`}
-        style={{
-          width: '100%',
-          height: '100%',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '10px',
-          boxSizing: 'border-box',
-          gap: '4px',
-          ...contentStyle
-        }}
-        ref={editRef}
-      >
-        {isEditing ? (
-          <div className="flex flex-col gap-2 w-full h-full" onKeyDown={handleKeyDown}>
-            <textarea
-              autoFocus
-              className="w-full bg-transparent border-none p-0 m-0 outline-none resize-none text-center"
-              style={{
-                fontSize: titleSize,
-                fontFamily: "'Sora', sans-serif",
-                fontWeight: 700,
-                color: 'var(--text)',
-                lineHeight: 1.2
-              }}
-              value={editData.title}
-              onChange={(e) => setEditData({ ...editData, title: e.target.value })}
-              placeholder="Title"
-              rows={2}
-            />
-
-            <div className="flex flex-col gap-1 w-full overflow-hidden">
-              {(editData.parameters || []).map((param, i) => (
-                <div key={i} className="flex gap-1 items-center">
-                  <input
-                    className="bg-white/10 border-none rounded px-1 text-[10px] w-1/3 outline-none"
-                    value={param.key}
-                    onChange={(e) => updateParam(i, 'key', e.target.value)}
-                    placeholder="Key"
-                  />
-                  <span className="text-[10px]">:</span>
-                  <input
-                    className="bg-white/10 border-none rounded px-1 text-[10px] flex-1 outline-none"
-                    value={param.value}
-                    onChange={(e) => updateParam(i, 'value', e.target.value)}
-                    placeholder="Value"
-                  />
-                  <button onClick={(e) => removeParam(e, i)} className="text-[12px] leading-none opacity-50 hover:opacity-100 px-0.5">×</button>
-                </div>
-              ))}
-              <button
-                onClick={addParam}
-                className="text-[10px] text-left opacity-60 hover:opacity-100 mt-1 font-medium"
-              >
-                + Add Parameter
-              </button>
-            </div>
-
-            <textarea
-              className="w-full bg-transparent border-none p-0 m-0 outline-none resize-none flex-grow"
-              style={{
-                fontSize: bodySize,
-                fontFamily: 'Inter',
-                fontWeight: 400,
-                color: 'var(--text-muted)',
-                lineHeight: 1.4
-              }}
-              value={editData.description}
-              onChange={(e) => setEditData({ ...editData, description: e.target.value })}
-              placeholder="Description"
-            />
-          </div>
-        ) : (
-          <>
-            {!hideHeader && (
-              <div style={{
-                flexShrink: 0,
-                fontSize: titleSize,
-                fontFamily: "'Sora', sans-serif",
-                fontWeight: 700,
-                color: 'var(--text)',
-                textAlign: 'center',
-                wordBreak: 'break-word',
-                overflowWrap: 'break-word',
-                lineHeight: 1.2,
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden'
-              }}>
-                {typedData.title || 'Untitled'}
-              </div>
-            )}
-
-            {showDivider && (
-              <div style={{ height: '1px', background: 'var(--border)', margin: '2px 0', flexShrink: 0 }} />
-            )}
-
-            {hasParams && !hideHeader && (
-              <div style={{ flexShrink: 0, overflow: 'hidden' }}>
-                {typedData.parameters?.slice(0, 3).map((param, i) => (
-                  <div
-                    key={i}
-                    style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}
-                  >
-                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'Inter', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{param.key}</span>
-                    <span style={{ fontSize: '10px', color: 'var(--text)', fontWeight: 500, fontFamily: 'JetBrains Mono', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{param.value}</span>
-                  </div>
-                ))}
-                {typedData.parameters && typedData.parameters.length > 3 && (
-                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', textAlign: 'right' }}>+{typedData.parameters.length - 3} more</div>
-                )}
-              </div>
-            )}
-
-            {(typedData.content && !hideHeader) ? (
-              <div style={{
-                flexGrow: 1,
-                overflow: 'hidden',
-                fontSize: bodySize,
-                fontFamily: 'Inter',
-                fontWeight: 400,
-                color: 'var(--text-muted)',
-                lineHeight: 1.4,
-                display: '-webkit-box',
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: 'vertical',
-                wordBreak: 'break-word',
-                fontStyle: 'italic',
-                opacity: 0.8
-              }}>
-                {typedData.content.substring(0, 40)}{typedData.content.length > 40 ? '...' : ''}
-              </div>
-            ) : hasDesc && !hideHeader && (
-              <div style={{
-                flexGrow: 1,
-                overflow: 'hidden',
-                fontSize: bodySize,
-                fontFamily: 'Inter',
-                fontWeight: 400,
-                color: 'var(--text-muted)',
-                lineHeight: 1.4,
-                display: '-webkit-box',
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: 'vertical',
-                wordBreak: 'break-word'
-              }}>
-                {typedData.description}
-              </div>
-            )}
-            {children}
-          </>
-        )}
-      </div>
+      <Handle type="source" position={Position.Bottom} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+      <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
     </div>
   );
-};
+});
+
+BaseNode.displayName = 'BaseNode';

@@ -2,7 +2,7 @@ import React from 'react';
 import { LucideIcon } from 'lucide-react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: 'primary' | 'secondary' | 'danger' | 'accent';
   size?: 'sm' | 'md' | 'lg';
   pressed?: boolean;
   icon?: LucideIcon;
@@ -26,9 +26,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   };
 
   const variantStyles = {
-    primary: 'bg-[var(--accent-blue-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-blue-hover)] active:bg-[var(--accent-blue-active)]',
+    primary: 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)] active:bg-[var(--accent-primary-active)]',
     secondary: 'bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--surface-inset)]',
-    danger: 'bg-[var(--status-danger)] text-white hover:opacity-90',
+    danger: 'bg-[var(--status-danger)] text-[var(--text-on-accent)] hover:opacity-90',
+    accent: 'bg-[var(--accent-secondary-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-secondary-hover)] active:bg-[var(--accent-secondary-active)]',
   };
 
   const pressStyles = pressed
@@ -41,7 +42,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
       disabled={disabled}
       className={`
         inline-flex items-center justify-center font-medium transition-all select-none cursor-pointer
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-yellow-default)] focus-visible:ring-offset-2
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary-default)] focus-visible:ring-offset-2
         disabled:opacity-50 disabled:pointer-events-none
         ${sizeStyles[size]}
         ${variantStyles[variant]}

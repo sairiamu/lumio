@@ -5,13 +5,11 @@ import { join } from '@tauri-apps/api/path';
 import { ensureProjectsDir } from '../utils/projectDir';
 import { useFileIO } from '../hooks/useFileIO';
 import { useCanvasStore } from '../store/canvasStore';
-import { ProjectTypeModal } from '../components/modals/ProjectTypeModal';
 
 interface ProjectInfo {
   name: string;
   path: string;
   lastModified: Date;
-  type: 'elemental-sketch' | 'electrical';
 }
 
 interface DashboardProps {
@@ -20,7 +18,6 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
   const [projects, setProjects] = useState<ProjectInfo[]>([]);
-  const [isTypeModalOpen, setIsTypeModalOpen] = useState(false);
   const { loadProject } = useFileIO();
   const {
     setProjectName,
@@ -28,7 +25,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
     setEdges,
     setFreehandStrokes,
     setProjectPath,
-    setProjectType,
     setTemplateModalOpen,
     setIsDirty,
     addToast
@@ -47,20 +43,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
               const fullPath = await join(dir, e.name);
               const s = await stat(fullPath);
 
-              let type: 'elemental-sketch' | 'electrical' = 'elemental-sketch';
-              try {
-                const bytes = await readFile(fullPath);
-                const json = JSON.parse(new TextDecoder().decode(bytes));
-                type = json.projectType || 'elemental-sketch';
-              } catch (err) {
-                console.error(`Failed to read project type for ${e.name}`, err);
-              }
-
               return {
                 name: e.name.replace('.lumio.json', ''),
                 path: fullPath,
                 lastModified: s.mtime || new Date(),
-                type
               };
             })
         );
@@ -76,23 +62,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
   }, [addToast]);
 
   const handleNewProject = () => {
-    setIsTypeModalOpen(true);
-  };
-
-  const handleTypeSelect = (type: 'elemental-sketch' | 'electrical') => {
     setProjectName('Untitled Project');
     setNodes([]);
     setEdges([]);
     setFreehandStrokes([]);
     setProjectPath(null);
-    setProjectType(type);
     setIsDirty(false);
-    setIsTypeModalOpen(false);
-
-    if (type === 'elemental-sketch') {
-      setTemplateModalOpen(true);
-    }
-
+    setTemplateModalOpen(true);
     onProjectSelected();
   };
 
@@ -109,7 +85,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
       <div className="max-w-6xl mx-auto flex justify-between items-center mb-12 relative z-10">
         <div>
           <h1 className="text-3xl font-bold font-sora mb-2">Lumio Studio</h1>
-          <p className="text-[var(--text-muted)] font-inter text-sm">System Design & Simulation Workbench</p>
+          <p className="text-[var(--text-muted)] font-inter text-sm">AI Engineering Workbench for System Design & Cloud Architecture</p>
         </div>
         <button
           onClick={handleNewProject}
@@ -134,7 +110,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
                 <FileText className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-bold px-2 py-1 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] uppercase tracking-wider">
-                {project.type === 'elemental-sketch' ? 'System Diagram' : 'Electrical'}
+                Architecture Canvas
               </span>
             </div>
 
@@ -160,12 +136,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
           </div>
         )}
       </div>
-
-      <ProjectTypeModal
-        isOpen={isTypeModalOpen}
-        onClose={() => setIsTypeModalOpen(false)}
-        onSelect={handleTypeSelect}
-      />
     </div>
   );
 };

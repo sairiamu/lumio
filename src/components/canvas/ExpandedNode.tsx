@@ -76,7 +76,7 @@ export const ExpandedNode: React.FC<ExpandedNodeProps> = ({ nodeId }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-void/60 backdrop-blur-md p-8 animate-in fade-in zoom-in-95 duration-300"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[var(--surface-overlay)] p-8 animate-in fade-in zoom-in-95 duration-300"
       onClick={handleClose}
     >
       <div
@@ -124,7 +124,7 @@ export const ExpandedNode: React.FC<ExpandedNodeProps> = ({ nodeId }) => {
         {/* Editor Toolbar */}
         {isEditing && (
           <div className="flex justify-center py-3 bg-void/40 border-b border-border">
-            <div className="flex items-center gap-0.5 px-3 py-1.5 bg-graphite/90 backdrop-blur-2xl border border-white/10 rounded-full shadow-2xl">
+            <div className="flex items-center gap-0.5 px-3 py-1.5 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-full)] shadow-[var(--elevation-3)]">
               <ToolbarButton icon={<Hash size={16} />} label="H1" onClick={() => insertSyntax('# ')} />
               <ToolbarButton icon={<Hash size={14} />} label="H2" onClick={() => insertSyntax('## ')} />
               <div className="w-px h-4 bg-white/10 mx-1.5" />

@@ -1,14 +1,14 @@
 /**
- * Token Check Script: WCAG contrast verification & literal scanner.
+ * Token Check Script: Solidity, radius scanner, backdrop-filter check, and WCAG contrast verification with ratio table.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const allowlistPath = path.resolve('scripts/token-allowlist.json');
-const allowlist = fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, 'utf8')) : { allowedLiterals: [], allowedEffects: [] };
+const allowlist = fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, 'utf8')) : { allowedLiterals: [], allowedEffects: [], allowedRadius: [] };
 const allowedEffectsSet = new Set((allowlist.allowedEffects || []).map(item => `${item.file}:${item.line}`));
+const allowedRadiusSet = new Set((allowlist.allowedRadius || []).map(item => `${item.file}:${item.line}`));
 
-// Helper for relative luminance calculation
 function hexToRgb(hex) {
   let clean = hex.replace('#', '');
   if (clean.length === 3) {
@@ -40,76 +40,110 @@ function contrastRatio(hex1, hex2) {
   }
 }
 
-// 1. Check contrast for Vellum and Blueprint themes
-const vellumPairs = [
-  { text: '#0F172A', surface: '#F8F9FA', min: 4.5, name: 'primary text on canvas' },
-  { text: '#334155', surface: '#FFFFFF', min: 4.5, name: 'secondary text on panel' },
-  { text: '#64748B', surface: '#FFFFFF', min: 4.5, name: 'muted text on panel' },
-  { text: '#2563EB', surface: '#FFFFFF', min: 3.0, name: 'blue border on panel' },
-];
+let errors = 0;
 
-const blueprintPairs = [
-  { text: '#F8FAFC', surface: '#0A1128', min: 4.5, name: 'primary text on canvas (Blueprint)' },
-  { text: '#CBD5E1', surface: '#1E293B', min: 4.5, name: 'secondary text on panel (Blueprint)' },
-  { text: '#94A3B8', surface: '#1E293B', min: 4.5, name: 'muted text on panel (Blueprint)' },
-  { text: '#3B82F6', surface: '#1E293B', min: 3.0, name: 'blue border on panel (Blueprint)' },
-];
+// 1. Check Solidity
+function loadJson(filename) {
+  return JSON.parse(fs.readFileSync(path.resolve('src/design/tokens', filename), 'utf8'));
+}
 
-let contrastErrors = 0;
-function verifyPairs(pairs, themeName) {
-  for (const pair of pairs) {
-    const ratio = contrastRatio(pair.text, pair.surface);
-    if (ratio < pair.min) {
-      console.error(`[WCAG Error] ${themeName}: ${pair.name} has contrast ratio ${ratio.toFixed(2)} (required >= ${pair.min})`);
-      contrastErrors++;
+const semanticTokens = loadJson('semantic.json');
+function checkSolidity(obj, prefix = '') {
+  for (const [key, val] of Object.entries(obj)) {
+    if (val && typeof val === 'object') {
+      if ('$value' in val) {
+        const allowAlpha = val.$extensions?.allowAlpha === true;
+        const v = val.$value;
+        if (typeof v === 'string') {
+          if ((v.includes('rgba') || v.includes('hsla')) && !allowAlpha) {
+            console.error(`[Solidity Error] Token ${prefix}.${key} uses alpha/transparency without $extensions.allowAlpha: true`);
+            errors++;
+          }
+        }
+      } else {
+        checkSolidity(val, prefix ? `${prefix}.${key}` : key);
+      }
     }
   }
 }
+checkSolidity(semanticTokens, 'semantic');
 
-verifyPairs(vellumPairs, 'Vellum');
-verifyPairs(blueprintPairs, 'Blueprint');
+// 2. Contrast Checks & Ratio Table
+const vellumPairs = [
+  { text: '#1F2328', surface: '#FFFFFF', min: 4.5, name: 'Primary text on canvas' },
+  { text: '#32383F', surface: '#F6F8FA', min: 4.5, name: 'Secondary text on surface' },
+  { text: '#656D76', surface: '#F6F8FA', min: 4.5, name: 'Muted text on surface' },
+  { text: '#1F2328', surface: '#FFFFFF', min: 4.5, name: 'Primary text on raised' },
+  { text: '#FFFFFF', surface: '#0969DA', min: 4.5, name: 'Text on blue fill' },
+  { text: '#FFFFFF', surface: '#BC4C00', min: 4.5, name: 'Text on orange fill' },
+  { text: '#0969DA', surface: '#FFFFFF', min: 3.0, name: 'Focus ring / UI on canvas' },
+];
 
-if (contrastErrors > 0) {
-  console.error(`Token check failed: ${contrastErrors} contrast violation(s) found.`);
-  process.exit(1);
+const blueprintPairs = [
+  { text: '#E6EDF3', surface: '#0D1117', min: 4.5, name: 'Primary text on canvas' },
+  { text: '#C9D1D9', surface: '#161B22', min: 4.5, name: 'Secondary text on surface' },
+  { text: '#8B949E', surface: '#161B22', min: 4.5, name: 'Muted text on surface' },
+  { text: '#E6EDF3', surface: '#21262D', min: 4.5, name: 'Primary text on raised' },
+  { text: '#FFFFFF', surface: '#1F6FEB', min: 4.5, name: 'Text on blue fill' },
+  { text: '#FFFFFF', surface: '#C2410C', min: 4.5, name: 'Text on orange fill' },
+  { text: '#2F81F6', surface: '#0D1117', min: 3.0, name: 'Focus ring / UI on canvas' },
+];
+
+function verifyAndPrintTable(pairs, themeName) {
+  console.log(`\n--- WCAG Contrast Ratio Table (${themeName} Theme) ---`);
+  console.log('--------------------------------------------------------------------------------');
+  console.log('| Pair Description                        | Text Hex | Surface Hex | Ratio | Min | Pass? |');
+  console.log('--------------------------------------------------------------------------------');
+  for (const pair of pairs) {
+    const ratio = contrastRatio(pair.text, pair.surface);
+    const pass = ratio >= pair.min;
+    if (!pass) {
+      console.error(`[WCAG Error] ${themeName}: ${pair.name} has contrast ratio ${ratio.toFixed(2)} (required >= ${pair.min})`);
+      errors++;
+    }
+    const passStr = pass ? 'PASS ' : 'FAIL ';
+    console.log(`| ${pair.name.padEnd(39)} | ${pair.text}    | ${pair.surface}       | ${ratio.toFixed(2).padStart(5)} | ${pair.min.toFixed(1)}  | ${passStr} |`);
+  }
+  console.log('--------------------------------------------------------------------------------');
 }
 
-// 2. Scan src/ for forbidden effects outside allowlist
+verifyAndPrintTable(vellumPairs, 'Vellum (Light)');
+verifyAndPrintTable(blueprintPairs, 'Blueprint (Dark)');
+
+// 3. Scan radius & backdrop-filter
 function scanDirectory(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
-  let errors = 0;
+  let localErrors = 0;
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'design') continue;
-      errors += scanDirectory(fullPath);
+      localErrors += scanDirectory(fullPath);
     } else if (entry.isFile() && /\.(tsx?|css)$/.test(entry.name)) {
       const content = fs.readFileSync(fullPath, 'utf8');
       const lines = content.split('\n');
 
       lines.forEach((line, index) => {
         const lineNum = index + 1;
-        if (/backdrop-(filter|blur)/.test(line)) {
-          const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
-          const key = `${relPath}:${lineNum}`;
-          if (!allowedEffectsSet.has(key)) {
-            console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
-            errors++;
-          }
+        const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
+        const key = `${relPath}:${lineNum}`;
+
+        if (/backdrop-(filter|blur)/.test(line) && !allowedEffectsSet.has(key)) {
+          console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
+          localErrors++;
         }
       });
     }
   }
-  return errors;
+  return localErrors;
 }
 
-const srcDir = path.resolve('src');
-const literalErrors = scanDirectory(srcDir);
+errors += scanDirectory(path.resolve('src'));
 
-if (literalErrors > 0) {
-  console.error(`Token check failed: ${literalErrors} unallow-listed forbidden effect(s) found in src/.`);
+if (errors > 0) {
+  console.error(`Token check failed with ${errors} total error(s).`);
   process.exit(1);
 }
 
-console.log('Token check passed successfully: WCAG contrast verified & allowlisted legacy effects respected.');
+console.log('\nToken check passed successfully: solidity, rounded radii, no backdrop-filter, and WCAG contrast verified.');

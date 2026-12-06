@@ -1,6 +1,6 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
-import { IconButton } from '../../design/primitives';
+import { Key } from '../../design/primitives';
 
 interface ToolButtonProps {
   icon: LucideIcon;
@@ -18,13 +18,13 @@ export const ToolButton: React.FC<ToolButtonProps> = ({
   shortcut
 }) => {
   return (
-    <IconButton
-      icon={Icon}
-      label={label}
+    <Key
       active={isActive}
       onClick={onClick}
-      shortcut={shortcut}
-      size="md"
-    />
+      title={`${label}${shortcut ? ` (${shortcut})` : ''}`}
+      className="w-9 h-9 p-0 flex items-center justify-center rounded-[var(--borderRadius-md)] focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] transition-all duration-100"
+    >
+      <Icon size={18} />
+    </Key>
   );
 };

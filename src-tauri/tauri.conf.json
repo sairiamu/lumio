@@ -21,10 +21,17 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https: http:"
     }
   },
-  "plugins": {},
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/sairiamu/lumio/releases/latest/download/latest.json"
+      ],
+      "pubkey": "REPLACE_WITH_NEW_PUBKEY"
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",

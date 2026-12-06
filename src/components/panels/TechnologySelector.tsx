@@ -21,23 +21,9 @@ export const TechnologySelector: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (!selectedNode) return null;
-
-  const currentSemantic = selectedNode.data.semantic;
+  const currentSemantic = selectedNode?.data.semantic;
   const currentCategory = currentSemantic?.category || 'generic';
   const currentTech = currentSemantic?.metadata?.technology || '';
-
-  const handleTechChange = (tech: string) => {
-    updateNodeData(selectedNode.id, {
-      semantic: {
-        category: currentCategory,
-        metadata: {
-          ...(currentSemantic?.metadata || {}),
-          technology: tech
-        }
-      }
-    });
-  };
 
   const { recommended, other } = useMemo(() => {
     const categoryTechs = CATEGORY_TECH_MAP[currentCategory as SemanticCategory] || [];
@@ -53,6 +39,20 @@ export const TechnologySelector: React.FC = () => {
 
     return { recommended: filteredRecommended, other: filteredOther };
   }, [currentCategory, filter]);
+
+  if (!selectedNode) return null;
+
+  const handleTechChange = (tech: string) => {
+    updateNodeData(selectedNode.id, {
+      semantic: {
+        category: currentCategory,
+        metadata: {
+          ...(currentSemantic?.metadata || {}),
+          technology: tech
+        }
+      }
+    });
+  };
 
   return (
     <div className="flex flex-col gap-3" ref={containerRef}>
@@ -80,7 +80,7 @@ export const TechnologySelector: React.FC = () => {
       </div>
 
       {isExpanded && (
-        <div className="flex flex-col gap-2 p-2 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 z-50">
+        <div className="flex flex-col gap-2 p-2 rounded-[var(--borderRadius-lg)] bg-[var(--surface-panel)] border border-[var(--border-default)] shadow-[var(--elevation-3)] z-50">
           <div className="relative mb-1">
             <Search size={10} className="absolute left-2 top-1/2 -translate-y-1/2 text-text-muted" />
             <input

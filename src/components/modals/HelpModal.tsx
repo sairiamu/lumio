@@ -83,7 +83,7 @@ const HelpModal: React.FC = () => {
   if (!isHelpModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-8">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-8">
       <div className="glass-panel w-full h-full max-w-6xl rounded-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">

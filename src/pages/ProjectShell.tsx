@@ -18,7 +18,6 @@ interface ProjectShellProps {
 
 export const ProjectShell: React.FC<ProjectShellProps> = ({ children }) => {
   const {
-    isPresentationMode,
     setIsAppReady,
     addToast
   } = useCanvasStore();
@@ -28,7 +27,6 @@ export const ProjectShell: React.FC<ProjectShellProps> = ({ children }) => {
 
   useEffect(() => {
     const initApp = async () => {
-      // 1. Ensure projects directory
       try {
         await ensureProjectsDir();
         const hasCheckedMigration = localStorage.getItem('lumio-migration-checked');
@@ -42,10 +40,8 @@ export const ProjectShell: React.FC<ProjectShellProps> = ({ children }) => {
         console.error('Failed to initialize projects directory:', error);
       }
 
-      // 2. Signal app is ready
       setIsAppReady(true);
 
-      // 3. Show window
       try {
         const win = getCurrentWindow();
         await win.show();
@@ -57,21 +53,10 @@ export const ProjectShell: React.FC<ProjectShellProps> = ({ children }) => {
     initApp();
   }, [setIsAppReady, addToast]);
 
-  useEffect(() => {
-    const handleFullscreen = async () => {
-      try {
-        await getCurrentWindow().setFullscreen(isPresentationMode);
-      } catch (err) {
-        console.error('Failed to set fullscreen:', err);
-      }
-    };
-    handleFullscreen();
-  }, [isPresentationMode]);
-
   return (
     <ReactFlowProvider>
       <AppShell>
-        {!isPresentationMode && updater.updateAvailable && !updater.isDismissed && (
+        {updater.updateAvailable && !updater.isDismissed && (
           <UpdateBanner
             updateAvailable={updater.updateAvailable}
             updateInfo={updater.updateInfo}

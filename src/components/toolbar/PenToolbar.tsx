@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { Bezel, Key } from '../../design/primitives';
 
 export const PenToolbar: React.FC = () => {
   const { currentTool, penColor, setPenColor, penWidth, setPenWidth } = useCanvasStore();
@@ -7,8 +8,8 @@ export const PenToolbar: React.FC = () => {
   if (currentTool !== 'draw' && currentTool !== 'eraser') return null;
 
   const colors = [
-    '#E2E8F0', '#6366F1', '#34D399', '#F87171',
-    '#FBBF24', '#EC4899', '#22D3EE', '#000000'
+    '#E2E8F0', '#3B82F6', '#10B981', '#EF4444',
+    '#F59E0B', '#3B82F6', '#60A5FA', '#0F172A'
   ];
 
   const widths = [
@@ -18,48 +19,47 @@ export const PenToolbar: React.FC = () => {
   ];
 
   return (
-    <div className="fixed bottom-10 left-1/2 -translate-x-1/2 px-6 py-3 glass-panel flex items-center gap-8 z-50 rounded-full shadow-2xl">
-      <div className="flex items-center gap-2 pr-6 border-r border-border/50">
-        {colors.map((color) => (
-          <button
-            key={color}
-            onClick={() => setPenColor(color)}
-            className={`w-6 h-6 rounded-full border border-white/10 transition-all hover:scale-125 ${
-              penColor === color ? 'ring-2 ring-accent ring-offset-2 ring-offset-[#1C1E26]' : ''
-            }`}
-            style={{ backgroundColor: color }}
-            title={color}
-          />
-        ))}
-        <div className="relative w-6 h-6 rounded-full border border-white/10 overflow-hidden hover:scale-125 transition-all">
-          <input
-            type="color"
-            value={penColor}
-            onChange={(e) => setPenColor(e.target.value)}
-            className="absolute -top-1 -left-1 w-[150%] h-[150%] cursor-pointer"
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center gap-6">
-        {widths.map((width) => (
-          <button
-            key={width.value}
-            onClick={() => setPenWidth(width.value)}
-            className={`flex flex-col items-center gap-1.5 transition-colors ${
-              penWidth === width.value ? 'text-accent' : 'text-text-muted hover:text-text'
-            }`}
-          >
-            <div
-              className={`rounded-full bg-current transition-all ${
-                penWidth === width.value ? 'scale-110' : 'hover:scale-110'
+    <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
+      <Bezel className="gap-6 shadow-2xl">
+        <div className="flex items-center gap-2 pr-4 border-r border-[var(--border-default)]">
+          {colors.map((color) => (
+            <button
+              key={color}
+              onClick={() => setPenColor(color)}
+              className={`w-6 h-6 rounded-full border border-white/20 transition-all hover:scale-125 ${
+                penColor === color ? 'ring-2 ring-[var(--accent-yellow-default)] ring-offset-2 ring-offset-[var(--surface-panel)]' : ''
               }`}
-              style={{ width: width.value + 4, height: width.value + 4 }}
+              style={{ backgroundColor: color }}
+              title={color}
             />
-            <span className="text-[10px] font-bold uppercase tracking-widest">{width.label}</span>
-          </button>
-        ))}
-      </div>
+          ))}
+          <div className="relative w-6 h-6 rounded-full border border-white/20 overflow-hidden hover:scale-125 transition-all">
+            <input
+              type="color"
+              value={penColor}
+              onChange={(e) => setPenColor(e.target.value)}
+              className="absolute -top-1 -left-1 w-[150%] h-[150%] cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {widths.map((width) => (
+            <Key
+              key={width.value}
+              active={penWidth === width.value}
+              onClick={() => setPenWidth(width.value)}
+              className="flex items-center gap-2 px-3 py-1.5"
+            >
+              <div
+                className="rounded-full bg-current"
+                style={{ width: width.value + 4, height: width.value + 4 }}
+              />
+              <span className="text-[10px] font-bold uppercase tracking-widest">{width.label}</span>
+            </Key>
+          ))}
+        </div>
+      </Bezel>
     </div>
   );
 };

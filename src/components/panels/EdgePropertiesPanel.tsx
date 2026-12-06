@@ -2,6 +2,7 @@ import React from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { ColourPicker } from './ColourPicker';
 import { RelationshipSelector } from './RelationshipSelector';
+import { Plate } from '../../design/primitives';
 import {
   Minus,
   GripHorizontal,
@@ -44,14 +45,14 @@ export const EdgePropertiesPanel: React.FC = () => {
       {/* RELATIONSHIP SELECTOR */}
       <RelationshipSelector />
 
-      <div className="h-px w-full bg-border/50 my-[-8px]" />
+      <div className="h-px w-full bg-[var(--border-default)] my-[-8px]" />
 
       {/* COLOUR ROW */}
       <ColourPicker mode="edge" />
 
       {/* ANIMATION SECTION */}
-      <div className="flex flex-col gap-4 p-4 rounded-2xl bg-white/5 border border-white/5">
-        <label className="text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted font-semibold">Animation</label>
+      <div className="flex flex-col gap-4 p-3.5 rounded-[var(--borderRadius-lg)] bg-[var(--surface-inset)] border border-[var(--border-default)]">
+        <Plate className="w-full">Animation</Plate>
 
         {/* TYPE ROW */}
         <div className="grid grid-cols-5 gap-1">
@@ -65,14 +66,14 @@ export const EdgePropertiesPanel: React.FC = () => {
             <button
               key={a.value}
               onClick={() => updateEdgeData(selectedEdge.id, { animationType: a.value as any })}
-              className={`py-2 flex flex-col items-center gap-1 rounded-lg transition-all border ${
+              className={`py-2 flex flex-col items-center gap-1 rounded-[var(--borderRadius-sm)] transition-all border ${
                 animationType === a.value
-                  ? 'bg-accent border-accent text-white shadow-md'
-                  : 'bg-white/5 border-transparent text-text-muted hover:bg-white/10'
+                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                  : 'bg-[var(--surface-panel)] border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
               }`}
               title={a.label}
             >
-              <div className={animationType === a.value ? 'text-white' : 'text-accent'}>{a.icon}</div>
+              <div className={animationType === a.value ? 'text-white' : 'text-[var(--accent-blue-default)]'}>{a.icon}</div>
               <span className="text-[8px] font-bold uppercase">{a.label}</span>
             </button>
           ))}
@@ -82,16 +83,16 @@ export const EdgePropertiesPanel: React.FC = () => {
           <>
             {/* SPEED ROW */}
             <div className="flex flex-col gap-2">
-              <span className="text-[9px] text-text-muted/60 uppercase">Speed</span>
+              <span className="text-[9px] text-[var(--text-muted)] uppercase font-mono">Speed</span>
               <div className="grid grid-cols-3 gap-2">
                 {['slow', 'normal', 'fast'].map((s) => (
                   <button
                     key={s}
                     onClick={() => updateEdgeData(selectedEdge.id, { animationSpeed: s as any })}
-                    className={`py-1.5 text-[10px] font-bold rounded-lg border transition ${
+                    className={`py-1.5 text-[10px] font-bold rounded-[var(--borderRadius-sm)] border transition ${
                       animationSpeed === s
-                        ? 'bg-accent border-accent text-white'
-                        : 'bg-white/5 border-border text-text'
+                        ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white'
+                        : 'bg-[var(--surface-panel)] border-[var(--border-default)] text-[var(--text-primary)]'
                     }`}
                   >
                     {s.toUpperCase()}
@@ -103,19 +104,19 @@ export const EdgePropertiesPanel: React.FC = () => {
             {/* COLOUR ROW (Flow/Signal only) */}
             {(animationType === 'flow' || animationType === 'signal') && (
               <div className="flex flex-col gap-2">
-                <span className="text-[9px] text-text-muted/60 uppercase">Animation Colour</span>
+                <span className="text-[9px] text-[var(--text-muted)] uppercase font-mono">Animation Colour</span>
                 <div className="flex flex-wrap gap-1.5">
                   {animationColors.map((color) => (
                     <button
                       key={color}
                       onClick={() => updateEdgeData(selectedEdge.id, { animationColor: color })}
-                      className={`w-5 h-5 rounded-full border border-white/10 transition-transform hover:scale-110 ${
-                        animationColor === color ? 'ring-2 ring-accent ring-offset-1 ring-offset-[#1C1E26]' : ''
+                      className={`w-5 h-5 rounded-[var(--borderRadius-xs)] border border-[var(--border-default)] transition-transform hover:scale-110 ${
+                        animationColor === color ? 'ring-2 ring-[var(--accent-blue-default)] ring-offset-1' : ''
                       }`}
                       style={{ backgroundColor: color }}
                     />
                   ))}
-                  <div className="relative w-5 h-5 rounded-full border border-white/10 overflow-hidden hover:scale-110 transition-all">
+                  <div className="relative w-5 h-5 rounded-[var(--borderRadius-xs)] border border-[var(--border-default)] overflow-hidden hover:scale-110 transition-all">
                     <input
                       type="color"
                       value={animationColor || '#FFFFFF'}
@@ -132,7 +133,7 @@ export const EdgePropertiesPanel: React.FC = () => {
 
       {/* THICKNESS ROW */}
       <div className="flex flex-col gap-3">
-        <label className="text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted font-semibold">Thickness</label>
+        <Plate className="w-full">Thickness</Plate>
         <div className="grid grid-cols-3 gap-2">
           {[
             { label: 'Thin', value: 1 },
@@ -142,10 +143,10 @@ export const EdgePropertiesPanel: React.FC = () => {
             <button
               key={t.value}
               onClick={() => updateEdgeData(selectedEdge.id, { strokeWidth: t.value })}
-              className={`py-2.5 text-[11px] font-bold rounded-xl transition-all duration-200 border ${
+              className={`py-2.5 text-[11px] font-bold rounded-[var(--borderRadius-sm)] transition-all duration-200 border ${
                 strokeWidth === t.value
-                  ? 'bg-accent border-accent text-white shadow-lg'
-                  : 'bg-white/5 border-border text-text hover:bg-white/10'
+                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                  : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
               {t.label}
@@ -156,7 +157,7 @@ export const EdgePropertiesPanel: React.FC = () => {
 
       {/* STYLE ROW */}
       <div className="flex flex-col gap-3">
-        <label className="text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted font-semibold">Line Style</label>
+        <Plate className="w-full">Line Style</Plate>
         <div className="grid grid-cols-3 gap-2">
           {[
             { label: 'Solid', value: 'solid', icon: <Minus className="w-4 h-4" /> },
@@ -166,13 +167,13 @@ export const EdgePropertiesPanel: React.FC = () => {
             <button
               key={s.value}
               onClick={() => updateEdgeData(selectedEdge.id, { strokeStyle: s.value as any })}
-              className={`py-3 flex flex-col items-center gap-2 rounded-xl transition-all duration-200 border ${
+              className={`py-3 flex flex-col items-center gap-2 rounded-[var(--borderRadius-sm)] transition-all duration-200 border ${
                 strokeStyle === s.value
-                  ? 'bg-accent border-accent text-white shadow-lg'
-                  : 'bg-white/5 border-border text-text hover:bg-white/10'
+                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                  : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
-              <div className={strokeStyle === s.value ? 'text-white' : 'text-accent'}>
+              <div className={strokeStyle === s.value ? 'text-white' : 'text-[var(--accent-blue-default)]'}>
                 {s.icon}
               </div>
               <span className="text-[10px] font-bold uppercase tracking-wider">{s.label}</span>
@@ -183,7 +184,7 @@ export const EdgePropertiesPanel: React.FC = () => {
 
       {/* PATH TYPE ROW */}
       <div className="flex flex-col gap-3">
-        <label className="text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted font-semibold">Path Type</label>
+        <Plate className="w-full">Path Type</Plate>
         <div className="grid grid-cols-4 gap-1.5">
           {[
             { label: 'Bez', value: 'default', icon: <Spline className="w-3.5 h-3.5" /> },
@@ -194,14 +195,14 @@ export const EdgePropertiesPanel: React.FC = () => {
             <button
               key={p.value}
               onClick={() => updateEdgeData(selectedEdge.id, { pathType: p.value as any })}
-              className={`py-2 flex flex-col items-center gap-1 rounded-lg transition-all border ${
+              className={`py-2 flex flex-col items-center gap-1 rounded-[var(--borderRadius-sm)] transition-all border ${
                 pathType === p.value
-                  ? 'bg-accent border-accent text-white'
-                  : 'bg-white/5 border-border text-text hover:bg-white/10'
+                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white'
+                  : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
               }`}
               title={p.label}
             >
-              <div className={pathType === p.value ? 'text-white' : 'text-accent'}>{p.icon}</div>
+              <div className={pathType === p.value ? 'text-white' : 'text-[var(--accent-blue-default)]'}>{p.icon}</div>
               <span className="text-[9px] font-bold uppercase">{p.label}</span>
             </button>
           ))}
@@ -210,10 +211,10 @@ export const EdgePropertiesPanel: React.FC = () => {
 
       {/* JOINTERS / MARKERS */}
       <div className="flex flex-col gap-3">
-        <label className="text-[10px] font-sora uppercase tracking-[0.18em] text-text-muted font-semibold">Jointers (Start / End)</label>
+        <Plate className="w-full">Jointers (Start / End)</Plate>
         <div className="flex gap-4">
           <div className="flex-1 flex flex-col gap-2">
-            <span className="text-[9px] text-text-muted/60 uppercase text-center">Start</span>
+            <span className="text-[9px] text-[var(--text-muted)] uppercase text-center font-mono">Start</span>
             <div className="grid grid-cols-3 gap-1">
               {[
                 { value: 'none', icon: <Square className="w-3 h-3 opacity-20" /> },
@@ -223,8 +224,8 @@ export const EdgePropertiesPanel: React.FC = () => {
                 <button
                   key={m.value}
                   onClick={() => updateEdgeData(selectedEdge.id, { lineStart: m.value as any })}
-                  className={`py-2 flex justify-center rounded-lg border transition ${
-                    lineStart === m.value ? 'bg-accent border-accent text-white' : 'bg-white/5 border-border text-accent'
+                  className={`py-2 flex justify-center rounded-[var(--borderRadius-xs)] border transition ${
+                    lineStart === m.value ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-blue-default)]'
                   }`}
                 >
                   {m.icon}
@@ -234,7 +235,7 @@ export const EdgePropertiesPanel: React.FC = () => {
           </div>
 
           <div className="flex-1 flex flex-col gap-2">
-            <span className="text-[9px] text-text-muted/60 uppercase text-center">End</span>
+            <span className="text-[9px] text-[var(--text-muted)] uppercase text-center font-mono">End</span>
             <div className="grid grid-cols-3 gap-1">
               {[
                 { value: 'none', icon: <Square className="w-3 h-3 opacity-20" /> },
@@ -244,8 +245,8 @@ export const EdgePropertiesPanel: React.FC = () => {
                 <button
                   key={m.value}
                   onClick={() => updateEdgeData(selectedEdge.id, { lineEnd: m.value as any })}
-                  className={`py-2 flex justify-center rounded-lg border transition ${
-                    lineEnd === m.value ? 'bg-accent border-accent text-white' : 'bg-white/5 border-border text-accent'
+                  className={`py-2 flex justify-center rounded-[var(--borderRadius-xs)] border transition ${
+                    lineEnd === m.value ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-blue-default)]'
                   }`}
                 >
                   {m.icon}
