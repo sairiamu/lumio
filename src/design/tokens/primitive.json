@@ -62,7 +62,7 @@
     "md": { "$value": "8px", "$type": "dimension" },
     "lg": { "$value": "12px", "$type": "dimension" },
     "xl": { "$value": "16px", "$type": "dimension" },
-    "pill": { "$value": "9999px", "$type": "dimension" }
+    "full": { "$value": "9999px", "$type": "dimension" }
   },
   "fontFamily": {
     "sans": { "$value": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif", "$type": "string" },
