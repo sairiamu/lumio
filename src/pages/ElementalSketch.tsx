@@ -21,7 +21,7 @@ export const ElementalSketch: React.FC = () => {
 
   return (
     <>
-      <div className="w-full h-full relative overflow-hidden" style={{ backgroundColor: 'var(--canvas)' }}>
+      <div className="w-full h-full relative overflow-hidden" style={{ backgroundColor: 'var(--surface-canvas)' }}>
         <CanvasWrapper />
       </div>
 

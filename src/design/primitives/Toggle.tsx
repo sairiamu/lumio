@@ -26,8 +26,8 @@ export const Toggle: React.FC<ToggleProps> = ({
   };
 
   const stateStyles = pressed
-    ? 'bg-[var(--accent-blue-default)] text-[var(--text-on-accent)] shadow-inner translate-y-[1px]'
-    : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-inset)] shadow-[var(--elevation-1)]';
+    ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-inner translate-y-[1px]'
+    : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border border-[var(--border-control)] hover:bg-[var(--surface-inset)] shadow-[var(--elevation-1)]';
 
   return (
     <button
@@ -39,7 +39,7 @@ export const Toggle: React.FC<ToggleProps> = ({
       onClick={() => onPressedChange(!pressed)}
       className={`
         inline-flex items-center justify-center font-medium transition-all select-none cursor-pointer
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-yellow-default)]
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-secondary-default)]
         disabled:opacity-50 disabled:pointer-events-none
         ${sizeStyles[size]}
         ${stateStyles}

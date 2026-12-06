@@ -250,12 +250,12 @@ const HelpModal: React.FC = () => {
                 <div className="flex-1 w-full aspect-video bg-ash/50 rounded-xl border border-border flex items-center justify-center relative overflow-hidden">
                    {/* Simplified visual illustration */}
                    <div className="flex items-center gap-20 relative">
-                      <div className="w-24 h-16 bg-[var(--clay-blue)] rounded-lg border-2 border-white/20 shadow-[4px_4px_0_rgba(0,0,0,0.2)] flex items-center justify-center text-[10px] font-bold text-[#0F1117]">NODE A</div>
-                      <div className="absolute left-24 right-20 h-[2px] bg-text-muted top-1/2 -translate-y-1/2">
-                         <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-0 h-0 border-y-[4px] border-y-transparent border-l-[6px] border-l-text-muted"></div>
-                         <div className="absolute left-1/2 -translate-x-1/2 -top-4 text-[9px] text-text-muted">Label</div>
+                      <div className="w-24 h-16 bg-[var(--surface-raised)] rounded-lg border-2 border-[var(--border-control)] shadow-[var(--elevation-2)] flex items-center justify-center text-[10px] font-bold text-[var(--text-primary)]">NODE A</div>
+                      <div className="absolute left-24 right-20 h-[2px] bg-[var(--text-muted)] top-1/2 -translate-y-1/2">
+                         <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-0 h-0 border-y-[4px] border-y-transparent border-l-[6px] border-l-[var(--text-muted)]"></div>
+                         <div className="absolute left-1/2 -translate-x-1/2 -top-4 text-[9px] text-[var(--text-muted)]">Label</div>
                       </div>
-                      <div className="w-24 h-16 bg-[var(--clay-purple)] rounded-lg border-2 border-white/20 shadow-[4px_4px_0_rgba(0,0,0,0.2)] flex items-center justify-center text-[10px] font-bold text-[#0F1117]">NODE B</div>
+                      <div className="w-24 h-16 bg-[var(--surface-raised)] rounded-lg border-2 border-[var(--border-control)] shadow-[var(--elevation-2)] flex items-center justify-center text-[10px] font-bold text-[var(--text-primary)]">NODE B</div>
 
                       <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-success border border-white/30"></div>
                       <div className="absolute left-[90px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-success border border-white/30"></div>

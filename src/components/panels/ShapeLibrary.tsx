@@ -162,7 +162,7 @@ export const ShapeLibrary: React.FC = () => {
                         title={shape.label}
                         className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-default)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
                       >
-                        <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent-blue-default)] transition-colors">
+                        <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent-primary-default)] transition-colors">
                           <Icon size={22} />
                         </div>
                         <span className="text-[9px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors truncate w-full text-center px-0.5 font-medium">

@@ -36,7 +36,7 @@ export const CircleNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         fontSize: 'clamp(12px, 4%, 16px)',
         fontFamily: "'Sora', sans-serif",
         fontWeight: 700,
-        color: 'var(--text)',
+        color: 'var(--text-primary)',
         textAlign: 'center',
         wordBreak: 'break-word',
         overflowWrap: 'break-word',
@@ -55,7 +55,7 @@ export const CircleNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
           {data.parameters.slice(0, 1).map((param, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: 'center', gap: '4px' }}>
               <span style={{ fontSize: '9px', color: 'var(--text-muted)', fontFamily: 'Inter' }}>{param.key}:</span>
-              <span style={{ fontSize: '9px', color: 'var(--text)', fontWeight: 500, fontFamily: 'JetBrains Mono' }}>{param.value}</span>
+              <span style={{ fontSize: '9px', color: 'var(--text-primary)', fontWeight: 500, fontFamily: 'JetBrains Mono' }}>{param.value}</span>
             </div>
           ))}
         </div>
@@ -84,8 +84,8 @@ export const CircleNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         isVisible={!!props.selected}
         minWidth={60}
         minHeight={60}
-        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent)', borderRadius: '50%', boxShadow: 'none' }}
-        lineStyle={{ borderColor: 'var(--accent)', borderWidth: 1, boxShadow: 'none' }}
+        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}
+        lineStyle={{ borderColor: 'var(--accent-primary-default)', borderWidth: 1, boxShadow: 'none' }}
       />
     </BaseNode>
   );

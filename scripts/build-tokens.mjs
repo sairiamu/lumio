@@ -104,7 +104,9 @@ const vellumCss = `/* GENERATED, do not edit */
   --border-subtle: ${resolvedSemanticLight['border-subtle']};
   --border-default: ${resolvedSemanticLight['border-default']};
   --border-strong: ${resolvedSemanticLight['border-strong']};
+  --border-control: ${resolvedSemanticLight['border-control']};
   --border-focus: ${resolvedSemanticLight['border-focus']};
+  --grid-color: ${resolvedSemanticLight['surface-grid']};
 
   --text-primary: ${resolvedSemanticLight['text-primary']};
   --text-secondary: ${resolvedSemanticLight['text-secondary']};
@@ -194,7 +196,9 @@ const blueprintCss = `/* GENERATED, do not edit */
   --border-subtle: ${resolvedSemanticDark['border-subtle']};
   --border-default: ${resolvedSemanticDark['border-default']};
   --border-strong: ${resolvedSemanticDark['border-strong']};
+  --border-control: ${resolvedSemanticDark['border-control']};
   --border-focus: ${resolvedSemanticDark['border-focus']};
+  --grid-color: ${resolvedSemanticDark['surface-grid']};
 
   --text-primary: ${resolvedSemanticDark['text-primary']};
   --text-secondary: ${resolvedSemanticDark['text-secondary']};

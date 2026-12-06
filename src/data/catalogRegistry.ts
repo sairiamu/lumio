@@ -46,7 +46,7 @@ class CatalogRegistry {
 
     // Default visuals
     return {
-      clayColor: 'var(--accent-light)',
+      clayColor: 'var(--accent-primary-subtle)',
       width: 120,
       height: 120,
     };

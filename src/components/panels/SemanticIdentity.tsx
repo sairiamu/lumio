@@ -118,7 +118,7 @@ export const SemanticIdentity: React.FC = () => {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 mb-1">
         <Plate className="flex items-center gap-2 w-full">
-          <Icon size={14} className="text-[var(--accent-blue-default)]" />
+          <Icon size={14} className="text-[var(--accent-primary-default)]" />
           <span>Semantic Identity</span>
         </Plate>
       </div>
@@ -130,7 +130,7 @@ export const SemanticIdentity: React.FC = () => {
           <div className="relative" ref={selectorRef}>
             <button
               onClick={() => setIsSelectorOpen(!isSelectorOpen)}
-              className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--accent-blue-default)] uppercase tracking-wider hover:opacity-80 transition-opacity"
+              className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--accent-primary-default)] uppercase tracking-wider hover:opacity-80 transition-opacity"
             >
               {SEMANTIC_DISPLAY_NAMES[category]}
               <ChevronDown size={10} className={`transition-transform ${isSelectorOpen ? 'rotate-180' : ''}`} />
@@ -145,7 +145,7 @@ export const SemanticIdentity: React.FC = () => {
                       key={cat}
                       onClick={() => handleCategoryChange(cat)}
                       className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--borderRadius-md)] text-[9px] font-bold uppercase transition-colors ${
-                        category === cat ? 'bg-[var(--accent-blue-default)] text-white' : 'hover:bg-[var(--surface-raised)] text-[var(--text-secondary)]'
+                        category === cat ? 'bg-[var(--accent-primary-default)] text-white' : 'hover:bg-[var(--surface-raised)] text-[var(--text-secondary)]'
                       }`}
                     >
                       <CatIcon size={12} />
@@ -175,7 +175,7 @@ export const SemanticIdentity: React.FC = () => {
                 title={e}
                 className={`w-6 h-5 rounded-[var(--borderRadius-xs)] text-[7px] font-black uppercase transition-all border flex items-center justify-center ${
                   env === e
-                    ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                    ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
                     : 'bg-[var(--surface-panel)] border-[var(--border-default)] text-[var(--text-muted)] hover:bg-[var(--surface-raised)]'
                 }`}
               >

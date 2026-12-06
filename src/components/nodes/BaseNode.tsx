@@ -85,13 +85,13 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
     };
   }, [isEditing, handleSave]);
 
-  const textColor = 'var(--text)';
+  const textColor = 'var(--text-primary)';
 
   const boxShadow = selected
-    ? '0 0 0 3px var(--accent), 0 0 24px 6px var(--accent-subtle)'
+    ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
     : isTracked
       ? isOrigin
-        ? '0 0 0 3px var(--accent-blue-default), 0 0 24px 6px var(--accent-blue-subtle)'
+        ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
         : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
       : 'var(--elevation-2)';
 
@@ -110,7 +110,7 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         width: '100%',
         height: '100%',
         backgroundColor: 'var(--surface-raised)',
-        border: `2px solid ${selected ? 'var(--accent)' : 'var(--border-default)'}`,
+        border: `2px solid ${selected ? 'var(--accent-primary-default)' : 'var(--border-control)'}`,
         boxShadow,
         opacity,
         transition: 'box-shadow 200s ease, border-color 200s ease, opacity 200s ease',
@@ -131,20 +131,20 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         <div ref={editRef} className="flex flex-col gap-2 w-full h-full justify-center" onClick={(e) => e.stopPropagation()}>
           <input
             type="text"
-            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] px-2 py-1 rounded text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-control)] px-2 py-1 rounded text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary-default)]"
             value={editData.title}
             onChange={(e) => setEditData({ ...editData, title: e.target.value })}
             autoFocus
           />
           <textarea
-            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] px-2 py-1 rounded text-[10px] text-[var(--text-muted)] outline-none resize-none focus:border-[var(--accent)]"
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-control)] px-2 py-1 rounded text-[10px] text-[var(--text-muted)] outline-none resize-none focus:border-[var(--accent-primary-default)]"
             rows={2}
             value={editData.description}
             onChange={(e) => setEditData({ ...editData, description: e.target.value })}
           />
           <button
             onClick={handleSave}
-            className="self-end px-3 py-1 bg-[var(--accent)] text-white rounded text-[10px] font-semibold hover:opacity-90"
+            className="self-end px-3 py-1 bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] rounded text-[10px] font-semibold hover:opacity-90"
           >
             Done
           </button>
@@ -156,7 +156,7 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
       ) : (
         <div className="flex flex-col items-center justify-center text-center w-full h-full overflow-hidden" style={contentStyle}>
           {IconComponent && (
-            <div className="mb-1 text-[var(--accent)]">
+            <div className="mb-1 text-[var(--accent-primary-default)]">
               <IconComponent size={Math.max(16, Math.min(28, 20 * scale))} />
             </div>
           )}

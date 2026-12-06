@@ -50,11 +50,11 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
   return (
     <div
       className={`group-node rounded-2xl border-2 border-dashed h-full w-full relative transition-all duration-300 ${
-        selected ? 'ring-2 ring-accent/20' : ''
+        selected ? 'ring-2 ring-[var(--accent-primary-default)]/20' : ''
       }`}
       style={{
-        backgroundColor: 'var(--accent-light)',
-        border: isMatch ? '2px solid var(--success)' : '2px dashed var(--accent)',
+        backgroundColor: 'var(--accent-primary-subtle)',
+        border: isMatch ? '2px solid var(--status-success)' : '2px dashed var(--accent-primary-default)',
         opacity: isSearchActive && !isMatch ? 0.25 : 1,
       }}
       onDoubleClick={handleDoubleClick}
@@ -63,14 +63,14 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
         {isEditing ? (
           <input
             autoFocus
-            className="bg-transparent border-none outline-none font-mono font-bold text-sm text-accent"
+            className="bg-transparent border-none outline-none font-mono font-bold text-sm text-[var(--accent-primary-default)]"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={handleBlur}
             onKeyDown={(e) => e.key === 'Enter' && handleBlur()}
           />
         ) : (
-          <span className="font-mono font-bold text-sm text-accent/80 select-none">
+          <span className="font-mono font-bold text-sm text-[var(--accent-primary-default)]/80 select-none">
             {data.title || 'Group'}
           </span>
         )}
@@ -78,7 +78,7 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
 
       <button
         onClick={handleUngroup}
-        className="absolute top-2 right-2 p-1 rounded-full hover:bg-accent/10 text-accent/40 hover:text-accent transition-all z-10"
+        className="absolute top-2 right-2 p-1 rounded-full hover:bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-default)]/40 hover:text-[var(--accent-primary-default)] transition-all z-10"
         title="Ungroup"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -90,8 +90,8 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
         isVisible={!!selected}
         minWidth={100}
         minHeight={100}
-        handleStyle={{ width: 8, height: 8, backgroundColor: 'var(--accent)', borderRadius: '2px' }}
-        lineStyle={{ borderColor: 'var(--accent)', borderWidth: 1 }}
+        handleStyle={{ width: 8, height: 8, backgroundColor: 'var(--accent-primary-default)', borderRadius: '2px' }}
+        lineStyle={{ borderColor: 'var(--accent-primary-default)', borderWidth: 1 }}
       />
     </div>
   );

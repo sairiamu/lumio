@@ -44,7 +44,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
 
   const { glowEdgeIds, edgeColourMap } = useTrackedRelations();
   const isTrackedGlowing = glowEdgeIds.includes(id);
-  const glowColor = edgeColourMap[id] || 'var(--accent)';
+  const glowColor = edgeColourMap[id] || 'var(--accent-primary-default)';
 
   const strokeColor: string = edgeData?.strokeColor || 'var(--text-muted)';
   const strokeWidth: number = edgeData?.strokeWidth || 2;
@@ -52,7 +52,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
   const isPulsing = pulsingNodeId === _source || pulsingNodeId === _target;
   const animationType = isPulsing ? 'signal' : (edgeData?.animationType || 'none');
   const animationSpeed = edgeData?.animationSpeed || 'normal';
-  const animationColor = isPulsing ? 'var(--accent)' : (edgeData?.animationColor || strokeColor);
+  const animationColor = isPulsing ? 'var(--accent-primary-default)' : (edgeData?.animationColor || strokeColor);
 
   const speedMs = animationSpeed === 'slow' ? 2000 : animationSpeed === 'fast' ? 400 : 1000;
 
@@ -80,7 +80,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
       {selected && (
         <path
           d={edgePath}
-          stroke="var(--accent-yellow-default)"
+          stroke="var(--accent-secondary-default)"
           strokeWidth={(strokeWidth as number) + 6}
           fill="none"
           style={{ opacity: 0.9, pointerEvents: 'none' }}
@@ -136,7 +136,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
         </>
       )}
       {animationType === 'signal' && (
-        <circle r="6" fill={animationColor || 'var(--accent)'} filter="url(#signal-glow)">
+        <circle r="6" fill={animationColor || 'var(--accent-primary-default)'} filter="url(#signal-glow)">
           <animateMotion
             dur={`${speedMs * 2}ms`}
             repeatCount="indefinite"

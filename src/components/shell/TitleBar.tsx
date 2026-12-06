@@ -154,7 +154,7 @@ export const TitleBar: React.FC = () => {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
               >
-                <FolderOpen className="w-4 h-4 text-[var(--accent-blue-default)]" />
+                <FolderOpen className="w-4 h-4 text-[var(--accent-primary-default)]" />
                 Open Project
               </button>
               <button
@@ -164,7 +164,7 @@ export const TitleBar: React.FC = () => {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
               >
-                <Layout className="w-4 h-4 text-[var(--accent-blue-default)]" />
+                <Layout className="w-4 h-4 text-[var(--accent-primary-default)]" />
                 Templates
               </button>
               <button
@@ -174,7 +174,7 @@ export const TitleBar: React.FC = () => {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
               >
-                <Save className="w-4 h-4 text-[var(--accent-blue-default)]" />
+                <Save className="w-4 h-4 text-[var(--accent-primary-default)]" />
                 Save Project
               </button>
 
@@ -194,7 +194,7 @@ export const TitleBar: React.FC = () => {
                       }}
                       className="w-full flex flex-col items-start px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors group"
                     >
-                      <span className="truncate w-full font-medium group-hover:text-[var(--accent-blue-default)]">
+                      <span className="truncate w-full font-medium group-hover:text-[var(--accent-primary-default)]">
                         {path.split(/[\\/]/).pop()?.replace('.lumio.json', '')}
                       </span>
                       <span className="text-[10px] text-[var(--text-muted)] truncate w-full">
@@ -215,7 +215,7 @@ export const TitleBar: React.FC = () => {
           className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium"
           title="Command Palette (Ctrl+K)"
         >
-          <Search className="w-3.5 h-3.5 text-[var(--accent-blue-default)]" />
+          <Search className="w-3.5 h-3.5 text-[var(--accent-primary-default)]" />
           <span>Commands</span>
           <span className="text-[10px] font-mono text-[var(--text-muted)] ml-1 bg-[var(--surface-inset)] px-1 py-0.5 rounded border border-[var(--border-subtle)]">Ctrl+K</span>
         </Key>
@@ -262,7 +262,7 @@ export const TitleBar: React.FC = () => {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
               >
-                <HelpCircle className="w-4 h-4 text-[var(--accent-blue-default)]" />
+                <HelpCircle className="w-4 h-4 text-[var(--accent-primary-default)]" />
                 Help Center
               </button>
               <button
@@ -272,7 +272,7 @@ export const TitleBar: React.FC = () => {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
               >
-                <RefreshCcw className="w-4 h-4 text-[var(--accent-blue-default)]" />
+                <RefreshCcw className="w-4 h-4 text-[var(--accent-primary-default)]" />
                 Check for Updates
               </button>
             </div>

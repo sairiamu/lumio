@@ -52,7 +52,7 @@ export const MaterialGallery: React.FC = () => {
               { label: 'full', radius: 'rounded-[var(--borderRadius-full)]' },
             ].map((item) => (
               <div key={item.label} className="p-4 bg-[var(--surface-panel)] border border-[var(--border-default)] flex flex-col items-center gap-2 shadow-sm">
-                <div className={`w-16 h-16 bg-[var(--accent-blue-subtle)] border border-[var(--accent-blue-default)] ${item.radius} flex items-center justify-center font-mono text-xs text-[var(--accent-blue-default)]`}>
+                <div className={`w-16 h-16 bg-[var(--accent-primary-subtle)] border border-[var(--accent-primary-default)] ${item.radius} flex items-center justify-center font-mono text-xs text-[var(--accent-primary-default)]`}>
                   Box
                 </div>
                 <span className="text-xs font-medium">{item.label}</span>

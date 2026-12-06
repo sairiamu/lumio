@@ -3,14 +3,14 @@ import { useCanvasStore, ToastMessage } from '../../store/canvasStore';
 
 const Toast: React.FC<ToastMessage> = ({ message, type }) => {
   const bgColor = {
-    success: 'var(--success)', // Mint
-    error: 'var(--danger)',   // Ember
-    info: 'var(--accent)',    // Iris
+    success: 'var(--status-success)', // Mint
+    error: 'var(--status-danger)',   // Ember
+    info: 'var(--accent-primary-default)',    // Iris
   }[type];
 
   return (
     <div
-      className="px-5 py-2.5 rounded-full shadow-2xl text-white font-medium text-sm flex items-center gap-2 animate-in slide-in-from-bottom-4 fade-in duration-300"
+      className="px-5 py-2.5 rounded-full shadow-2xl text-[var(--text-on-accent)] font-medium text-sm flex items-center gap-2 animate-in slide-in-from-bottom-4 fade-in duration-300"
       style={{ backgroundColor: bgColor }}
     >
       {message}

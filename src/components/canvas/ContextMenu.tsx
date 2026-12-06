@@ -29,7 +29,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
   const [clampedPos, setClampedPos] = useState({ left: x, top: y });
   const [hasPaste, setHasPaste] = useState(false);
   const [showColourPicker, setShowColourPicker] = useState(false);
-  const [tempColour, setTempColour] = useState('var(--accent-light)');
+  const [tempColour, setTempColour] = useState('var(--accent-primary-subtle)');
 
   useEffect(() => {
     if (!visible) return;
@@ -239,7 +239,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
           <button className="text-left px-3 py-2 hover:bg-white/10 rounded transition-colors" onClick={handleDuplicate}>Duplicate Node</button>
           <button
             className="flex items-center gap-2 text-left px-3 py-2 hover:bg-white/10 rounded transition-colors"
-            style={{ color: 'var(--accent)' }}
+            style={{ color: 'var(--accent-primary-default)' }}
             onClick={handleTrackRelations}
           >
             <Waypoints size={16} />

@@ -27,7 +27,7 @@ export const PenToolbar: React.FC = () => {
               key={color}
               onClick={() => setPenColor(color)}
               className={`w-6 h-6 rounded-full border border-white/20 transition-all hover:scale-125 ${
-                penColor === color ? 'ring-2 ring-[var(--accent-yellow-default)] ring-offset-2 ring-offset-[var(--surface-panel)]' : ''
+                penColor === color ? 'ring-2 ring-[var(--accent-secondary-default)] ring-offset-2 ring-offset-[var(--surface-panel)]' : ''
               }`}
               style={{ backgroundColor: color }}
               title={color}

@@ -32,7 +32,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
         className={`
           w-full bg-[var(--surface-inset)] border border-[var(--border-default)] text-[var(--text-primary)]
           appearance-none outline-none transition-all cursor-pointer
-          focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-yellow-default)]/40
+          focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-secondary-default)]/40
           disabled:opacity-50 disabled:pointer-events-none
           ${sizeStyles[size]}
           ${className}

@@ -21,7 +21,7 @@ export const UpdateBanner: React.FC<UpdateBannerProps> = ({
   if (!updateAvailable || !updateInfo) return null;
 
   return (
-    <div className="relative w-full h-9 bg-linear-to-r from-[var(--accent)] to-[var(--success)] opacity-90 text-white flex items-center justify-between px-4 z-50 shrink-0">
+    <div className="relative w-full h-9 bg-linear-to-r from-[var(--accent-primary-default)] to-[var(--status-success)] opacity-90 text-[var(--text-on-accent)] flex items-center justify-between px-4 z-50 shrink-0">
       {/* Progress bar background */}
       {isDownloading && (
         <div
@@ -40,7 +40,7 @@ export const UpdateBanner: React.FC<UpdateBannerProps> = ({
         <button
           onClick={installUpdate}
           disabled={isDownloading}
-          className="bg-white text-[var(--accent)] px-3 py-1 rounded-lg text-[12px] font-semibold hover:bg-opacity-90 transition-colors whitespace-nowrap"
+          className="bg-[var(--surface-raised)] text-[var(--accent-primary-default)] px-3 py-1 rounded-lg text-[12px] font-semibold hover:bg-opacity-90 transition-colors whitespace-nowrap border border-[var(--border-control)]"
         >
           {isDownloading ? `Downloading... ${downloadProgress}%` : 'Update Now'}
         </button>

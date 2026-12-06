@@ -32,7 +32,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
         className={`
           w-full bg-[var(--surface-inset)] border border-[var(--border-default)] text-[var(--text-primary)]
           placeholder:text-[var(--text-muted)] outline-none transition-all
-          focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-yellow-default)]/40
+          focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-secondary-default)]/40
           disabled:opacity-50 disabled:pointer-events-none
           ${Icon ? 'pl-9' : ''}
           ${sizeStyles[size]}

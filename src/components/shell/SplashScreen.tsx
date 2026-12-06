@@ -31,7 +31,7 @@ const splashStyles = `
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: var(--bg);
+    background: var(--surface-canvas);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -56,7 +56,7 @@ const splashStyles = `
     transform: translate(-50%, -50%);
     width: 250px;
     height: 250px;
-    background: radial-gradient(circle, var(--accent-light), transparent 70%);
+    background: radial-gradient(circle, var(--accent-primary-subtle), transparent 70%);
     border-radius: 50%;
     z-index: -1;
     animation: pulseGlow 3s infinite ease-in-out;
@@ -66,7 +66,7 @@ const splashStyles = `
     font-family: 'Sora', sans-serif;
     font-size: 32px;
     font-weight: 700;
-    color: var(--text);
+    color: var(--text-primary);
     margin-bottom: 8px;
     opacity: 0;
     animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
@@ -84,15 +84,16 @@ const splashStyles = `
   .progress-container {
     width: 200px;
     height: 3px;
-    background: #3A3D4A;
+    background: var(--surface-raised);
     border-radius: 10px;
     overflow: hidden;
+    border: 1px solid var(--border-control);
   }
 
   .progress-bar {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--success));
+    background: linear-gradient(90deg, var(--accent-primary-default), var(--status-success));
     border-radius: 10px;
     animation: fillBar 0.6s ease-in-out 1s forwards;
   }

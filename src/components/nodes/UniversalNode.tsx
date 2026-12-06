@@ -24,7 +24,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   return (
     <BaseNode
       {...props}
-      clayColor={data.clayColor || visuals?.clayColor || 'var(--accent-light)'}
+      clayColor={data.clayColor || visuals?.clayColor || 'var(--accent-primary-subtle)'}
       className="rounded-[20px] flex items-center justify-center min-w-[80px] min-h-[80px] group"
       contentClassName="!p-0"
       hideHeader={true}
@@ -33,7 +33,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         borderWidth: data.strokeWidth || 1.5,
       }}
     >
-      <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--text)' }}>
+      <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--text-primary)' }}>
         {/* Technology Icon */}
         <div className="flex-none flex items-center justify-center pt-1 pb-0.5">
           <IconComponent
@@ -85,10 +85,10 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       </div>
 
       {/* Tooltip on hover */}
-      <div className="absolute invisible group-hover:visible bg-[var(--surface-panel)] border border-[var(--border-default)] p-2 rounded-[var(--borderRadius-lg)] shadow-[var(--elevation-2)] -bottom-14 left-1/2 -translate-x-1/2 z-[100] min-w-[140px] pointer-events-none transition-all duration-200">
+      <div className="absolute invisible group-hover:visible bg-[var(--surface-panel)] border border-[var(--border-control)] p-2 rounded-[var(--borderRadius-lg)] shadow-[var(--elevation-2)] -bottom-14 left-1/2 -translate-x-1/2 z-[100] min-w-[140px] pointer-events-none transition-all duration-200">
         <p className="text-[11px] font-bold text-[var(--text-primary)] m-0">{displayName}</p>
         {techLabel && (
-          <p className="text-[9px] text-[var(--accent-blue-default)] font-mono m-0 mt-0.5 uppercase tracking-wider">{techLabel}</p>
+          <p className="text-[9px] text-[var(--accent-primary-default)] font-mono m-0 mt-0.5 uppercase tracking-wider">{techLabel}</p>
         )}
         {data.description && (
           <p className="text-[9px] text-[var(--text-muted)] m-0 mt-1 line-clamp-2 leading-relaxed">{data.description}</p>
@@ -99,8 +99,8 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         isVisible={!!props.selected}
         minWidth={60}
         minHeight={60}
-        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent)', borderRadius: '50%', boxShadow: 'none' }}
-        lineStyle={{ borderColor: 'var(--accent)', borderWidth: 1, boxShadow: 'none' }}
+        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}
+        lineStyle={{ borderColor: 'var(--accent-primary-default)', borderWidth: 1, boxShadow: 'none' }}
       />
     </BaseNode>
   );

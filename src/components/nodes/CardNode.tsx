@@ -53,10 +53,10 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
   }
 
   const boxShadow = selected
-    ? '0 0 0 3px var(--accent), 0 0 24px 6px var(--accent-subtle)'
+    ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
     : isTracked
       ? isOrigin
-        ? '0 0 0 3px var(--accent-blue-default), 0 0 24px 6px var(--accent-blue-subtle)'
+        ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
         : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
       : 'var(--elevation-3)';
 
@@ -66,7 +66,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
 
   return (
     <div
-      className="clay-shape relative rounded-[var(--borderRadius-lg)] bg-[var(--surface-raised)] border border-[var(--border-default)] flex flex-col"
+      className="clay-shape relative rounded-[var(--borderRadius-lg)] bg-[var(--surface-raised)] border border-[var(--border-control)] flex flex-col"
       style={{
         width: isExpanded ? 420 : 280,
         minHeight: isExpanded ? 320 : 160,
@@ -82,7 +82,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] rounded-t-[var(--borderRadius-lg)]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-[var(--surface-inset)] text-[var(--accent)]">
+          <div className="p-1.5 rounded bg-[var(--surface-inset)] text-[var(--accent-primary-default)]">
             <IconComponent size={16} />
           </div>
           <span className="font-sora font-bold text-xs text-[var(--text-primary)] truncate max-w-[160px]">
