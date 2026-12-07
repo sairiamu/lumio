@@ -50,12 +50,36 @@ html, body, #root {
   box-shadow: var(--focus-ring);
 }
 
+/* Keep legacy panel utility classes tied to the active semantic theme. */
+.glass-panel {
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  box-shadow: var(--elevation-2);
+}
+
+.text-text { color: var(--text-primary); }
+.text-text-muted { color: var(--text-muted); }
+.text-accent { color: var(--accent-primary-default); }
+.bg-accent { background-color: var(--accent-primary-default); }
+.border-border { border-color: var(--border-default); }
+
 .custom-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-control) var(--surface-inset);
   scrollbar-gutter: stable;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  display: none;
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--surface-inset);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-control);
+  border-radius: 999px;
 }

@@ -27,6 +27,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 
 const SECTIONS = [
   { id: 'quick-start', icon: Rocket, label: 'Quick Start' },
@@ -46,7 +47,8 @@ const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 const HelpModal: React.FC = () => {
-  const { isHelpModalOpen, setHelpModalOpen } = useCanvasStore();
+  const isHelpModalOpen = useUiStore((s) => s.isHelpModalOpen);
+  const setHelpModalOpen = useUiStore((s) => s.setHelpModalOpen);
   const [activeSection, setActiveSection] = useState('quick-start');
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -83,22 +85,23 @@ const HelpModal: React.FC = () => {
   if (!isHelpModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-8">
-      <div className="glass-panel w-full h-full max-w-6xl rounded-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--surface-overlay)] p-8">
+      <div className="w-full h-full max-w-6xl rounded-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200 border border-[var(--border-control)] bg-[var(--surface-panel)] text-[var(--text-primary)] shadow-[var(--elevation-4)]">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="flex items-center justify-between p-6 border-b border-[var(--border-default)] bg-[var(--surface-raised)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+              <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary-subtle)] flex items-center justify-center text-[var(--accent-primary-default)]">
               <HelpCircle size={24} />
             </div>
             <div>
-              <h2 className="text-xl font-sora font-bold text-text">Lumio Help & Guide</h2>
-              <p className="text-xs text-text-muted">Master the art of visual planning</p>
+              <h2 className="text-xl font-sora font-bold text-[var(--text-primary)]">Lumio Help & Guide</h2>
+              <p className="text-xs text-[var(--text-secondary)]">Master the art of visual planning</p>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center text-text-muted transition-colors"
+            aria-label="Close help"
+            className="w-10 h-10 rounded-xl hover:bg-[var(--surface-inset)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
           >
             <X size={20} />
           </button>
@@ -106,15 +109,15 @@ const HelpModal: React.FC = () => {
 
         <div className="flex-1 flex overflow-hidden">
           {/* Sidebar */}
-          <div className="w-64 border-r border-border p-4 flex flex-col gap-2">
+          <div className="w-64 border-r border-[var(--border-default)] p-4 flex flex-col gap-2">
             {SECTIONS.map((section) => (
               <button
                 key={section.id}
                 onClick={() => scrollToSection(section.id)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                   activeSection === section.id
-                    ? 'bg-accent text-white shadow-lg shadow-accent/20'
-                    : 'text-text-muted hover:bg-white/5 hover:text-text'
+                    ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-[var(--elevation-1)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <section.icon size={18} />

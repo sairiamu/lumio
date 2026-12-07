@@ -3,10 +3,10 @@ import * as Lucide from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { catalogRegistry } from '../../data/architectureCatalog';
 import { CatalogItem } from '../../types/catalog';
+import { useUiStore } from '../../store/uiStore';
 
 export const ArchitectureCatalogPanel: React.FC = () => {
   const {
-    isArchitectureCatalogOpen,
     setIsArchitectureCatalogOpen,
     setCurrentTool,
     setPendingCatalogItemId,
@@ -15,6 +15,7 @@ export const ArchitectureCatalogPanel: React.FC = () => {
     setPendingNodeSemantic,
     setIsShapeLibraryOpen,
   } = useCanvasStore();
+  const isArchitectureCatalogOpen = useUiStore((s) => s.isArchitectureCatalogOpen);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);

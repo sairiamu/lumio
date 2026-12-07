@@ -50,6 +50,11 @@ describe('Design Token Layer & Material v2 Verification', () => {
     expect(material.instrument).toHaveProperty('led');
   });
 
+  it('keeps Blueprint defaults from overriding Vellum on a light document root', () => {
+    const blueprint = fs.readFileSync(path.resolve('src/design/themes/blueprint.css'), 'utf8');
+    expect(blueprint).toContain(":root:not([data-theme='light'])");
+  });
+
   it('verifies contrast ratio helper for LCD digits on LCD background >= 7:1', () => {
     // #FACC15 on #0A1128
     function hexToRgb(hex: string): [number, number, number] {

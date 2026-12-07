@@ -1,5 +1,5 @@
 /* GENERATED, do not edit */
-[data-theme='dark'], :root {
+[data-theme='dark'], :root:not([data-theme='light']) {
   --surface-canvas: #0D1117;
   --surface-panel: #161B22;
   --surface-raised: #21262D;

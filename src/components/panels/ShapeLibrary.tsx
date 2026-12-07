@@ -4,10 +4,10 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { SHAPE_LIBRARY } from '../../data/shapeLibrary';
 import { ShapeLibraryItem } from '../../types';
 import { Plate, Lcd, Key, Bezel } from '../../design/primitives';
+import { useUiStore } from '../../store/uiStore';
 
 export const ShapeLibrary: React.FC = () => {
   const {
-    isShapeLibraryOpen,
     setIsShapeLibraryOpen,
     setCurrentTool,
     setPendingNodeType,
@@ -16,6 +16,7 @@ export const ShapeLibrary: React.FC = () => {
     setPendingCatalogItemId,
     setIsArchitectureCatalogOpen,
   } = useCanvasStore();
+  const isShapeLibraryOpen = useUiStore((s) => s.isShapeLibraryOpen);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);

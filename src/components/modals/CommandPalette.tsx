@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useCommandList } from '../../data/commands';
 import { Kbd, Plate } from '../../design/primitives';
+import { useUiStore } from '../../store/uiStore';
 
 export const CommandPalette = () => {
-  const { isCommandPaletteOpen, toggleCommandPalette } = useCanvasStore();
+  const isCommandPaletteOpen = useUiStore((s) => s.isCommandPaletteOpen);
+  const toggleCommandPalette = useUiStore((s) => s.toggleCommandPalette);
   const commands = useCommandList();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -54,9 +56,6 @@ export const CommandPalette = () => {
           flatResults[selectedIndex].action();
           toggleCommandPalette();
         }
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        toggleCommandPalette();
       }
     };
 
@@ -80,7 +79,7 @@ export const CommandPalette = () => {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search commands (Ctrl+P)..."
+            placeholder="Search commands (Ctrl+K)..."
             className="flex-1 bg-transparent border-none outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] font-medium"
             value={query}
             onChange={(e) => {
@@ -88,6 +87,9 @@ export const CommandPalette = () => {
               setSelectedIndex(0);
             }}
           />
+          <button type="button" aria-label="Close command palette" onClick={toggleCommandPalette} className="ml-3 rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]">
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto py-2 custom-scrollbar scroll-pt-8 bg-[var(--surface-panel)]">
@@ -120,7 +122,7 @@ export const CommandPalette = () => {
                       )}
                       <cmd.icon className={`w-4 h-4 mr-3 shrink-0 ${isSelected ? 'text-[var(--accent-primary-default)]' : 'text-[var(--text-muted)]'}`} />
                       <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
+                        <div className="text-[11px] font-semibold text-[var(--text-primary)] line-clamp-2" title={cmd.label}>
                           {cmd.label}
                         </div>
                         {cmd.description && <div className="text-[10px] text-[var(--text-muted)] line-clamp-1">{cmd.description}</div>}

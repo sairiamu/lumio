@@ -188,9 +188,9 @@ const vellumCss = `/* GENERATED, do not edit */
 }
 `;
 
-// Blueprint Theme (Dark - default for :root and [data-theme='dark'])
+// Blueprint Theme is the default, but must not override Vellum on a light root.
 const blueprintCss = `/* GENERATED, do not edit */
-[data-theme='dark'], :root {
+[data-theme='dark'], :root:not([data-theme='light']) {
   --surface-canvas: ${resolvedSemanticDark['surface-canvas']};
   --surface-panel: ${resolvedSemanticDark['surface-surface']};
   --surface-raised: ${resolvedSemanticDark['surface-raised']};

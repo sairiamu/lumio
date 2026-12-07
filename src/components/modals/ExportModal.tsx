@@ -2,26 +2,28 @@ import React, { useState } from 'react';
 import { X, Download, FileJson, Image, FileCode, Upload, FileText, ClipboardCopy } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useExport } from '../../hooks/useExport';
+import { useUiStore } from '../../store/uiStore';
+import { ScrollArea } from '../../design/primitives/ScrollArea';
 
 export interface ExportModalProps {}
 
 const ExportModalInner: React.FC = () => {
-  const { setExportModalOpen } = useCanvasStore();
+  const setExportModalOpen = useUiStore((s) => s.setExportModalOpen);
   const [activeTab, setActiveTab] = useState<'svg' | 'png' | 'pdf' | 'json'>('svg');
   const { exportAsSVG, handlePNGExport, handlePDFExport, handleCopyToClipboard, exportAsJSON, importProject } = useExport();
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40">
-      <div className="glass-panel w-[500px] rounded-xl overflow-hidden flex flex-col shadow-2xl animate-in fade-in zoom-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--surface-overlay)] p-4">
+      <div className="w-[500px] max-h-[85vh] rounded-xl overflow-hidden flex flex-col shadow-[var(--elevation-4)] animate-in fade-in zoom-in duration-200 border border-[var(--border-control)] bg-[var(--surface-panel)] text-[var(--text-primary)]">
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between border-b border-border">
-          <h2 className="text-xl font-sora font-bold flex items-center gap-2 text-text">
-            <Download className="w-5 h-5 text-accent" />
+        <div className="px-6 py-4 flex items-center justify-between border-b border-[var(--border-default)] bg-[var(--surface-raised)]">
+          <h2 className="text-xl font-sora font-bold flex items-center gap-2 text-[var(--text-primary)]">
+            <Download className="w-5 h-5 text-[var(--accent-primary-default)]" />
             Export Project
           </h2>
           <button
             onClick={() => setExportModalOpen(false)}
-            className="p-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer text-text"
+            className="p-1 hover:bg-[var(--surface-inset)] rounded-lg transition-colors cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
             aria-label="Close"
           >
             <X className="w-6 h-6" />
@@ -29,11 +31,11 @@ const ExportModalInner: React.FC = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex p-2 gap-1 bg-white/5 border-b border-border">
+        <div className="flex p-2 gap-1 bg-[var(--surface-raised)] border-b border-[var(--border-default)]">
           <button
             onClick={() => setActiveTab('svg')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all cursor-pointer ${
-              activeTab === 'svg' ? 'bg-accent text-white shadow-lg' : 'hover:bg-white/5 text-text-muted'
+            activeTab === 'svg' ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-[var(--elevation-1)]' : 'hover:bg-[var(--surface-inset)] text-[var(--text-secondary)]'
             }`}
           >
             <FileCode className="w-4 h-4" />
@@ -42,7 +44,7 @@ const ExportModalInner: React.FC = () => {
           <button
             onClick={() => setActiveTab('png')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all cursor-pointer ${
-              activeTab === 'png' ? 'bg-accent text-white shadow-lg' : 'hover:bg-white/5 text-text-muted'
+            activeTab === 'png' ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-[var(--elevation-1)]' : 'hover:bg-[var(--surface-inset)] text-[var(--text-secondary)]'
             }`}
           >
             <Image className="w-4 h-4" />
@@ -51,7 +53,7 @@ const ExportModalInner: React.FC = () => {
           <button
             onClick={() => setActiveTab('pdf')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all cursor-pointer ${
-              activeTab === 'pdf' ? 'bg-accent text-white shadow-lg' : 'hover:bg-white/5 text-text-muted'
+            activeTab === 'pdf' ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-[var(--elevation-1)]' : 'hover:bg-[var(--surface-inset)] text-[var(--text-secondary)]'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -60,7 +62,7 @@ const ExportModalInner: React.FC = () => {
           <button
             onClick={() => setActiveTab('json')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all cursor-pointer ${
-              activeTab === 'json' ? 'bg-accent text-white shadow-lg' : 'hover:bg-white/5 text-text-muted'
+            activeTab === 'json' ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-[var(--elevation-1)]' : 'hover:bg-[var(--surface-inset)] text-[var(--text-secondary)]'
             }`}
           >
             <FileJson className="w-4 h-4" />
@@ -69,7 +71,7 @@ const ExportModalInner: React.FC = () => {
         </div>
 
         {/* Content */}
-        <div className="p-8 flex flex-col gap-6">
+        <ScrollArea className="p-8 flex flex-col gap-6">
           <div className="text-center">
             {activeTab === 'svg' && (
               <div className="space-y-4">
@@ -78,7 +80,7 @@ const ExportModalInner: React.FC = () => {
                 </p>
                 <button
                   onClick={exportAsSVG}
-                  className="w-full bg-accent hover:opacity-90 text-white font-bold py-3 rounded-xl shadow-lg transition-all transform active:scale-[0.98] cursor-pointer"
+                  className="w-full bg-[var(--accent-primary-default)] hover:bg-[var(--accent-primary-hover)] text-[var(--text-on-accent)] font-bold py-3 rounded-xl shadow-[var(--elevation-1)] transition-all transform active:scale-[0.98] cursor-pointer"
                 >
                   Export SVG
                 </button>
@@ -92,7 +94,7 @@ const ExportModalInner: React.FC = () => {
                 </p>
                 <button
                   onClick={handlePNGExport}
-                  className="w-full bg-accent hover:opacity-90 text-white font-bold py-3 rounded-xl shadow-lg transition-all transform active:scale-[0.98] cursor-pointer"
+                  className="w-full bg-[var(--accent-primary-default)] hover:bg-[var(--accent-primary-hover)] text-[var(--text-on-accent)] font-bold py-3 rounded-xl shadow-[var(--elevation-1)] transition-all transform active:scale-[0.98] cursor-pointer"
                 >
                   Export PNG
                 </button>
@@ -105,7 +107,7 @@ const ExportModalInner: React.FC = () => {
                 </p>
                 <button
                   onClick={handlePDFExport}
-                  className="w-full bg-accent hover:opacity-90 text-white font-bold py-3 rounded-xl shadow-lg transition-all transform active:scale-[0.98] cursor-pointer"
+                  className="w-full bg-[var(--accent-primary-default)] hover:bg-[var(--accent-primary-hover)] text-[var(--text-on-accent)] font-bold py-3 rounded-xl shadow-[var(--elevation-1)] transition-all transform active:scale-[0.98] cursor-pointer"
                 >
                   Export PDF
                 </button>
@@ -120,13 +122,13 @@ const ExportModalInner: React.FC = () => {
                 <div className="flex gap-4">
                   <button
                     onClick={exportAsJSON}
-                    className="flex-1 bg-accent hover:opacity-90 text-white font-bold py-3 rounded-xl shadow-lg transition-all transform active:scale-[0.98] cursor-pointer"
+                    className="flex-1 bg-[var(--accent-primary-default)] hover:bg-[var(--accent-primary-hover)] text-[var(--text-on-accent)] font-bold py-3 rounded-xl shadow-[var(--elevation-1)] transition-all transform active:scale-[0.98] cursor-pointer"
                   >
                     Save File
                   </button>
                   <button
                     onClick={importProject}
-                    className="flex-1 bg-white/10 hover:bg-white/20 text-text font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 transform active:scale-[0.98] cursor-pointer"
+                    className="flex-1 bg-[var(--surface-raised)] hover:bg-[var(--surface-inset)] border border-[var(--border-control)] text-[var(--text-primary)] font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 transform active:scale-[0.98] cursor-pointer"
                   >
                     <Upload className="w-4 h-4" />
                     Load File
@@ -136,19 +138,19 @@ const ExportModalInner: React.FC = () => {
             )}
           </div>
 
-          <div className="pt-2 border-t border-white/5">
+          <div className="pt-2 border-t border-[var(--border-default)]">
             <button
               onClick={handleCopyToClipboard}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-text font-medium transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[var(--border-control)] bg-[var(--surface-raised)] hover:bg-[var(--surface-inset)] text-[var(--text-primary)] font-medium transition-all active:scale-[0.98] cursor-pointer"
             >
               <ClipboardCopy className="w-4 h-4" />
               Copy to Clipboard
               <span className="text-[10px] opacity-40 ml-1">Ctrl+Shift+C</span>
             </button>
           </div>
-        </div>
+        </ScrollArea>
 
-        <div className="bg-white/5 px-6 py-4 text-[10px] text-text-muted/50 text-center uppercase tracking-widest border-t border-border">
+        <div className="bg-[var(--surface-raised)] px-6 py-4 text-[10px] text-[var(--text-muted)] text-center uppercase tracking-widest border-t border-[var(--border-default)]">
           Lumio Export Engine v1.5
         </div>
       </div>
@@ -157,7 +159,7 @@ const ExportModalInner: React.FC = () => {
 };
 
 export const ExportModal: React.FC<ExportModalProps> = () => {
-  const { isExportModalOpen } = useCanvasStore();
+  const isExportModalOpen = useUiStore((s) => s.isExportModalOpen);
 
   if (!isExportModalOpen) return null;
 
