@@ -3,11 +3,11 @@
 @import "./themes/blueprint.css";
 
 :root {
-  --borderRadius-xs: 4px;
-  --borderRadius-sm: 6px;
-  --borderRadius-md: 8px;
-  --borderRadius-lg: 12px;
-  --borderRadius-xl: 16px;
+  --borderRadius-xs: 2px;
+  --borderRadius-sm: 3px;
+  --borderRadius-md: 4px;
+  --borderRadius-lg: 5px;
+  --borderRadius-xl: 6px;
   --borderRadius-full: 9999px;
 }
 
