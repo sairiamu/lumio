@@ -23,11 +23,15 @@ export const ToolBar: React.FC = () => {
     currentTool,
     setCurrentTool,
     setExportModalOpen,
+    isExportModalOpen,
     isShapeLibraryOpen,
     setIsShapeLibraryOpen,
     isArchitectureCatalogOpen,
     setIsArchitectureCatalogOpen,
-    setTemplateModalOpen
+    setTemplateModalOpen,
+    isTemplateModalOpen,
+    isArchitectureValidationModalOpen,
+    openArchitectureValidation,
   } = useCanvasStore();
 
   const tools: { type: ToolType; icon: any; label: string; shortcut: string }[] = [
@@ -89,11 +93,9 @@ export const ToolBar: React.FC = () => {
           <ToolButton
             icon={ShieldCheck}
             label="Architecture Guard"
-            isActive={useCanvasStore().isArchitectureValidationModalOpen}
-            onClick={() => {
-              const current = useCanvasStore.getState().isArchitectureValidationModalOpen;
-              useCanvasStore.setState({ isArchitectureValidationModalOpen: !current });
-            }}
+            shortcut="Ctrl+Alt+G"
+            isActive={isArchitectureValidationModalOpen}
+            onClick={openArchitectureValidation}
           />
         </div>
       </div>
@@ -103,14 +105,15 @@ export const ToolBar: React.FC = () => {
         <ToolButton
           icon={Layout}
           label="Templates"
-          isActive={false}
+          shortcut="Ctrl+Shift+T"
+          isActive={isTemplateModalOpen}
           onClick={() => setTemplateModalOpen(true)}
         />
         <ToolButton
           icon={Download}
           label="Export"
           shortcut="Ctrl+E"
-          isActive={false}
+          isActive={isExportModalOpen}
           onClick={() => setExportModalOpen(true)}
         />
       </div>

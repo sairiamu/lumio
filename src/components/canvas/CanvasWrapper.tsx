@@ -5,8 +5,6 @@ import { CanvasControls } from './CanvasControls';
 import { AlignmentGuides } from './AlignmentGuides';
 import { NodeSearch } from './NodeSearch';
 import { ExportModal } from '../modals/ExportModal';
-import { ShapeLibrary } from '../panels/ShapeLibrary';
-import { ArchitectureCatalogPanel } from '../panels/ArchitectureCatalogPanel';
 import { ArchitectureValidationPanel } from '../panels/ArchitectureValidationPanel';
 import { useCanvasStore } from '../../store/canvasStore';
 
@@ -27,8 +25,6 @@ export const CanvasWrapper: React.FC = () => {
 
       <CanvasControls />
 
-      <ShapeLibrary />
-      <ArchitectureCatalogPanel />
       <ArchitectureValidationPanel />
 
       <ExportModal />

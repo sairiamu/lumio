@@ -7,6 +7,7 @@ export interface KeyProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 export const Key: React.FC<KeyProps> = ({ active, pressed, children, className = '', style, ...props }) => {
+  const hasLabel = React.Children.toArray(children).some((child) => typeof child === 'string' && child.trim().length > 0);
   return (
     <button
       className={`relative px-3 py-1.5 rounded-[var(--borderRadius-sm)] font-medium text-xs transition-all duration-100 select-none flex items-center justify-center gap-1.5 ${
@@ -20,9 +21,8 @@ export const Key: React.FC<KeyProps> = ({ active, pressed, children, className =
       }}
       {...props}
     >
-      {active && (
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary-default)] shadow-[0_0_6px_var(--accent-secondary-default)] shrink-0" />
-      )}
+      {active && !hasLabel && <span aria-hidden="true" className="absolute left-0 top-1 bottom-1 w-0.5 rounded-full bg-[var(--accent-primary-default)]" />}
+      {active && hasLabel && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary-default)] shrink-0" />}
       {children}
     </button>
   );

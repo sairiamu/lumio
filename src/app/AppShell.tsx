@@ -4,6 +4,8 @@ import { TitleBar } from '../components/shell/TitleBar';
 import { StatusBar } from '../components/shell/StatusBar';
 import { ToolBar } from '../components/toolbar/ToolBar';
 import { PropertiesPanel } from '../components/panels/PropertiesPanel';
+import { ShapeLibrary } from '../components/panels/ShapeLibrary';
+import { ArchitectureCatalogPanel } from '../components/panels/ArchitectureCatalogPanel';
 import { useCanvasStore } from '../store/canvasStore';
 
 export interface AppShellProps {
@@ -26,6 +28,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         <div className="lumio-shell-rail">
           <ToolBar />
         </div>
+
+        <ShapeLibrary />
+        <ArchitectureCatalogPanel />
 
         {/* Center Canvas Workspace */}
         <div className="lumio-shell-canvas">

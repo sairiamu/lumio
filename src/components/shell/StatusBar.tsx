@@ -4,7 +4,7 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { Plate, Led, Lcd } from '../../design/primitives';
 
 export const StatusBar: React.FC = () => {
-  const { nodes, canvasMode, trackedNodeId } = useCanvasStore();
+  const { nodes, canvasMode, currentTool, pendingNodeTitle, trackedNodeId } = useCanvasStore();
   const { zoom } = useViewport();
   const displayZoom = Math.round((zoom ?? 1) * 100);
 
@@ -19,6 +19,7 @@ export const StatusBar: React.FC = () => {
         </div>
 
         <Lcd value={`${nodes.length} Elements`} label="Capacity" />
+        {currentTool !== 'select' && <Plate>{currentTool === 'place' ? `Place ${pendingNodeTitle || 'item'}` : `${currentTool[0].toUpperCase()}${currentTool.slice(1)} tool`}</Plate>}
       </div>
 
       {trackedNodeId && (

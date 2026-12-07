@@ -13,6 +13,8 @@ export const ShapeLibrary: React.FC = () => {
     setPendingNodeType,
     setPendingNodeTitle,
     setPendingNodeSemantic,
+    setPendingCatalogItemId,
+    setIsArchitectureCatalogOpen,
   } = useCanvasStore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,8 +56,10 @@ export const ShapeLibrary: React.FC = () => {
     setPendingNodeType(shape.lucideIcon);
     setPendingNodeTitle(shape.label);
     setPendingNodeSemantic(shape.defaultSemantic || { category: 'generic', metadata: {} });
+    setPendingCatalogItemId(null);
     setCurrentTool('place');
     setIsShapeLibraryOpen(false);
+    setIsArchitectureCatalogOpen(false);
   };
 
   const handleCategoryClick = (id: string) => {
@@ -68,7 +72,7 @@ export const ShapeLibrary: React.FC = () => {
 
   return (
     <div
-      className="fixed left-16 top-16 bottom-10 w-[300px] max-h-[calc(100vh-100px)] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-control)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)] nowheel nopan nodrag"
+      className="h-full w-[300px] shrink-0 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border-r border-[var(--border-control)] text-[var(--text-primary)] nowheel nopan nodrag"
     >
       {/* Header */}
       <div className="p-3 border-b border-[var(--border-default)] flex items-center justify-between bg-[var(--surface-raised)]">
