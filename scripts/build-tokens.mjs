@@ -58,6 +58,9 @@ const materialLightFlat = extractThemeTokens(material, 'light');
 const materialDarkFlat = extractThemeTokens(material, 'dark');
 
 const componentFlat = flattenTokens(component);
+const borderRadiusCss = Object.entries(flattenTokens(primitive.borderRadius || {}))
+  .map(([name, value]) => `  --borderRadius-${name}: ${value};`)
+  .join('\n');
 
 function resolveValue(val, flatMap) {
   if (typeof val === 'string' && val.startsWith('{') && val.endsWith('}')) {
@@ -109,6 +112,7 @@ const vellumCss = `/* GENERATED, do not edit */
   --grid-color: ${resolvedSemanticLight['surface-grid']};
 
   --text-primary: ${resolvedSemanticLight['text-primary']};
+  --text-ink: ${resolvedSemanticLight['text-ink']};
   --text-secondary: ${resolvedSemanticLight['text-secondary']};
   --text-muted: ${resolvedSemanticLight['text-muted']};
   --text-on-accent: ${resolvedSemanticLight['text-on-accent']};
@@ -201,6 +205,7 @@ const blueprintCss = `/* GENERATED, do not edit */
   --grid-color: ${resolvedSemanticDark['surface-grid']};
 
   --text-primary: ${resolvedSemanticDark['text-primary']};
+  --text-ink: ${resolvedSemanticDark['text-ink']};
   --text-secondary: ${resolvedSemanticDark['text-secondary']};
   --text-muted: ${resolvedSemanticDark['text-muted']};
   --text-on-accent: ${resolvedSemanticDark['text-on-accent']};
@@ -284,6 +289,10 @@ const tokensCss = `/* GENERATED, do not edit directly */
 @import "./themes/vellum.css";
 @import "./themes/blueprint.css";
 
+:root {
+${borderRadiusCss}
+}
+
 @theme {
   --color-surface-canvas: var(--surface-canvas);
   --color-surface-panel: var(--surface-panel);
@@ -297,6 +306,7 @@ const tokensCss = `/* GENERATED, do not edit directly */
   --color-border-focus: var(--border-focus);
 
   --color-text-primary: var(--text-primary);
+  --color-text-ink: var(--text-ink);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-text-on-accent: var(--text-on-accent);
