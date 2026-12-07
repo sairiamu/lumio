@@ -33,7 +33,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         borderWidth: data.strokeWidth || 1.5,
       }}
     >
-      <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--text-primary)' }}>
+      <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--node-label-color)' }}>
         {/* Technology Icon */}
         <div className="flex-none flex items-center justify-center pt-1 pb-0.5">
           <IconComponent

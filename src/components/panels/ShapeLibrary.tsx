@@ -68,7 +68,7 @@ export const ShapeLibrary: React.FC = () => {
 
   return (
     <div
-      className="fixed left-16 top-16 bottom-10 w-[300px] max-h-[calc(100vh-100px)] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)] nowheel nopan nodrag"
+      className="fixed left-16 top-16 bottom-10 w-[300px] max-h-[calc(100vh-100px)] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-control)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)] nowheel nopan nodrag"
     >
       {/* Header */}
       <div className="p-3 border-b border-[var(--border-default)] flex items-center justify-between bg-[var(--surface-raised)]">
@@ -160,7 +160,7 @@ export const ShapeLibrary: React.FC = () => {
                         key={shape.id}
                         onClick={() => handleShapeSelect(shape)}
                         title={shape.label}
-                        className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-default)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
+                        className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-control)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
                       >
                         <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent-primary-default)] transition-colors">
                           <Icon size={22} />

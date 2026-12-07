@@ -15,7 +15,7 @@ export const Panel: React.FC<PanelProps> = ({ elevation = 2, children, className
 
   return (
     <div
-      className={`rounded-[var(--borderRadius-2xl)] overflow-hidden flex flex-col ${elevationStyles[elevation]} ${className}`}
+      className={`rounded-[var(--borderRadius-xl)] overflow-hidden flex flex-col ${elevationStyles[elevation]} ${className}`}
       {...props}
     >
       {children}

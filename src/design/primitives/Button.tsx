@@ -22,12 +22,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   const sizeStyles = {
     sm: 'px-2.5 py-1 text-xs gap-1.5 rounded-[var(--borderRadius-lg)]',
     md: 'px-3.5 py-1.5 text-sm gap-2 rounded-[var(--borderRadius-xl)]',
-    lg: 'px-5 py-2.5 text-base gap-2.5 rounded-[var(--borderRadius-2xl)]',
+    lg: 'px-5 py-2.5 text-base gap-2.5 rounded-[var(--borderRadius-xl)]',
   };
 
   const variantStyles = {
     primary: 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)] active:bg-[var(--accent-primary-active)]',
-    secondary: 'bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--surface-inset)]',
+    secondary: 'bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-control)] hover:bg-[var(--surface-inset)]',
     danger: 'bg-[var(--status-danger)] text-[var(--text-on-accent)] hover:opacity-90',
     accent: 'bg-[var(--accent-secondary-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-secondary-hover)] active:bg-[var(--accent-secondary-active)]',
   };

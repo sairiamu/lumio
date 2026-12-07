@@ -17,8 +17,11 @@ describe('Node Appearance & Fill Resolver', () => {
     expect(res.fill).toBe('transparent');
   });
 
-  it('forces dark ink (#0F172A) on light or yellow category tints', () => {
+  it('uses primary labels except on orange fills, which use the ink token', () => {
     const res = resolveNodeAppearance({ category: 'network' }, 'rect');
-    expect(res.labelColor).toBe('#0F172A');
+    expect(res.labelColor).toBe('var(--text-primary)');
+    const orange = resolveNodeAppearance({ fill: 'var(--accent-secondary-default)' }, 'rect');
+    expect(orange.labelColor).toBe('var(--text-ink)');
+    expect(resolveNodeAppearance({ fill: '#F97316' }, 'rect').labelColor).toBe('var(--text-ink)');
   });
 });

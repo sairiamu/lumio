@@ -15,7 +15,7 @@ export const Key: React.FC<KeyProps> = ({ active, pressed, children, className =
           : 'bg-[var(--surface-raised)] text-[var(--text-primary)] shadow-[var(--instrument-key)] hover:bg-[var(--surface-panel)]'
       } focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary-default)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ${className}`}
       style={{
-        border: '1px solid var(--border-default)',
+        border: '1px solid var(--border-control)',
         ...style
       }}
       {...props}

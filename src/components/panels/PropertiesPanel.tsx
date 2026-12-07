@@ -13,7 +13,7 @@ export const PropertiesPanel: React.FC = () => {
   const selectedEdge = edges.find((e) => selectedEdgeIds.includes(e.id));
 
   return (
-    <Panel elevation={2} className="w-full h-full rounded-[var(--borderRadius-none)] border-0 border-l border-[var(--border-default)] flex flex-col min-h-0 nowheel nopan nodrag bg-[var(--surface-panel)]">
+    <Panel elevation={2} className="w-full h-full rounded-none border-0 border-l border-[var(--border-default)] flex flex-col min-h-0 nowheel nopan nodrag bg-[var(--surface-panel)]">
       <div className="sticky top-0 z-20 bg-[var(--surface-panel)] border-b border-[var(--border-default)] p-3">
         <Plate className="flex items-center gap-2">
           <Settings2 size={14} />

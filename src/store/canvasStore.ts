@@ -161,7 +161,7 @@ export const useCanvasStore = create<CanvasStore>()(
       currentLayoutPreset: 'architecture-flow',
       shapeStyle: {
         fill: 'var(--surface-raised)',
-        stroke: 'var(--border-default)',
+        stroke: 'var(--border-control)',
         strokeWidth: 2,
         fontSize: 13,
         fontFamily: 'JetBrains Mono',
