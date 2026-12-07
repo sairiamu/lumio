@@ -1,9 +1,11 @@
 import React, { useCallback } from 'react';
 import { useCanvasStore } from '../store/canvasStore';
+import { useUiStore } from '../store/uiStore';
 import { useReactFlow } from '@xyflow/react';
 
 export const useCanvasEvents = () => {
-  const { currentTool, placeNodeAt } = useCanvasStore();
+  const placeNodeAt = useCanvasStore((s) => s.placeNodeAt);
+  const currentTool = useUiStore((s) => s.currentTool);
   const { screenToFlowPosition } = useReactFlow();
 
   const handleCanvasClick = useCallback((event: React.MouseEvent) => {

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 import { useFileIO } from '../../hooks/useFileIO';
 import { useUpdater } from '../../hooks/useUpdater';
 import { Key, Led } from '../../design/primitives';
@@ -17,13 +18,13 @@ export const TitleBar: React.FC = () => {
     projectName,
     isDirty,
     setHelpModalOpen,
-    isHelpModalOpen,
     recentProjects,
     setTemplateModalOpen,
     toggleCommandPalette,
     toggleGrid,
     isGridEnabled
   } = useCanvasStore();
+  const isHelpModalOpen = useUiStore((s) => s.isHelpModalOpen);
   const { saveProject, loadProject } = useFileIO();
   const updater = useUpdater();
   const [isFileMenuOpen, setIsFileMenuOpen] = useState(false);

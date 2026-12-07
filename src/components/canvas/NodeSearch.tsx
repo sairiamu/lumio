@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 import { useReactFlow } from '@xyflow/react';
 
 export const NodeSearch: React.FC = () => {
@@ -8,9 +9,9 @@ export const NodeSearch: React.FC = () => {
     searchQuery,
     setSearchQuery,
     searchResults,
-    isSearchOpen,
-    setIsSearchOpen
   } = useCanvasStore();
+  const isSearchOpen = useUiStore((s) => s.isSearchOpen);
+  const setIsSearchOpen = useUiStore((s) => s.setIsSearchOpen);
   const { fitView } = useReactFlow();
   const inputRef = useRef<HTMLInputElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);

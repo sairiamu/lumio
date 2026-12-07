@@ -10,6 +10,7 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 import { RectNode } from '../nodes/RectNode';
 import { CircleNode } from '../nodes/CircleNode';
 import { DiamondNode } from '../nodes/DiamondNode';
@@ -19,6 +20,7 @@ import { GroupNode } from '../nodes/GroupNode';
 import { UniversalNode } from '../nodes/UniversalNode';
 import ContextMenu from './ContextMenu';
 import { useCanvasEvents } from '../../hooks/useCanvasEvents';
+import { useDiagramCanvasState } from './useDiagramCanvasState';
 import './diagramCanvas.css';
 
 const nodeTypes = {
@@ -33,27 +35,16 @@ const nodeTypes = {
 
 export const DiagramCanvas: React.FC = () => {
   const {
-    nodes,
-    edges,
-    onNodesChange,
-    onEdgesChange,
-    onConnect,
-    setNodes,
-    currentTool,
-    canvasMode,
-    setSelectedNodeIds,
-    isGridEnabled,
-    gridStyle,
-    pushHistory,
-    setAlignmentGuides,
-    isMinimapOpen,
-  } = useCanvasStore();
+    nodes, edges, onNodesChange, onEdgesChange, onConnect, setNodes,
+    canvasMode, setSelectedNodeIds, isGridEnabled, gridStyle, pushHistory,
+    setAlignmentGuides, currentTool, isMinimapOpen,
+  } = useDiagramCanvasState();
 
   const [isMoving, setIsMoving] = useState(false);
   const isLiteMode = nodes.length > 250 || isMoving;
 
   const styledEdges = useMemo(() => {
-    const { activeValidationResult, isArchitectureValidationModalOpen } = useCanvasStore.getState();
+    const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
     const validatedIssues = isArchitectureValidationModalOpen && activeValidationResult ? activeValidationResult.issues : [];
 
     return edges.map((edge) => {
@@ -89,7 +80,7 @@ export const DiagramCanvas: React.FC = () => {
   }, [edges]);
 
   const styledNodes = useMemo(() => {
-    const { activeValidationResult, isArchitectureValidationModalOpen } = useCanvasStore.getState();
+    const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
     const validatedIssues = isArchitectureValidationModalOpen && activeValidationResult ? activeValidationResult.issues : [];
 
     if (validatedIssues.length === 0) return nodes;

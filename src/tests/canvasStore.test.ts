@@ -1,14 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { useCanvasStore } from '../store/canvasStore';
+import { useUiStore } from '../store/uiStore';
+import { useDiagramCanvasState } from '../components/canvas/useDiagramCanvasState';
 
 describe('canvas placement actions', () => {
   beforeEach(() => {
     useCanvasStore.setState({
       nodes: [], edges: [], selectedNodeIds: [], selectedEdgeIds: [],
-      currentTool: 'select', canvasMode: 'diagram', zoomLevel: 0.75,
-      isPanelOpen: false, pendingNodeType: null, pendingNodeTitle: null,
-      pendingNodeSemantic: null, pendingCatalogItemId: null, past: [], future: [],
+      canvasMode: 'diagram', zoomLevel: 0.75,
+      isPanelOpen: false, past: [], future: [],
     });
+    useUiStore.setState({ currentTool: 'select', pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
+    useUiStore.getState().setExportModalOpen(false);
   });
 
   it.each([
@@ -27,12 +32,12 @@ describe('canvas placement actions', () => {
     expect(node?.position.y).toBe(center.y - (node?.height ?? 0) / 2);
     expect(node?.selected).toBe(true);
     expect(state.selectedNodeIds).toEqual([id]);
-    expect(state.currentTool).toBe('select');
+    expect(useUiStore.getState().currentTool).toBe('select');
     expect(state.isPanelOpen).toBe(true);
   });
 
   it('places a library item as a universal node with its title, icon, and semantics', () => {
-    useCanvasStore.setState({
+    useUiStore.setState({
       currentTool: 'place', pendingNodeType: 'Database', pendingNodeTitle: 'Data Store',
       pendingNodeSemantic: { category: 'storage', metadata: { technology: 'postgresql' } },
     });
@@ -47,7 +52,7 @@ describe('canvas placement actions', () => {
   });
 
   it('places a catalog item as a universal node with its catalog icon and semantic data', () => {
-    useCanvasStore.setState({
+    useUiStore.setState({
       currentTool: 'place', pendingCatalogItemId: 'tech_postgresql',
       pendingNodeType: 'Database', pendingNodeTitle: 'PostgreSQL Database',
     });
@@ -63,10 +68,10 @@ describe('canvas placement actions', () => {
   });
 
   it('cancels the armed tool and pending item on Escape action', () => {
-    useCanvasStore.setState({ currentTool: 'place', pendingNodeType: 'Database', pendingNodeTitle: 'Database' });
+    useUiStore.setState({ currentTool: 'place', pendingNodeType: 'Database', pendingNodeTitle: 'Database' });
     useCanvasStore.getState().cancelPendingPlacement();
 
-    const state = useCanvasStore.getState();
+    const state = useUiStore.getState();
     expect(state.currentTool).toBe('select');
     expect(state.pendingNodeType).toBeNull();
     expect(state.pendingNodeTitle).toBeNull();
@@ -86,5 +91,24 @@ describe('canvas placement actions', () => {
     useCanvasStore.getState().undo();
     expect(useCanvasStore.getState().nodes).toHaveLength(0);
     expect(useCanvasStore.getState().isPanelOpen).toBe(false);
+  });
+
+  it('toggling a modal does not re-render the diagram canvas subscription', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    let renderCount = 0;
+    const CanvasSubscription = () => {
+      useDiagramCanvasState();
+      renderCount += 1;
+      return null;
+    };
+
+    await act(async () => root.render(createElement(CanvasSubscription)));
+    const initialRenderCount = renderCount;
+    await act(async () => useUiStore.getState().setExportModalOpen(true));
+
+    expect(renderCount).toBe(initialRenderCount);
+    await act(async () => root.unmount());
+    useUiStore.getState().setExportModalOpen(false);
   });
 });

@@ -17,22 +17,23 @@ import {
 import { useCanvasStore } from '../../store/canvasStore';
 import { ToolButton } from './ToolButton';
 import { ToolType } from '../../types';
+import { useUiStore } from '../../store/uiStore';
 
 export const ToolBar: React.FC = () => {
   const {
-    currentTool,
     setCurrentTool,
     setExportModalOpen,
-    isExportModalOpen,
-    isShapeLibraryOpen,
     setIsShapeLibraryOpen,
-    isArchitectureCatalogOpen,
     setIsArchitectureCatalogOpen,
     setTemplateModalOpen,
-    isTemplateModalOpen,
-    isArchitectureValidationModalOpen,
     openArchitectureValidation,
   } = useCanvasStore();
+  const currentTool = useUiStore((s) => s.currentTool);
+  const isExportModalOpen = useUiStore((s) => s.isExportModalOpen);
+  const isShapeLibraryOpen = useUiStore((s) => s.isShapeLibraryOpen);
+  const isArchitectureCatalogOpen = useUiStore((s) => s.isArchitectureCatalogOpen);
+  const isTemplateModalOpen = useUiStore((s) => s.isTemplateModalOpen);
+  const isArchitectureValidationModalOpen = useUiStore((s) => s.isArchitectureValidationModalOpen);
 
   const tools: { type: ToolType; icon: any; label: string; shortcut: string }[] = [
     { type: 'select', icon: MousePointer2, label: 'Select', shortcut: 'V' },

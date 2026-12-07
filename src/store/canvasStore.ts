@@ -20,6 +20,7 @@ import { Template } from '../data/templates';
 import { catalogRegistry } from '../data/architectureCatalog';
 import { RelationshipConstraint } from '../types/catalog';
 import { EdgeRelationshipType } from '../types/semantic';
+import { useUiStore } from './uiStore';
 
 export interface ToastMessage {
   id: string;
@@ -50,6 +51,19 @@ interface CanvasStore extends CanvasState {
   placeNodeAt: (center: { x: number; y: number }) => string | null;
   cancelPendingPlacement: () => void;
   openArchitectureValidation: () => void;
+  setExportModalOpen: (open: boolean) => void;
+  setThemePickerOpen: (open: boolean) => void;
+  setIsShapeLibraryOpen: (open: boolean) => void;
+  setIsArchitectureCatalogOpen: (open: boolean) => void;
+  setTemplateModalOpen: (open: boolean) => void;
+  setHelpModalOpen: (open: boolean) => void;
+  setActiveValidationResult: (result: any | null) => void;
+  setPendingCatalogItemId: (id: string | null) => void;
+  setPendingNodeType: (type: string | null) => void;
+  setPendingNodeTitle: (title: string | null) => void;
+  setPendingNodeSemantic: (semantic: NodeSemantic | null) => void;
+  toggleMinimap: () => void;
+  toggleCommandPalette: () => void;
   setShapeStyle: (style: Partial<ShapeStyle>) => void;
   setPenColor: (color: string) => void;
   setPenWidth: (width: number) => void;
@@ -58,25 +72,9 @@ interface CanvasStore extends CanvasState {
   clearFreehandStrokes: () => void;
   toggleGrid: () => void;
   setZoomLevel: (zoom: number) => void;
-  isExportModalOpen: boolean;
-  setExportModalOpen: (open: boolean) => void;
-  isThemePickerOpen: boolean;
-  setThemePickerOpen: (open: boolean) => void;
   isPanelOpen: boolean;
   setIsPanelOpen: (open: boolean) => void;
   togglePanelOpen: () => void;
-  isShapeLibraryOpen: boolean;
-  setIsShapeLibraryOpen: (open: boolean) => void;
-  isArchitectureCatalogOpen: boolean;
-  setIsArchitectureCatalogOpen: (open: boolean) => void;
-  pendingCatalogItemId: string | null;
-  setPendingCatalogItemId: (id: string | null) => void;
-  pendingNodeType: string | null;
-  setPendingNodeType: (type: string | null) => void;
-  pendingNodeTitle: string | null;
-  setPendingNodeTitle: (title: string | null) => void;
-  pendingNodeSemantic: NodeSemantic | null;
-  setPendingNodeSemantic: (semantic: NodeSemantic | null) => void;
   trackedNodeId: string | null;
   setTrackedNodeId: (id: string | null) => void;
   projectName: string;
@@ -103,28 +101,19 @@ interface CanvasStore extends CanvasState {
   selectAll: () => void;
   currentTheme: ThemeName;
   setTheme: (theme: ThemeName) => void;
-  isTemplateModalOpen: boolean;
-  setTemplateModalOpen: (open: boolean) => void;
   customTemplates: Template[];
   addCustomTemplate: (template: Template) => void;
   deleteCustomTemplate: (id: string) => void;
-  isMinimapOpen: boolean;
-  toggleMinimap: () => void;
   searchQuery: string;
   searchResults: string[];
   setSearchQuery: (q: string) => void;
-  isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
   setGridStyle: (style: 'none' | 'dots' | 'lines' | 'crosshatch') => void;
-  toggleCommandPalette: () => void;
-  isCommandPaletteOpen: boolean;
   groupSelectedNodes: () => void;
   ungroupSelectedNodes: () => void;
   toasts: ToastMessage[];
   addToast: (message: string, type: 'success' | 'error' | 'info') => void;
   removeToast: (id: string) => void;
-  isHelpModalOpen: boolean;
-  setHelpModalOpen: (open: boolean) => void;
   isAppReady: boolean;
   setIsAppReady: (ready: boolean) => void;
   setExpandedNodeId: (id: string | null) => void;
@@ -136,10 +125,6 @@ interface CanvasStore extends CanvasState {
   setPreferredLayoutDirection: (dir: 'LR' | 'TB') => void;
   currentLayoutPreset: 'architecture-flow' | 'top-down' | 'compact';
   setCurrentLayoutPreset: (preset: 'architecture-flow' | 'top-down' | 'compact') => void;
-  isArchitectureValidationModalOpen: boolean;
-  setArchitectureValidationModalOpen: (open: boolean) => void;
-  activeValidationResult: any | null;
-  setActiveValidationResult: (res: any | null) => void;
 }
 
 export const useCanvasStore = create<CanvasStore>()(
@@ -159,7 +144,6 @@ export const useCanvasStore = create<CanvasStore>()(
       selectedNodeIds: [],
       selectedEdgeIds: [],
       canvasMode: 'diagram',
-      currentTool: 'select',
       preferredLayoutDirection: 'LR',
       currentLayoutPreset: 'architecture-flow',
       shapeStyle: {
@@ -175,18 +159,8 @@ export const useCanvasStore = create<CanvasStore>()(
       penWidth: 3,
       isGridEnabled: true,
       gridStyle: 'dots',
-      isCommandPaletteOpen: false,
       zoomLevel: 1,
-      isExportModalOpen: false,
-      isArchitectureValidationModalOpen: false,
-      activeValidationResult: null,
-      isThemePickerOpen: false,
       isPanelOpen: false,
-      isShapeLibraryOpen: false,
-      isArchitectureCatalogOpen: false,
-      pendingNodeType: null,
-      pendingNodeTitle: null,
-      pendingNodeSemantic: null,
       trackedNodeId: null,
       projectName: 'Untitled Project',
       projectPath: null,
@@ -197,10 +171,8 @@ export const useCanvasStore = create<CanvasStore>()(
       },
       isDirty: false,
       alignmentGuides: {},
-      isMinimapOpen: false,
       searchQuery: '',
       searchResults: [],
-      isSearchOpen: false,
       expandedNodeId: null,
       animationsEnabled: true,
       pulsingNodeId: null,
@@ -218,13 +190,10 @@ export const useCanvasStore = create<CanvasStore>()(
 
         return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       })(),
-      isTemplateModalOpen: false,
       customTemplates: JSON.parse(localStorage.getItem('lumio-custom-templates') || '[]'),
-      isHelpModalOpen: false,
       isAppReady: false,
       toasts: [],
 
-      setTemplateModalOpen: (isTemplateModalOpen) => set({ isTemplateModalOpen }),
       setPreferredLayoutDirection: (preferredLayoutDirection) => set({ preferredLayoutDirection }),
       setCurrentLayoutPreset: (currentLayoutPreset) => set({ currentLayoutPreset }),
 
@@ -263,19 +232,8 @@ export const useCanvasStore = create<CanvasStore>()(
       setEdges: (edges) => {
         set({ edges, isDirty: true });
       },
-      setExportModalOpen: (isExportModalOpen) => set({ isExportModalOpen }),
-      setArchitectureValidationModalOpen: (isArchitectureValidationModalOpen) => set({ isArchitectureValidationModalOpen }),
-      setActiveValidationResult: (activeValidationResult) => set({ activeValidationResult }),
-      setThemePickerOpen: (isThemePickerOpen) => set({ isThemePickerOpen }),
       setIsPanelOpen: (isPanelOpen) => set({ isPanelOpen }),
       togglePanelOpen: () => set((state) => ({ isPanelOpen: !state.isPanelOpen })),
-      setIsShapeLibraryOpen: (isShapeLibraryOpen) => set({ isShapeLibraryOpen }),
-      setIsArchitectureCatalogOpen: (isArchitectureCatalogOpen) => set({ isArchitectureCatalogOpen }),
-      pendingCatalogItemId: null,
-      setPendingCatalogItemId: (pendingCatalogItemId) => set({ pendingCatalogItemId }),
-      setPendingNodeType: (pendingNodeType) => set({ pendingNodeType }),
-      setPendingNodeTitle: (pendingNodeTitle) => set({ pendingNodeTitle }),
-      setPendingNodeSemantic: (pendingNodeSemantic) => set({ pendingNodeSemantic }),
       setTrackedNodeId: (trackedNodeId) => set({ trackedNodeId }),
       setSelectedNodeIds: (selectedNodeIds) => set({ selectedNodeIds }),
       setSelectedEdgeIds: (selectedEdgeIds) => set({ selectedEdgeIds }),
@@ -464,25 +422,33 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
       setCanvasMode: (canvasMode) => set({ canvasMode }),
+      setExportModalOpen: (open) => useUiStore.getState().setExportModalOpen(open),
+      setThemePickerOpen: (open) => useUiStore.getState().setThemePickerOpen(open),
+      setIsShapeLibraryOpen: (open) => useUiStore.getState().setIsShapeLibraryOpen(open),
+      setIsArchitectureCatalogOpen: (open) => useUiStore.getState().setIsArchitectureCatalogOpen(open),
+      setTemplateModalOpen: (open) => useUiStore.getState().setTemplateModalOpen(open),
+      setHelpModalOpen: (open) => useUiStore.getState().setHelpModalOpen(open),
+      setActiveValidationResult: (result) => useUiStore.getState().setActiveValidationResult(result),
+      setPendingCatalogItemId: (id) => useUiStore.getState().setPendingCatalogItemId(id),
+      setPendingNodeType: (type) => useUiStore.getState().setPendingNodeType(type),
+      setPendingNodeTitle: (title) => useUiStore.getState().setPendingNodeTitle(title),
+      setPendingNodeSemantic: (semantic) => useUiStore.getState().setPendingNodeSemantic(semantic),
+      toggleMinimap: () => useUiStore.getState().toggleMinimap(),
+      toggleCommandPalette: () => useUiStore.getState().toggleCommandPalette(),
+      setIsSearchOpen: (open) => useUiStore.getState().setIsSearchOpen(open),
 
       setCurrentTool: (currentTool) => {
         const canvasMode = (currentTool === 'draw' || currentTool === 'eraser') ? 'freehand' : 'diagram';
-        set({
-          currentTool,
-          canvasMode,
-          ...(currentTool !== 'place' ? {
-            pendingNodeType: null,
-            pendingNodeTitle: null,
-            pendingNodeSemantic: null,
-            pendingCatalogItemId: null,
-          } : {}),
-        });
+        useUiStore.getState().setCurrentTool(currentTool);
+        if (currentTool !== 'place') useUiStore.setState({ pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
+        set({ canvasMode });
       },
 
       placeNodeAt: (center) => {
         const state = get();
-        const tool = state.currentTool;
-        const catalogItem = state.pendingCatalogItemId ? catalogRegistry.getItem(state.pendingCatalogItemId) : null;
+        const ui = useUiStore.getState();
+        const tool = ui.currentTool;
+        const catalogItem = ui.pendingCatalogItemId ? catalogRegistry.getItem(ui.pendingCatalogItemId) : null;
         const type = tool === 'place' ? 'universal' : tool;
         if (!['rect', 'circle', 'diamond', 'text', 'card', 'universal'].includes(type)) return null;
         const width = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 280 : type === 'universal' ? 100 : 180;
@@ -490,13 +456,13 @@ export const useCanvasStore = create<CanvasStore>()(
         const id = `node_${Date.now()}_${state.nodes.length}`;
         const defaultTitles: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', diamond: 'Decision', text: 'Text', card: 'Card' };
         const data: NodeData = {
-          title: catalogItem?.displayName || state.pendingNodeTitle || defaultTitles[type] || 'New Node',
+          title: catalogItem?.displayName || ui.pendingNodeTitle || defaultTitles[type] || 'New Node',
           description: catalogItem?.description || '',
           parameters: [], width, height,
           fill: type === 'text' ? 'transparent' : 'var(--surface-raised)',
-          ...(type === 'universal' ? { shapeType: catalogItem?.icon || state.pendingNodeType || 'Box' } : {}),
+          ...(type === 'universal' ? { shapeType: catalogItem?.icon || ui.pendingNodeType || 'Box' } : {}),
           ...(catalogItem ? { catalogId: catalogItem.id } : {}),
-          semantic: catalogItem?.defaultSemantic || state.pendingNodeSemantic || { category: 'generic', metadata: {} },
+          semantic: catalogItem?.defaultSemantic || ui.pendingNodeSemantic || { category: 'generic', metadata: {} },
         };
         const node: Node<NodeData> = {
           id, type, position: { x: center.x - width / 2, y: center.y - height / 2 }, width, height, selected: true, data,
@@ -505,17 +471,17 @@ export const useCanvasStore = create<CanvasStore>()(
         set({
           nodes: [...state.nodes.map((existing) => ({ ...existing, selected: false })), node],
           selectedNodeIds: [id], selectedEdgeIds: [], isPanelOpen: true,
-          currentTool: 'select', canvasMode: 'diagram',
-          pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null,
+          canvasMode: 'diagram',
           isDirty: true,
         });
+        useUiStore.setState({ currentTool: 'select', pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
         return id;
       },
-      cancelPendingPlacement: () => set({
-        currentTool: 'select', canvasMode: 'diagram', pendingNodeType: null, pendingNodeTitle: null,
-        pendingNodeSemantic: null, pendingCatalogItemId: null,
-      }),
-      openArchitectureValidation: () => set((state) => ({ isArchitectureValidationModalOpen: !state.isArchitectureValidationModalOpen })),
+      cancelPendingPlacement: () => {
+        set({ canvasMode: 'diagram' });
+        useUiStore.setState({ currentTool: 'select', pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
+      },
+      openArchitectureValidation: () => useUiStore.getState().setArchitectureValidationModalOpen(!useUiStore.getState().isArchitectureValidationModalOpen),
 
       deleteSelectedNodes: () => {
         get().pushHistory();
@@ -683,7 +649,6 @@ export const useCanvasStore = create<CanvasStore>()(
 
       setZoomLevel: (zoomLevel) => set({ zoomLevel }),
 
-      toggleMinimap: () => set((state) => ({ isMinimapOpen: !state.isMinimapOpen })),
 
       setSearchQuery: (searchQuery) => {
         const { nodes } = get();
@@ -695,10 +660,8 @@ export const useCanvasStore = create<CanvasStore>()(
         set({ searchQuery, searchResults: results });
       },
 
-      setIsSearchOpen: (isSearchOpen) => set({ isSearchOpen }),
 
       setGridStyle: (gridStyle) => set({ gridStyle }),
-      toggleCommandPalette: () => set((state) => ({ isCommandPaletteOpen: !state.isCommandPaletteOpen })),
 
       addToast: (message, type) => {
         const id = Math.random().toString(36).substring(2, 9);
@@ -714,7 +677,6 @@ export const useCanvasStore = create<CanvasStore>()(
           toasts: state.toasts.filter((t) => t.id !== id)
         }));
       },
-      setHelpModalOpen: (isHelpModalOpen) => set({ isHelpModalOpen }),
       setIsAppReady: (isAppReady) => set({ isAppReady }),
       setExpandedNodeId: (expandedNodeId) => set({ expandedNodeId }),
       toggleAnimations: () => set((state) => ({ animationsEnabled: !state.animationsEnabled })),
