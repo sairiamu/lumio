@@ -227,7 +227,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
           className="sr-only"
         />
 
-        <div className="flex-1 rounded-[var(--borderRadius-sm)] border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1">
+        <div className="flex-1 rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-inset)] px-2.5 py-1">
           <label className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] font-mono">Hex</label>
           <input
             type="text"
@@ -239,7 +239,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
         </div>
       </div>
 
-      <div className="rounded-[var(--borderRadius-md)] border border-[var(--border-default)] bg-[var(--surface-inset)] p-3">
+      <div className="rounded-[var(--borderRadius-md)] border border-[var(--border-control)] bg-[var(--surface-inset)] p-3">
         <div className="mb-2 flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] font-mono">
           <span>Opacity</span>
           <span>{activeOpacity}%</span>

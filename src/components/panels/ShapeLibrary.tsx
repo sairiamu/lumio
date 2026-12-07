@@ -93,7 +93,7 @@ export const ShapeLibrary: React.FC = () => {
             placeholder="Search shapes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] py-1.5 pl-8 pr-2 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-all"
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-control)] rounded-[var(--borderRadius-sm)] py-1.5 pl-8 pr-2 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-all"
           />
         </div>
         {searchQuery && (

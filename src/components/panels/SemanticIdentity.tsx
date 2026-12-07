@@ -163,7 +163,7 @@ export const SemanticIdentity: React.FC = () => {
             value={tech || ''}
             onChange={handleTechChange}
             placeholder="e.g. React, Node.js"
-            className="bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)] transition-colors"
+            className="bg-[var(--surface-panel)] border border-[var(--border-control)] rounded-[var(--borderRadius-sm)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)] transition-colors"
           />
 
           <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] font-mono">Env</span>
@@ -195,7 +195,7 @@ export const SemanticIdentity: React.FC = () => {
             value={description || ''}
             onChange={handleDescriptionChange}
             placeholder="What does this component do?"
-            className="w-full bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] px-2.5 py-2 text-[10px] text-[var(--text-primary)] leading-relaxed placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-colors resize-none h-16 custom-scrollbar"
+            className="w-full bg-[var(--surface-panel)] border border-[var(--border-control)] rounded-[var(--borderRadius-sm)] px-2.5 py-2 text-[10px] text-[var(--text-primary)] leading-relaxed placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-colors resize-none h-16 custom-scrollbar"
           />
         </div>
       </div>
