@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useReactFlow } from '@xyflow/react';
-import { Waypoints, Group, Ungroup, ZoomIn, LayoutDashboard } from 'lucide-react';
+import { Waypoints, Group, Ungroup, ZoomIn, LayoutDashboard, X } from 'lucide-react';
 import { autoLayout, autoLayoutSelected } from '../../utils/layoutUtils';
 
 interface ContextMenuProps {
@@ -76,6 +76,15 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
+  }, [visible, onClose]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
   }, [visible, onClose]);
 
   const close = () => onClose();
@@ -210,10 +219,13 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
   return (
     <div
       ref={ref}
-      className="absolute z-50 p-2 glass-panel w-44 text-sm text-text shadow-2xl"
+      className="absolute z-50 p-2 pt-8 glass-panel w-44 max-h-[min(70vh,32rem)] overflow-y-auto custom-scrollbar bg-[var(--surface-panel)] border border-[var(--border-control)] text-sm text-[var(--text-primary)] shadow-[var(--elevation-3)]"
       style={{ left: clampedPos.left, top: clampedPos.top }}
       role="menu"
     >
+      <button type="button" onClick={onClose} aria-label="Close context menu" className="absolute right-2 top-2 rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]">
+        <X size={14} />
+      </button>
       {targetNodeId ? (
         <div className="flex flex-col">
           {isGroupNode ? (
