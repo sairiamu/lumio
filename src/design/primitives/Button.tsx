@@ -29,7 +29,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
     primary: 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)] active:bg-[var(--accent-primary-active)]',
     secondary: 'bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-control)] hover:bg-[var(--surface-inset)]',
     danger: 'bg-[var(--status-danger)] text-[var(--text-on-accent)] hover:opacity-90',
-    accent: 'bg-[var(--accent-secondary-default)] text-[var(--text-on-accent)] hover:bg-[var(--accent-secondary-hover)] active:bg-[var(--accent-secondary-active)]',
+    accent: 'bg-[var(--accent-secondary-default)] text-[var(--text-ink)] hover:bg-[var(--accent-secondary-hover)] active:bg-[var(--accent-secondary-active)]',
   };
 
   const pressStyles = pressed
