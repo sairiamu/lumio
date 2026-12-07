@@ -11,6 +11,10 @@ export const RectNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       clayColor={data.clayColor}
       className="rounded-[var(--borderRadius-lg)] min-w-[180px]"
     >
+      <div className="flex flex-col items-center justify-center gap-1 text-center px-2">
+        <span className="font-sora font-bold text-[13px] text-[var(--node-label-color)]">{data.title || 'Rectangle'}</span>
+        {data.description && <span className="font-inter text-[10px] text-[var(--node-label-color)]">{data.description}</span>}
+      </div>
       <NodeResizer
         isVisible={!!props.selected}
         minWidth={80}

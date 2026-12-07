@@ -13,6 +13,10 @@ export const useKeyboardShortcuts = () => {
     nodes,
     edges,
     setCurrentTool,
+    currentTool,
+    cancelPendingPlacement,
+    openArchitectureValidation,
+    setTemplateModalOpen,
     setExportModalOpen,
     isExportModalOpen,
     undo,
@@ -53,15 +57,33 @@ export const useKeyboardShortcuts = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts if user is typing in an input/textarea
+      // Escape cancels an armed canvas tool even when focus moved to another control.
+      if (e.key === 'Escape' && currentTool !== 'select') {
+        cancelPendingPlacement();
+        return;
+      }
+
+      // Don't trigger shortcuts if user is typing in an input/textarea/contenteditable
       if (
         e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
       ) {
         if (e.key === 'Escape' && isSearchOpen) {
           setIsSearchOpen(false);
           setSearchQuery('');
         }
+        return;
+      }
+
+      if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        openArchitectureValidation();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setTemplateModalOpen(true);
         return;
       }
 
@@ -197,11 +219,14 @@ export const useKeyboardShortcuts = () => {
         case 't':
           setCurrentTool('text');
           break;
+        case 'k':
+          setCurrentTool('card');
+          break;
         case 'p':
           setCurrentTool('draw');
           break;
         case 'e':
-          if (selectedNodeIds.length === 1) {
+          if (e.shiftKey && selectedNodeIds.length === 1) {
             e.preventDefault();
             setExpandedNodeId(expandedNodeId === selectedNodeIds[0] ? null : selectedNodeIds[0]);
           } else {
@@ -260,6 +285,10 @@ export const useKeyboardShortcuts = () => {
     nodes,
     edges,
     setCurrentTool,
+    currentTool,
+    cancelPendingPlacement,
+    openArchitectureValidation,
+    setTemplateModalOpen,
     setExportModalOpen,
     isExportModalOpen,
     undo,

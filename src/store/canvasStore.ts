@@ -17,7 +17,7 @@ import { CanvasState, CanvasMode, ToolType, ShapeStyle, Stroke, NodeData, EdgeDa
 import { NodeSemantic } from '../types/semantic';
 import { ThemeName } from '../themes/themes';
 import { Template } from '../data/templates';
-import { catalogRegistry } from '../data/catalogRegistry';
+import { catalogRegistry } from '../data/architectureCatalog';
 import { RelationshipConstraint } from '../types/catalog';
 import { EdgeRelationshipType } from '../types/semantic';
 
@@ -47,6 +47,9 @@ interface CanvasStore extends CanvasState {
   updateEdgeData: (edgeId: string, data: Partial<EdgeData>) => void;
   setCanvasMode: (mode: CanvasMode) => void;
   setCurrentTool: (tool: ToolType) => void;
+  placeNodeAt: (center: { x: number; y: number }) => string | null;
+  cancelPendingPlacement: () => void;
+  openArchitectureValidation: () => void;
   setShapeStyle: (style: Partial<ShapeStyle>) => void;
   setPenColor: (color: string) => void;
   setPenWidth: (width: number) => void;
@@ -303,6 +306,8 @@ export const useCanvasStore = create<CanvasStore>()(
           nodes: snapshot.nodes,
           edges: snapshot.edges,
           freehandStrokes: snapshot.freehandStrokes,
+          selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
+          isPanelOpen: snapshot.nodes.some((node) => node.selected),
           past: past.slice(0, past.length - 1),
           future: [...future, currentSnapshot].slice(-50),
           isDirty: true
@@ -324,6 +329,8 @@ export const useCanvasStore = create<CanvasStore>()(
           nodes: snapshot.nodes,
           edges: snapshot.edges,
           freehandStrokes: snapshot.freehandStrokes,
+          selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
+          isPanelOpen: snapshot.nodes.some((node) => node.selected),
           future: future.slice(0, future.length - 1),
           past: [...past, currentSnapshot].slice(-50),
           isDirty: true
@@ -361,6 +368,7 @@ export const useCanvasStore = create<CanvasStore>()(
         set({
           nodes: normalized,
           selectedNodeIds,
+          isPanelOpen: selectedNodeIds.length > 0,
           ...(isActuallyMutating ? { isDirty: true } : {})
         });
       },
@@ -396,6 +404,7 @@ export const useCanvasStore = create<CanvasStore>()(
         set({
           edges: nextEdges,
           selectedEdgeIds,
+          isPanelOpen: selectedEdgeIds.length > 0 || get().selectedNodeIds.length > 0,
           ...(isActuallyMutating ? { isDirty: true } : {})
         });
       },
@@ -458,8 +467,55 @@ export const useCanvasStore = create<CanvasStore>()(
 
       setCurrentTool: (currentTool) => {
         const canvasMode = (currentTool === 'draw' || currentTool === 'eraser') ? 'freehand' : 'diagram';
-        set({ currentTool, canvasMode });
+        set({
+          currentTool,
+          canvasMode,
+          ...(currentTool !== 'place' ? {
+            pendingNodeType: null,
+            pendingNodeTitle: null,
+            pendingNodeSemantic: null,
+            pendingCatalogItemId: null,
+          } : {}),
+        });
       },
+
+      placeNodeAt: (center) => {
+        const state = get();
+        const tool = state.currentTool;
+        const catalogItem = state.pendingCatalogItemId ? catalogRegistry.getItem(state.pendingCatalogItemId) : null;
+        const type = tool === 'place' ? 'universal' : tool;
+        if (!['rect', 'circle', 'diamond', 'text', 'card', 'universal'].includes(type)) return null;
+        const width = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 280 : type === 'universal' ? 100 : 180;
+        const height = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 160 : type === 'universal' ? 100 : 100;
+        const id = `node_${Date.now()}_${state.nodes.length}`;
+        const defaultTitles: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', diamond: 'Decision', text: 'Text', card: 'Card' };
+        const data: NodeData = {
+          title: catalogItem?.displayName || state.pendingNodeTitle || defaultTitles[type] || 'New Node',
+          description: catalogItem?.description || '',
+          parameters: [], width, height,
+          fill: type === 'text' ? 'transparent' : 'var(--surface-raised)',
+          ...(type === 'universal' ? { shapeType: catalogItem?.icon || state.pendingNodeType || 'Box' } : {}),
+          ...(catalogItem ? { catalogId: catalogItem.id } : {}),
+          semantic: catalogItem?.defaultSemantic || state.pendingNodeSemantic || { category: 'generic', metadata: {} },
+        };
+        const node: Node<NodeData> = {
+          id, type, position: { x: center.x - width / 2, y: center.y - height / 2 }, width, height, selected: true, data,
+        };
+        get().pushHistory();
+        set({
+          nodes: [...state.nodes.map((existing) => ({ ...existing, selected: false })), node],
+          selectedNodeIds: [id], selectedEdgeIds: [], isPanelOpen: true,
+          currentTool: 'select', canvasMode: 'diagram',
+          pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null,
+          isDirty: true,
+        });
+        return id;
+      },
+      cancelPendingPlacement: () => set({
+        currentTool: 'select', canvasMode: 'diagram', pendingNodeType: null, pendingNodeTitle: null,
+        pendingNodeSemantic: null, pendingCatalogItemId: null,
+      }),
+      openArchitectureValidation: () => set((state) => ({ isArchitectureValidationModalOpen: !state.isArchitectureValidationModalOpen })),
 
       deleteSelectedNodes: () => {
         get().pushHistory();

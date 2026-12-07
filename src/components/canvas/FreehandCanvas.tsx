@@ -113,6 +113,7 @@ export const FreehandCanvas: React.FC<FreehandCanvasProps> = ({ active }) => {
     setMousePos(pos);
 
     if (currentTool === 'draw') {
+      pushHistory();
       currentPoints.current = [pos];
     } else if (currentTool === 'eraser') {
       pushHistory();
@@ -161,7 +162,6 @@ export const FreehandCanvas: React.FC<FreehandCanvasProps> = ({ active }) => {
     setIsDrawing(false);
 
     if (currentTool === 'draw' && currentPoints.current.length > 1) {
-      pushHistory();
       addFreehandStroke({
         id: `stroke_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         points: [...currentPoints.current],

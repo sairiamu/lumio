@@ -1,0 +1,4 @@
+.diagram-placement-active .react-flow__pane,
+.diagram-placement-active .react-flow__nodes {
+  cursor: crosshair !important;
+}

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   ReactFlow,
   Background,
@@ -6,9 +6,6 @@ import {
   MiniMap,
   MarkerType,
   Connection,
-  Edge,
-  Node,
-  useReactFlow
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 
@@ -21,7 +18,8 @@ import { CardNode } from '../nodes/CardNode';
 import { GroupNode } from '../nodes/GroupNode';
 import { UniversalNode } from '../nodes/UniversalNode';
 import ContextMenu from './ContextMenu';
-import { NodeData, EdgeData } from '../../types';
+import { useCanvasEvents } from '../../hooks/useCanvasEvents';
+import './diagramCanvas.css';
 
 const nodeTypes = {
   rect: RectNode,
@@ -41,25 +39,16 @@ export const DiagramCanvas: React.FC = () => {
     onEdgesChange,
     onConnect,
     setNodes,
-    setCurrentTool,
     currentTool,
     canvasMode,
-    selectedNodeIds,
     setSelectedNodeIds,
     isGridEnabled,
     gridStyle,
-    zoomLevel,
-    setZoomLevel,
-    currentTheme,
     pushHistory,
-    setTrackedNodeId,
     setAlignmentGuides,
     isMinimapOpen,
-    expandedNodeId,
-    setExpandedNodeId,
   } = useCanvasStore();
 
-  const isDark = currentTheme === 'dark';
   const [isMoving, setIsMoving] = useState(false);
   const isLiteMode = nodes.length > 250 || isMoving;
 
@@ -124,7 +113,7 @@ export const DiagramCanvas: React.FC = () => {
     });
   }, [nodes]);
 
-  const { screenToFlowPosition } = useReactFlow();
+  const { handleCanvasClick } = useCanvasEvents();
 
   const [ctxVisible, setCtxVisible] = useState(false);
   const [ctxX, setCtxX] = useState(0);
@@ -163,28 +152,13 @@ export const DiagramCanvas: React.FC = () => {
 
   const handlePaneClick = useCallback((e: React.MouseEvent) => {
     closeContextMenu();
-    if (currentTool === 'place') {
-      const { pendingNodeType, pendingNodeTitle, pendingNodeSemantic } = useCanvasStore.getState();
-      if (pendingNodeType) {
-        pushHistory();
-        const pos = screenToFlowPosition({ x: e.clientX, y: e.clientY });
-        const newNode: Node<NodeData> = {
-          id: `node_${Date.now()}`,
-          type: pendingNodeType,
-          position: pos,
-          data: {
-            title: pendingNodeTitle || 'New Node',
-            description: '',
-            parameters: [],
-            semantic: pendingNodeSemantic || { category: 'generic', metadata: {} }
-          }
-        };
-        setNodes([...nodes, newNode]);
-        setCurrentTool('select');
-        useCanvasStore.getState().setPendingNodeType(null);
-      }
+    const isShapeTool = ['rect', 'circle', 'diamond', 'text', 'card'].includes(currentTool);
+    if (isShapeTool || currentTool === 'place') {
+      handleCanvasClick(e);
+    } else if (currentTool === 'select') {
+      useCanvasStore.getState().deselectAll();
     }
-  }, [currentTool, nodes, pushHistory, screenToFlowPosition, setNodes, setCurrentTool, closeContextMenu]);
+  }, [currentTool, handleCanvasClick, closeContextMenu]);
 
   const handleNodeDragStart = useCallback(() => {
     setIsMoving(true);
@@ -215,8 +189,9 @@ export const DiagramCanvas: React.FC = () => {
   }, [pushHistory, setAlignmentGuides]);
 
   return (
-    <div className="w-full h-full relative" onClick={closeContextMenu}>
+    <div className={`w-full h-full relative ${['rect', 'circle', 'diamond', 'text', 'card', 'place'].includes(currentTool) ? 'cursor-crosshair' : ''}`} onClick={closeContextMenu}>
       <ReactFlow
+        className={['rect', 'circle', 'diamond', 'text', 'card', 'place'].includes(currentTool) ? 'diagram-placement-active' : ''}
         nodes={styledNodes}
         edges={styledEdges}
         onNodesChange={onNodesChange}
@@ -230,6 +205,7 @@ export const DiagramCanvas: React.FC = () => {
         onNodeDrag={handleNodeDrag}
         onNodeDragStop={handleNodeDragStop}
         fitView
+        fitViewOptions={{ maxZoom: 1 }}
         panOnDrag={canvasMode === 'diagram'}
         selectionOnDrag={canvasMode === 'diagram'}
         elementsSelectable={canvasMode === 'diagram'}
