@@ -2,6 +2,15 @@
 @import "./themes/vellum.css";
 @import "./themes/blueprint.css";
 
+:root {
+  --borderRadius-xs: 2px;
+  --borderRadius-sm: 3px;
+  --borderRadius-md: 4px;
+  --borderRadius-lg: 5px;
+  --borderRadius-xl: 6px;
+  --borderRadius-pill: 9999px;
+}
+
 @theme {
   --color-surface-canvas: var(--surface-canvas);
   --color-surface-panel: var(--surface-panel);
@@ -15,6 +24,7 @@
   --color-border-focus: var(--border-focus);
 
   --color-text-primary: var(--text-primary);
+  --color-text-ink: var(--text-ink);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-text-on-accent: var(--text-on-accent);

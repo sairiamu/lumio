@@ -17,18 +17,23 @@ import {
 import { useCanvasStore } from '../../store/canvasStore';
 import { ToolButton } from './ToolButton';
 import { ToolType } from '../../types';
+import { useUiStore } from '../../store/uiStore';
 
 export const ToolBar: React.FC = () => {
   const {
-    currentTool,
     setCurrentTool,
     setExportModalOpen,
-    isShapeLibraryOpen,
     setIsShapeLibraryOpen,
-    isArchitectureCatalogOpen,
     setIsArchitectureCatalogOpen,
-    setTemplateModalOpen
+    setTemplateModalOpen,
+    openArchitectureValidation,
   } = useCanvasStore();
+  const currentTool = useUiStore((s) => s.currentTool);
+  const isExportModalOpen = useUiStore((s) => s.isExportModalOpen);
+  const isShapeLibraryOpen = useUiStore((s) => s.isShapeLibraryOpen);
+  const isArchitectureCatalogOpen = useUiStore((s) => s.isArchitectureCatalogOpen);
+  const isTemplateModalOpen = useUiStore((s) => s.isTemplateModalOpen);
+  const isArchitectureValidationModalOpen = useUiStore((s) => s.isArchitectureValidationModalOpen);
 
   const tools: { type: ToolType; icon: any; label: string; shortcut: string }[] = [
     { type: 'select', icon: MousePointer2, label: 'Select', shortcut: 'V' },
@@ -89,11 +94,9 @@ export const ToolBar: React.FC = () => {
           <ToolButton
             icon={ShieldCheck}
             label="Architecture Guard"
-            isActive={useCanvasStore().isArchitectureValidationModalOpen}
-            onClick={() => {
-              const current = useCanvasStore.getState().isArchitectureValidationModalOpen;
-              useCanvasStore.setState({ isArchitectureValidationModalOpen: !current });
-            }}
+            shortcut="Ctrl+Alt+G"
+            isActive={isArchitectureValidationModalOpen}
+            onClick={openArchitectureValidation}
           />
         </div>
       </div>
@@ -103,14 +106,15 @@ export const ToolBar: React.FC = () => {
         <ToolButton
           icon={Layout}
           label="Templates"
-          isActive={false}
+          shortcut="Ctrl+Shift+T"
+          isActive={isTemplateModalOpen}
           onClick={() => setTemplateModalOpen(true)}
         />
         <ToolButton
           icon={Download}
           label="Export"
           shortcut="Ctrl+E"
-          isActive={false}
+          isActive={isExportModalOpen}
           onClick={() => setExportModalOpen(true)}
         />
       </div>

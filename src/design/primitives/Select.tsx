@@ -30,7 +30,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         className={`
-          w-full bg-[var(--surface-inset)] border border-[var(--border-default)] text-[var(--text-primary)]
+          w-full bg-[var(--surface-inset)] border border-[var(--border-control)] text-[var(--text-primary)]
           appearance-none outline-none transition-all cursor-pointer
           focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-secondary-default)]/40
           disabled:opacity-50 disabled:pointer-events-none

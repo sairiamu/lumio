@@ -2,6 +2,10 @@ import { useCanvasStore } from '../store/canvasStore';
 import { Node, Edge } from '@xyflow/react';
 import { NodeData, EdgeData, Stroke, ShapeStyle, ProjectMetadata } from '../types';
 
+function getCanvasExportBackground(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue('--surface-canvas').trim() || 'transparent';
+}
+
 export async function exportPNG(): Promise<Uint8Array> {
   const { toPng } = await import('html-to-image');
   const node = document.querySelector('.react-flow__viewport') as HTMLElement;
@@ -18,7 +22,7 @@ export async function exportPNG(): Promise<Uint8Array> {
 
   const dataUrl = await toPng(node, {
     pixelRatio: 2,
-    backgroundColor: '#1C1E26',
+    backgroundColor: getCanvasExportBackground(),
     includeQueryParams: true,
     skipFonts: false,
   });
@@ -35,7 +39,7 @@ export async function exportSVG(): Promise<Uint8Array> {
   if (!node) throw new Error('Canvas not found');
 
   const dataUrl = await toSvg(node, {
-    backgroundColor: '#1C1E26',
+    backgroundColor: getCanvasExportBackground(),
     filter: (child) => {
       if (child instanceof Element) {
         if (child.classList.contains('react-flow__controls')) return false;
@@ -180,7 +184,7 @@ export async function exportPDF(): Promise<Uint8Array> {
 
   const dataUrl = await toPng(node, {
     pixelRatio: 2,
-    backgroundColor: '#1C1E26',
+    backgroundColor: getCanvasExportBackground(),
     includeQueryParams: true,
     skipFonts: false,
   });
@@ -219,7 +223,7 @@ export async function copyCanvasToClipboard(): Promise<void> {
 
   const dataUrl = await toPng(node, {
     pixelRatio: 2,
-    backgroundColor: '#1C1E26',
+    backgroundColor: getCanvasExportBackground(),
     includeQueryParams: true,
     skipFonts: false,
   });

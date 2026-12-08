@@ -29,7 +29,7 @@ export const DiamondNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
           fontSize: 'clamp(11px, 4%, 15px)',
           fontFamily: "'Sora', sans-serif",
           fontWeight: 700,
-          color: 'var(--text-primary)',
+          color: 'var(--node-label-color)',
           textAlign: 'center',
           wordBreak: 'break-word',
           overflowWrap: 'break-word',

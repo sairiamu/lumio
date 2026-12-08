@@ -2,9 +2,12 @@ import React from 'react';
 import { useViewport } from '@xyflow/react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { Plate, Led, Lcd } from '../../design/primitives';
+import { useUiStore } from '../../store/uiStore';
 
 export const StatusBar: React.FC = () => {
-  const { nodes, canvasMode, trackedNodeId } = useCanvasStore();
+  const { nodes, canvasMode, trackedNodeId, isDirty } = useCanvasStore();
+  const currentTool = useUiStore((s) => s.currentTool);
+  const pendingNodeTitle = useUiStore((s) => s.pendingNodeTitle);
   const { zoom } = useViewport();
   const displayZoom = Math.round((zoom ?? 1) * 100);
 
@@ -18,7 +21,9 @@ export const StatusBar: React.FC = () => {
           </Plate>
         </div>
 
-        <Lcd value={`${nodes.length} Elements`} label="Capacity" />
+        <Plate>Elements {nodes.length}</Plate>
+        {currentTool !== 'select' && <Plate>{currentTool === 'place' ? `Place ${pendingNodeTitle || 'item'}` : `${currentTool[0].toUpperCase()}${currentTool.slice(1)} tool`}</Plate>}
+        <Plate>{isDirty ? 'Unsaved changes' : 'Saved'}</Plate>
       </div>
 
       {trackedNodeId && (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Minus, Maximize, Grid3X3, Undo2, Redo2, LayoutDashboard, Map, Square, Grip, Rows, Hash, Zap, ArrowRight, ArrowDown } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 import { useReactFlow, useViewport, Node } from '@xyflow/react';
 import { autoLayout, autoLayoutSelected } from '../../utils/layoutUtils';
 import { NodeData } from '../../types';
@@ -21,8 +22,6 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
     edges,
     setNodes,
     pushHistory,
-    isMinimapOpen,
-    toggleMinimap,
     animationsEnabled,
     toggleAnimations,
     selectedNodeIds,
@@ -30,6 +29,8 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
     setPreferredLayoutDirection,
     setCurrentLayoutPreset
   } = useCanvasStore();
+  const isMinimapOpen = useUiStore((s) => s.isMinimapOpen);
+  const toggleMinimap = useUiStore((s) => s.toggleMinimap);
   const { zoomIn, zoomOut, fitView, setViewport, getViewport } = useReactFlow();
   const { zoom } = useViewport();
 

@@ -28,10 +28,7 @@ export function resolveNodeAppearance(data: any, type?: string): ResolvedNodeApp
     }
   }
 
-  let labelColor = 'var(--text-primary)';
-  if (fill.includes('yellow') || fill.includes('FEF') || fill.includes('FDE') || fill.includes('FACC') || category === 'network' || category === 'external') {
-    labelColor = '#0F172A';
-  }
+  const labelColor = usesInkOnOrangeFill(fill) ? 'var(--text-ink)' : 'var(--text-primary)';
 
   return {
     fill,
@@ -39,4 +36,25 @@ export function resolveNodeAppearance(data: any, type?: string): ResolvedNodeApp
     categoryTint: categoryTokens.tint,
     categoryBand: categoryTokens.band,
   };
+}
+
+function usesInkOnOrangeFill(fill: string): boolean {
+  if (/accent-secondary-(default|hover|active)/.test(fill)) return true;
+  const hex = fill.match(/^#([\da-f]{6})$/i)?.[1];
+  if (!hex) return false;
+
+  const channels = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+  const max = Math.max(...channels);
+  const min = Math.min(...channels);
+  const delta = max - min;
+  if (delta === 0) return false;
+
+  let hue = max === channels[0]
+    ? 60 * (((channels[1] - channels[2]) / delta) % 6)
+    : max === channels[1]
+      ? 60 * ((channels[2] - channels[0]) / delta + 2)
+      : 60 * ((channels[0] - channels[1]) / delta + 4);
+  if (hue < 0) hue += 360;
+  const saturation = max === 0 ? 0 : delta / max;
+  return hue >= 15 && hue <= 45 && saturation >= 0.35;
 }

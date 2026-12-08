@@ -21,8 +21,8 @@
       "dark": { "$value": "rgba(22, 27, 34, 0.9)", "$type": "color", "$extensions": { "allowAlpha": true } }
     },
     "grid": {
-      "light": { "$value": "rgba(0, 0, 0, 0.15)", "$type": "color", "$extensions": { "allowAlpha": true } },
-      "dark": { "$value": "rgba(255, 255, 255, 0.15)", "$type": "color", "$extensions": { "allowAlpha": true } }
+      "light": { "$value": "rgba(0, 0, 0, 0.18)", "$type": "color", "$extensions": { "allowAlpha": true } },
+      "dark": { "$value": "rgba(255, 255, 255, 0.30)", "$type": "color", "$extensions": { "allowAlpha": true } }
     }
   },
   "border": {
@@ -48,6 +48,10 @@
     }
   },
   "text": {
+    "ink": {
+      "light": { "$value": "#0D0F12", "$type": "color" },
+      "dark": { "$value": "#0D0F12", "$type": "color" }
+    },
     "primary": {
       "light": { "$value": "#1F2328", "$type": "color" },
       "dark": { "$value": "#E6EDF3", "$type": "color" }

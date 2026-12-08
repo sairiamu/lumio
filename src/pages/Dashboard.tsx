@@ -85,7 +85,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
       <div className="max-w-6xl mx-auto flex justify-between items-center mb-12 relative z-10">
         <div>
           <h1 className="text-3xl font-bold font-sora mb-2 text-[var(--text-primary)]">Lumio Studio</h1>
-          <p className="text-[var(--text-muted)] font-inter text-sm">AI Engineering Workbench for System Design & Cloud Architecture</p>
+          <p className="text-[var(--text-secondary)] font-inter text-sm">AI Engineering Workbench for System Design & Cloud Architecture</p>
         </div>
         <button
           onClick={handleNewProject}
@@ -132,7 +132,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
           <div className="col-span-full py-32 flex flex-col items-center justify-center border border-dashed border-[var(--border-control)] rounded bg-[var(--surface-panel)] text-[var(--text-muted)]">
             <FileText className="w-12 h-12 mb-4 opacity-40 text-[var(--text-muted)]" />
             <p className="text-lg font-medium text-[var(--text-primary)]">No projects yet</p>
-            <p className="text-sm text-[var(--text-muted)]">Click "New Project" to start building architectures.</p>
+            <p className="text-sm text-[var(--text-secondary)]">Click "New Project" to start building architectures.</p>
           </div>
         )}
       </div>

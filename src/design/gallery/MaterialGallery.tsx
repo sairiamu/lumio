@@ -49,7 +49,7 @@ export const MaterialGallery: React.FC = () => {
               { label: 'md (8px)', radius: 'rounded-[var(--borderRadius-md)]' },
               { label: 'lg (12px)', radius: 'rounded-[var(--borderRadius-lg)]' },
               { label: 'xl (16px)', radius: 'rounded-[var(--borderRadius-xl)]' },
-              { label: 'full', radius: 'rounded-[var(--borderRadius-full)]' },
+              { label: 'pill', radius: 'rounded-[var(--borderRadius-pill)]' },
             ].map((item) => (
               <div key={item.label} className="p-4 bg-[var(--surface-panel)] border border-[var(--border-default)] flex flex-col items-center gap-2 shadow-sm">
                 <div className={`w-16 h-16 bg-[var(--accent-primary-subtle)] border border-[var(--accent-primary-default)] ${item.radius} flex items-center justify-center font-mono text-xs text-[var(--accent-primary-default)]`}>

@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 
 interface FreehandCanvasProps {
   active: boolean;
@@ -14,11 +15,11 @@ export const FreehandCanvas: React.FC<FreehandCanvasProps> = ({ active }) => {
     addFreehandStroke,
     freehandStrokes,
     setFreehandStrokes,
-    currentTool,
     pushHistory,
     penColor,
     penWidth
   } = useCanvasStore();
+  const currentTool = useUiStore((s) => s.currentTool);
 
   const currentPoints = useRef<{ x: number; y: number }[]>([]);
 
@@ -113,6 +114,7 @@ export const FreehandCanvas: React.FC<FreehandCanvasProps> = ({ active }) => {
     setMousePos(pos);
 
     if (currentTool === 'draw') {
+      pushHistory();
       currentPoints.current = [pos];
     } else if (currentTool === 'eraser') {
       pushHistory();
@@ -161,7 +163,6 @@ export const FreehandCanvas: React.FC<FreehandCanvasProps> = ({ active }) => {
     setIsDrawing(false);
 
     if (currentTool === 'draw' && currentPoints.current.length > 1) {
-      pushHistory();
       addFreehandStroke({
         id: `stroke_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         points: [...currentPoints.current],

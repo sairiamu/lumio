@@ -38,7 +38,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
 
   const stateStyles = active || pressed
     ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] shadow-sm translate-y-[1px]'
-    : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)] shadow-[var(--elevation-1)]';
+    : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border border-[var(--border-control)] hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)] shadow-[var(--elevation-1)]';
 
   const buttonElement = (
     <button

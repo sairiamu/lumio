@@ -4,16 +4,19 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { SHAPE_LIBRARY } from '../../data/shapeLibrary';
 import { ShapeLibraryItem } from '../../types';
 import { Plate, Lcd, Key, Bezel } from '../../design/primitives';
+import { useUiStore } from '../../store/uiStore';
 
 export const ShapeLibrary: React.FC = () => {
   const {
-    isShapeLibraryOpen,
     setIsShapeLibraryOpen,
     setCurrentTool,
     setPendingNodeType,
     setPendingNodeTitle,
     setPendingNodeSemantic,
+    setPendingCatalogItemId,
+    setIsArchitectureCatalogOpen,
   } = useCanvasStore();
+  const isShapeLibraryOpen = useUiStore((s) => s.isShapeLibraryOpen);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -54,8 +57,10 @@ export const ShapeLibrary: React.FC = () => {
     setPendingNodeType(shape.lucideIcon);
     setPendingNodeTitle(shape.label);
     setPendingNodeSemantic(shape.defaultSemantic || { category: 'generic', metadata: {} });
+    setPendingCatalogItemId(null);
     setCurrentTool('place');
     setIsShapeLibraryOpen(false);
+    setIsArchitectureCatalogOpen(false);
   };
 
   const handleCategoryClick = (id: string) => {
@@ -68,7 +73,7 @@ export const ShapeLibrary: React.FC = () => {
 
   return (
     <div
-      className="fixed left-16 top-16 bottom-10 w-[300px] max-h-[calc(100vh-100px)] z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border border-[var(--border-default)] rounded-[var(--borderRadius-xl)] shadow-[var(--elevation-3)] text-[var(--text-primary)] nowheel nopan nodrag"
+      className="h-full w-[300px] shrink-0 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200 bg-[var(--surface-panel)] border-r border-[var(--border-control)] text-[var(--text-primary)] nowheel nopan nodrag"
     >
       {/* Header */}
       <div className="p-3 border-b border-[var(--border-default)] flex items-center justify-between bg-[var(--surface-raised)]">
@@ -93,7 +98,7 @@ export const ShapeLibrary: React.FC = () => {
             placeholder="Search shapes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[var(--surface-inset)] border border-[var(--border-default)] rounded-[var(--borderRadius-sm)] py-1.5 pl-8 pr-2 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-all"
+            className="w-full bg-[var(--surface-inset)] border border-[var(--border-control)] rounded-[var(--borderRadius-sm)] py-1.5 pl-8 pr-2 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)] transition-all"
           />
         </div>
         {searchQuery && (
@@ -160,7 +165,7 @@ export const ShapeLibrary: React.FC = () => {
                         key={shape.id}
                         onClick={() => handleShapeSelect(shape)}
                         title={shape.label}
-                        className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-default)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
+                        className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-control)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
                       >
                         <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent-primary-default)] transition-colors">
                           <Icon size={22} />

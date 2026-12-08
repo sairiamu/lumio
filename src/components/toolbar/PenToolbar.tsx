@@ -1,9 +1,11 @@
 import React from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useUiStore } from '../../store/uiStore';
 import { Bezel, Key } from '../../design/primitives';
 
 export const PenToolbar: React.FC = () => {
-  const { currentTool, penColor, setPenColor, penWidth, setPenWidth } = useCanvasStore();
+  const { penColor, setPenColor, penWidth, setPenWidth } = useCanvasStore();
+  const currentTool = useUiStore((s) => s.currentTool);
 
   if (currentTool !== 'draw' && currentTool !== 'eraser') return null;
 

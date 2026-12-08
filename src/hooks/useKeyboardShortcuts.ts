@@ -4,6 +4,7 @@ import { useCanvasStore } from '../store/canvasStore';
 import { useFileIO } from './useFileIO';
 import { useExport } from './useExport';
 import { autoLayout, autoLayoutSelected } from '../utils/layoutUtils';
+import { useUiStore } from '../store/uiStore';
 
 export const useKeyboardShortcuts = () => {
   const { deleteElements, zoomIn, zoomOut, setViewport, fitView } = useReactFlow();
@@ -13,8 +14,10 @@ export const useKeyboardShortcuts = () => {
     nodes,
     edges,
     setCurrentTool,
+    cancelPendingPlacement,
+    openArchitectureValidation,
+    setTemplateModalOpen,
     setExportModalOpen,
-    isExportModalOpen,
     undo,
     redo,
     copy,
@@ -25,20 +28,16 @@ export const useKeyboardShortcuts = () => {
     deselectAll,
     deleteSelectedNodes,
     setIsPanelOpen,
-    isShapeLibraryOpen,
     setIsShapeLibraryOpen,
-    isArchitectureCatalogOpen,
     setIsArchitectureCatalogOpen,
     setTrackedNodeId,
     projectName,
     groupSelectedNodes,
     ungroupSelectedNodes,
     setIsSearchOpen,
-    isSearchOpen,
     setSearchQuery,
     toggleCommandPalette,
     toggleGrid,
-    isHelpModalOpen,
     setHelpModalOpen,
     expandedNodeId,
     setExpandedNodeId,
@@ -47,21 +46,62 @@ export const useKeyboardShortcuts = () => {
     currentLayoutPreset,
     pushHistory
   } = useCanvasStore();
+  const currentTool = useUiStore((s) => s.currentTool);
+  const isExportModalOpen = useUiStore((s) => s.isExportModalOpen);
+  const isShapeLibraryOpen = useUiStore((s) => s.isShapeLibraryOpen);
+  const isArchitectureCatalogOpen = useUiStore((s) => s.isArchitectureCatalogOpen);
+  const isSearchOpen = useUiStore((s) => s.isSearchOpen);
+  const isHelpModalOpen = useUiStore((s) => s.isHelpModalOpen);
 
   const { saveProject } = useFileIO();
   const { handleCopyToClipboard: copyCanvas } = useExport();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts if user is typing in an input/textarea
+      // Escape cancels an armed canvas tool even when focus moved to another control.
+      if (e.key === 'Escape' && currentTool !== 'select') {
+        cancelPendingPlacement();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        const ui = useUiStore.getState();
+        const dismiss = [
+          ['isCommandPaletteOpen', () => ui.toggleCommandPalette()],
+          ['isExportModalOpen', () => ui.setExportModalOpen(false)],
+          ['isTemplateModalOpen', () => ui.setTemplateModalOpen(false)],
+          ['isHelpModalOpen', () => ui.setHelpModalOpen(false)],
+          ['isThemePickerOpen', () => ui.setThemePickerOpen(false)],
+          ['isArchitectureValidationModalOpen', () => ui.setArchitectureValidationModalOpen(false)],
+          ['isShapeLibraryOpen', () => ui.setIsShapeLibraryOpen(false)],
+          ['isArchitectureCatalogOpen', () => ui.setIsArchitectureCatalogOpen(false)],
+          ['isSearchOpen', () => { ui.setIsSearchOpen(false); useCanvasStore.getState().setSearchQuery(''); }],
+        ] as const;
+        const open = dismiss.find(([key]) => ui[key]);
+        if (open) { e.preventDefault(); open[1](); return; }
+      }
+
+      // Don't trigger shortcuts if user is typing in an input/textarea/contenteditable
       if (
         e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
       ) {
         if (e.key === 'Escape' && isSearchOpen) {
           setIsSearchOpen(false);
           setSearchQuery('');
         }
+        return;
+      }
+
+      if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        openArchitectureValidation();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setTemplateModalOpen(true);
         return;
       }
 
@@ -100,7 +140,6 @@ export const useKeyboardShortcuts = () => {
         }
 
         switch (e.key.toLowerCase()) {
-          case 'p':
           case 'k':
             e.preventDefault();
             toggleCommandPalette();
@@ -197,11 +236,14 @@ export const useKeyboardShortcuts = () => {
         case 't':
           setCurrentTool('text');
           break;
+        case 'k':
+          setCurrentTool('card');
+          break;
         case 'p':
           setCurrentTool('draw');
           break;
         case 'e':
-          if (selectedNodeIds.length === 1) {
+          if (e.shiftKey && selectedNodeIds.length === 1) {
             e.preventDefault();
             setExpandedNodeId(expandedNodeId === selectedNodeIds[0] ? null : selectedNodeIds[0]);
           } else {
@@ -260,6 +302,10 @@ export const useKeyboardShortcuts = () => {
     nodes,
     edges,
     setCurrentTool,
+    currentTool,
+    cancelPendingPlacement,
+    openArchitectureValidation,
+    setTemplateModalOpen,
     setExportModalOpen,
     isExportModalOpen,
     undo,

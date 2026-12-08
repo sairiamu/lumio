@@ -3,6 +3,7 @@ import { Handle, Position, NodeProps } from '@xyflow/react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 import { NodeData } from '../../types';
+import { resolveNodeAppearance } from '../../design/resolvers/nodeResolver';
 import * as Lucide from 'lucide-react';
 
 export interface BaseNodeProps extends NodeProps {
@@ -85,7 +86,9 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
     };
   }, [isEditing, handleSave]);
 
-  const textColor = 'var(--text-primary)';
+  const appearance = resolveNodeAppearance({ ...typedData, clayColor: props.clayColor || typedData.clayColor }, props.type);
+  const fillColor = appearance.fill;
+  const labelColor = appearance.labelColor;
 
   const boxShadow = selected
     ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
@@ -107,9 +110,10 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
       onClick={handleClick}
       className={`clay-shape relative rounded-[var(--borderRadius-lg)] ${className || typedData.className || ''}`}
       style={{
+        ...({ '--node-label-color': labelColor } as React.CSSProperties),
         width: '100%',
         height: '100%',
-        backgroundColor: 'var(--surface-raised)',
+        backgroundColor: fillColor,
         border: `2px solid ${selected ? 'var(--accent-primary-default)' : 'var(--border-control)'}`,
         boxShadow,
         opacity,
@@ -119,7 +123,7 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '12px',
-        color: textColor,
+        color: labelColor,
         cursor: 'pointer',
         ...style,
       }}
@@ -162,15 +166,15 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
           )}
           <div
             className="font-sora font-bold tracking-tight truncate w-full px-1"
-            style={{ fontSize: `${titleSize}px`, color: 'var(--text-primary)' }}
+            style={{ fontSize: `${titleSize}px`, color: labelColor }}
             title={typedData.title}
           >
             {typedData.title || 'Untitled Node'}
           </div>
           {typedData.description && (
             <div
-              className="font-inter text-[var(--text-muted)] truncate w-full px-1 mt-0.5"
-              style={{ fontSize: `${bodySize}px` }}
+              className="font-inter truncate w-full px-1 mt-0.5"
+              style={{ fontSize: `${bodySize}px`, color: labelColor }}
               title={typedData.description}
             >
               {typedData.description}

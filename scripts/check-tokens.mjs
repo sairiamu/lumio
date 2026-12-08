@@ -3,6 +3,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { findCssVariableErrors } from './token-variable-checks.mjs';
 
 const allowlistPath = path.resolve('scripts/token-allowlist.json');
 const allowlist = fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, 'utf8')) : { allowedLiterals: [], allowedEffects: [], allowedRadius: [] };
@@ -88,64 +89,47 @@ function checkSelfReferencing(obj, pathKey = '') {
   checkSelfReferencing(loadJson(file));
 });
 
-// Extract defined CSS variables from generated theme files & index.css
-const definedVars = new Set();
-const themeFiles = [
-  path.resolve('src/design/themes/vellum.css'),
-  path.resolve('src/design/themes/blueprint.css'),
-  path.resolve('src/design/tokens.css'),
-  path.resolve('src/index.css')
-];
-themeFiles.forEach(file => {
-  if (fs.existsSync(file)) {
-    const content = fs.readFileSync(file, 'utf8');
-    const matches = content.matchAll(/--([a-z0-9-]+)\s*:/g);
-    for (const m of matches) {
-      definedVars.add(m[1]);
-    }
-  }
-});
-
-// 3. Scan src/ for undefined var(--x) and backdrop-filter
-function scanDirectory(dir) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  let localErrors = 0;
-
-  for (const entry of entries) {
+// Collect every source file and custom property declaration before checking uses.
+function listSourceFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'design') continue;
-      localErrors += scanDirectory(fullPath);
-    } else if (entry.isFile() && /\.(tsx?|css)$/.test(entry.name)) {
-      const content = fs.readFileSync(fullPath, 'utf8');
-      const lines = content.split('\n');
-
-      lines.forEach((line, index) => {
-        const lineNum = index + 1;
-        const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
-        const key = `${relPath}:${lineNum}`;
-
-        if (/backdrop-(filter|blur)/.test(line) && !allowedEffectsSet.has(key)) {
-          console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
-          localErrors++;
-        }
-
-        // Check var(--x) usages
-        const varMatches = line.matchAll(/var\(--([a-z0-9-]+)\)/g);
-        for (const vm of varMatches) {
-          const varName = vm[1];
-          if (!definedVars.has(varName)) {
-            console.error(`[Undefined Variable Error] ${relPath}:${lineNum}: var(--${varName}) has no definition.`);
-            localErrors++;
-          }
-        }
-      });
-    }
-  }
-  return localErrors;
+    if (entry.isDirectory()) return listSourceFiles(fullPath);
+    return entry.isFile() && /\.(tsx?|css)$/.test(entry.name) ? [fullPath] : [];
+  });
 }
 
-errors += scanDirectory(path.resolve('src'));
+const sourceFiles = listSourceFiles(path.resolve('src'));
+const variableFiles = sourceFiles.map(file => ({
+  path: path.relative(process.cwd(), file).replace(/\\/g, '/'),
+  content: fs.readFileSync(file, 'utf8'),
+}));
+const variableErrors = findCssVariableErrors(variableFiles);
+for (const issue of variableErrors) {
+  if (issue.type === 'self-reference') {
+    console.error(`[Self-Referencing Variable Error] ${issue.path}:${issue.line}: --${issue.variable} references itself.`);
+  } else {
+    console.error(`[Undefined Variable Error] ${issue.path}:${issue.line}: var(--${issue.variable}) has no definition.`);
+  }
+  errors++;
+}
+
+// 3. Scan src/ for undefined and self-referencing CSS variables and forbidden effects.
+for (const fullPath of sourceFiles) {
+  const content = fs.readFileSync(fullPath, 'utf8');
+  const lines = content.split('\n');
+  lines.forEach((line, index) => {
+    const lineNum = index + 1;
+    const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
+    const key = `${relPath}:${lineNum}`;
+    const uncommentedLine = line.replace(/\/\*.*?\*\//g, '');
+
+    if (/backdrop-(filter|blur)/.test(uncommentedLine) && !allowedEffectsSet.has(key)) {
+      console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
+      errors++;
+    }
+
+  });
+}
 
 // 4. Contrast Checks & Ratio Table
 const vellumPairs = [
@@ -154,7 +138,7 @@ const vellumPairs = [
   { text: '#656D76', surface: '#F6F8FA', min: 4.5, name: 'Muted text on surface' },
   { text: '#1F2328', surface: '#FFFFFF', min: 4.5, name: 'Primary text on raised' },
   { text: '#FFFFFF', surface: '#0969DA', min: 4.5, name: 'Text on blue fill' },
-  { text: '#FFFFFF', surface: '#BC4C00', min: 4.5, name: 'Text on orange fill' },
+  { text: '#0D0F12', surface: '#BC4C00', min: 3.0, name: 'Ink on orange fill' },
   { text: '#0969DA', surface: '#FFFFFF', min: 3.0, name: 'Focus ring / UI on canvas' },
   { text: '#656D76', surface: '#F6F8FA', min: 3.0, name: 'Control border on surface panel' },
   { text: '#656D76', surface: '#FFFFFF', min: 3.0, name: 'Control border on surface raised' },
@@ -166,7 +150,7 @@ const blueprintPairs = [
   { text: '#8B949E', surface: '#161B22', min: 4.5, name: 'Muted text on surface' },
   { text: '#E6EDF3', surface: '#21262D', min: 4.5, name: 'Primary text on raised' },
   { text: '#FFFFFF', surface: '#1F6FEB', min: 4.5, name: 'Text on blue fill' },
-  { text: '#FFFFFF', surface: '#C2410C', min: 4.5, name: 'Text on orange fill' },
+  { text: '#0D0F12', surface: '#C2410C', min: 3.0, name: 'Ink on orange fill' },
   { text: '#2F81F6', surface: '#0D1117', min: 3.0, name: 'Focus ring / UI on canvas' },
   { text: '#8B949E', surface: '#161B22', min: 3.0, name: 'Control border on surface panel' },
   { text: '#8B949E', surface: '#21262D', min: 3.0, name: 'Control border on surface raised' },

@@ -1,5 +1,5 @@
 /* GENERATED, do not edit */
-[data-theme='dark'], :root {
+[data-theme='dark'], :root:not([data-theme='light']) {
   --surface-canvas: #0D1117;
   --surface-panel: #161B22;
   --surface-raised: #21262D;
@@ -11,9 +11,10 @@
   --border-strong: #8B949E;
   --border-control: #8B949E;
   --border-focus: #2F81F6;
-  --grid-color: rgba(255, 255, 255, 0.15);
+  --grid-color: rgba(255, 255, 255, 0.30);
 
   --text-primary: #E6EDF3;
+  --text-ink: #0D0F12;
   --text-secondary: #C9D1D9;
   --text-muted: #8B949E;
   --text-on-accent: #FFFFFF;
