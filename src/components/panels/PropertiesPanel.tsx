@@ -12,7 +12,8 @@ const NodeSpecificControls: React.FC<{ node: import('../../types').NodeData; nod
   const isText = nodeType === 'text';
   const isLibraryIcon = nodeType === 'universal' && node.shapeLibraryIcon === true;
   const isCard = nodeType === 'card';
-  if (!isText && !isLibraryIcon && !isCard) return null;
+  const isGroup = nodeType === 'group';
+  if (!isText && !isLibraryIcon && !isCard && !isGroup) return null;
   const fieldClass = 'w-full rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-inset)] px-2 py-1.5 text-xs text-[var(--text-primary)]';
   return <div className="flex flex-col gap-3 border-t border-[var(--border-default)] pt-3">
     {isText && <>
@@ -25,6 +26,12 @@ const NodeSpecificControls: React.FC<{ node: import('../../types').NodeData; nod
     {isCard && <>
       <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Card icon (Lucide name, optional)<input className={fieldClass} value={node.cardIcon ?? ''} onChange={event => updateNodeData(nodeId, { cardIcon: event.target.value || undefined })} /></label>
       <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Header band colour<input className={fieldClass} value={node.cardHeaderColor ?? 'var(--accent-primary-default)'} onChange={event => updateNodeData(nodeId, { cardHeaderColor: event.target.value })} /></label>
+    </>}
+    {isGroup && <>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Group title<input className={fieldClass} value={node.title ?? 'Group'} onChange={event => updateNodeData(nodeId, { title: event.target.value })} /></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Fill<input className={fieldClass} value={node.groupFill ?? 'var(--accent-primary-subtle)'} onChange={event => updateNodeData(nodeId, { groupFill: event.target.value })} /></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Stroke<input className={fieldClass} value={node.groupStroke ?? 'var(--accent-primary-default)'} onChange={event => updateNodeData(nodeId, { groupStroke: event.target.value })} /></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Opacity<input className={fieldClass} type="range" min="0.1" max="1" step="0.05" value={node.groupOpacity ?? 1} onChange={event => updateNodeData(nodeId, { groupOpacity: Number(event.target.value) })} /></label>
     </>}
   </div>;
 };

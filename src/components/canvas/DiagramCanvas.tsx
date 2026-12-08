@@ -6,6 +6,8 @@ import {
   MiniMap,
   MarkerType,
   Connection,
+  SelectionMode,
+  useViewport,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 
@@ -22,6 +24,26 @@ import ContextMenu from './ContextMenu';
 import { useCanvasEvents } from '../../hooks/useCanvasEvents';
 import { useDiagramCanvasState } from './useDiagramCanvasState';
 import './diagramCanvas.css';
+import { absolutePosition, collapsedAncestorId, descendantIds } from '../../domains/architecture/groups';
+
+const SelectionToolbar: React.FC<{ nodes: any[]; selectedIds: string[] }> = ({ nodes, selectedIds }) => {
+  const viewport = useViewport();
+  const { groupSelectedNodes, ungroupSelectedNodes, arrangeSelected, deleteSelectedNodes } = useCanvasStore();
+  const selected = nodes.filter((node) => selectedIds.includes(node.id));
+  if (selected.length < 2) return null;
+  const bounds = selected.map((node) => ({ p: absolutePosition(node, nodes), w: node.width ?? node.data.width ?? 120 }));
+  const left = (Math.min(...bounds.map((item) => item.p.x)) + Math.max(...bounds.map((item) => item.p.x + item.w))) / 2;
+  const top = Math.min(...selected.map((node) => absolutePosition(node, nodes).y));
+  const buttonClass = 'rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-panel)] px-2 py-1 text-[10px] text-[var(--text-primary)] shadow-[var(--elevation-2)] hover:bg-[var(--surface-raised)]';
+  return <div className="absolute z-40 flex -translate-x-1/2 -translate-y-full gap-1" style={{ left: left * viewport.zoom + viewport.x, top: top * viewport.zoom + viewport.y - 10 }}>
+    <button className={buttonClass} onClick={groupSelectedNodes} title="Group (Ctrl+G)">Group</button>
+    <div className="flex gap-0.5">{(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const).map((kind) => <button key={kind} className={buttonClass} onClick={() => arrangeSelected(kind)} title={`Align ${kind}`}>{kind === 'center' ? 'Centre' : kind === 'middle' ? 'Middle' : kind[0].toUpperCase() + kind.slice(1)}</button>)}</div>
+    <button className={buttonClass} onClick={() => arrangeSelected('distribute')}>Distribute</button>
+    <button className={buttonClass} onClick={() => arrangeSelected('same-size')}>Same size</button>
+    <button className={buttonClass} onClick={deleteSelectedNodes}>Delete</button>
+    {selected.some((node) => node.type === 'group') && <button className={buttonClass} onClick={ungroupSelectedNodes} title="Ungroup (Ctrl+Shift+G)">Ungroup</button>}
+  </div>;
+};
 
 const nodeTypes = {
   rect: RectNode,
@@ -57,8 +79,15 @@ export const DiagramCanvas: React.FC = () => {
         else strokeColor = '#3B82F6';
       }
 
+      const sourceGroup = collapsedAncestorId(nodes, edge.source);
+      const targetGroup = collapsedAncestorId(nodes, edge.target);
       return {
         ...edge,
+        source: sourceGroup || edge.source,
+        target: targetGroup || edge.target,
+        sourceHandle: sourceGroup ? undefined : edge.sourceHandle,
+        targetHandle: targetGroup ? undefined : edge.targetHandle,
+        hidden: !!sourceGroup && sourceGroup === targetGroup,
         type: edge.data?.pathType === 'default' ? undefined : edge.data?.pathType,
         style: {
           stroke: strokeColor,
@@ -77,14 +106,21 @@ export const DiagramCanvas: React.FC = () => {
         animated: edge.data?.animated || (issue && ['critical', 'error'].includes(issue.severity)),
       };
     });
-  }, [edges]);
+  }, [edges, nodes]);
 
   const styledNodes = useMemo(() => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
     const validatedIssues = isArchitectureValidationModalOpen && activeValidationResult ? activeValidationResult.issues : [];
 
-    if (validatedIssues.length === 0) return nodes;
     return nodes.map((node) => {
+      let parentId = node.parentId;
+      let hiddenByCollapsedParent = false;
+      while (parentId) {
+        const parent = nodes.find((candidate) => candidate.id === parentId);
+        if (!parent) break;
+        if (parent.data.collapsed) hiddenByCollapsedParent = true;
+        parentId = parent.parentId;
+      }
       const issue = validatedIssues.find((i: any) => i.affectedNodeIds.includes(node.id));
       if (issue) {
         let shadowColor = 'rgba(59, 130, 246, 0.5)';
@@ -94,13 +130,14 @@ export const DiagramCanvas: React.FC = () => {
 
         return {
           ...node,
+          ...(hiddenByCollapsedParent ? { hidden: true } : {}),
           style: {
             ...node.style,
             boxShadow: `0 0 0 3px ${shadowColor}, 0 0 20px ${shadowColor}`,
           },
         };
       }
-      return node;
+      return hiddenByCollapsedParent ? { ...node, hidden: true } : node;
     });
   }, [nodes]);
 
@@ -151,9 +188,18 @@ export const DiagramCanvas: React.FC = () => {
     }
   }, [currentTool, handleCanvasClick, closeContextMenu]);
 
-  const handleNodeDragStart = useCallback(() => {
+  const handleNodeDragStart = useCallback((_event: any, draggedNode: any) => {
+    pushHistory();
+    if (draggedNode?.parentId) {
+      const currentNodes = useCanvasStore.getState().nodes;
+      useCanvasStore.getState().setNodes(currentNodes.map((node) => {
+        if (node.id !== draggedNode.id) return node;
+        const { extent: _extent, ...rest } = node;
+        return rest;
+      }));
+    }
     setIsMoving(true);
-  }, []);
+  }, [pushHistory]);
 
   const handleNodeDrag = useCallback((event: any, node: any) => {
     const SNAP_THRESHOLD = 8;
@@ -171,13 +217,58 @@ export const DiagramCanvas: React.FC = () => {
       }
     }
     setAlignmentGuides({ x: guideX, y: guideY });
+    const current = currentNodes.find((candidate) => candidate.id === node.id);
+    const parent = current?.parentId ? currentNodes.find((candidate) => candidate.id === current.parentId) : undefined;
+    if (current && parent?.type === 'group' && node.positionAbsolute) {
+      const center = { x: node.positionAbsolute.x + (current.width ?? 120) / 2, y: node.positionAbsolute.y + (current.height ?? 72) / 2 };
+      const parentPosition = absolutePosition(parent, currentNodes);
+      const inside = center.x >= parentPosition.x && center.x <= parentPosition.x + (parent.width ?? 180) && center.y >= parentPosition.y && center.y <= parentPosition.y + (parent.height ?? 120);
+      if (!inside) {
+        useCanvasStore.getState().setNodes(currentNodes.map((candidate) => {
+          if (candidate.id !== current.id) return candidate;
+          const { parentId: _parentId, extent: _extent, ...rest } = candidate;
+          return { ...rest, position: node.positionAbsolute };
+        }));
+      }
+    }
   }, [setAlignmentGuides]);
 
-  const handleNodeDragStop = useCallback(() => {
+  const handleNodeDragStop = useCallback((_event: any, draggedNode: any) => {
     setIsMoving(false);
     setAlignmentGuides({});
-    pushHistory();
-  }, [pushHistory, setAlignmentGuides]);
+    if (!draggedNode) return;
+    const currentNodes = useCanvasStore.getState().nodes;
+    const node = currentNodes.find((candidate) => candidate.id === draggedNode.id);
+    if (!node) return;
+    const position = draggedNode.positionAbsolute ?? absolutePosition(node, currentNodes);
+    const center = { x: position.x + (node.width ?? 120) / 2, y: position.y + (node.height ?? 72) / 2 };
+    const descendants = new Set(node.type === 'group' ? descendantIds(currentNodes, node.id) : []);
+    const containing = currentNodes.filter((candidate) => candidate.type === 'group' && candidate.id !== node.id && !descendants.has(candidate.id) && !candidate.data.collapsed)
+      .filter((candidate) => {
+        const groupPosition = absolutePosition(candidate, currentNodes);
+        return center.x >= groupPosition.x && center.x <= groupPosition.x + (candidate.width ?? 180) && center.y >= groupPosition.y && center.y <= groupPosition.y + (candidate.height ?? 120);
+      })
+      .sort((a, b) => {
+        const depth = (candidate: any) => { let value = 0; let parent = candidate.parentId; while (parent) { value++; parent = currentNodes.find((item) => item.id === parent)?.parentId; } return value; };
+        return depth(b) - depth(a);
+      })[0];
+    const currentParent = node.parentId ? currentNodes.find((candidate) => candidate.id === node.parentId) : undefined;
+    const currentParentPos = currentParent ? absolutePosition(currentParent, currentNodes) : { x: 0, y: 0 };
+    const currentInside = currentParent && currentParent.type === 'group' && center.x >= currentParentPos.x && center.x <= currentParentPos.x + (currentParent.width ?? 180) && center.y >= currentParentPos.y && center.y <= currentParentPos.y + (currentParent.height ?? 120);
+    if (currentInside && containing?.id === currentParent.id) return;
+    if (!containing && !node.parentId) return;
+    let newParent: (typeof currentNodes)[number] | undefined = containing;
+    let depth = 0;
+    let ancestorId: string | undefined = newParent?.id;
+    while (ancestorId) { depth++; ancestorId = currentNodes.find((candidate) => candidate.id === ancestorId)?.parentId; }
+    if (newParent && depth >= 3) newParent = undefined;
+    const parentPosition = newParent ? absolutePosition(newParent, currentNodes) : { x: 0, y: 0 };
+    useCanvasStore.getState().setNodes(currentNodes.map((candidate) => {
+      if (candidate.id !== node.id) return candidate;
+      const { parentId: _parentId, extent: _extent, ...rest } = candidate;
+      return { ...rest, ...(newParent ? { parentId: newParent.id, extent: 'parent' as const } : {}), position: { x: position.x - parentPosition.x, y: position.y - parentPosition.y } };
+    }));
+  }, [setAlignmentGuides]);
 
   return (
     <div className={`w-full h-full relative ${['rect', 'circle', 'diamond', 'text', 'card', 'place'].includes(currentTool) ? 'cursor-crosshair' : ''}`} onClick={closeContextMenu}>
@@ -197,8 +288,10 @@ export const DiagramCanvas: React.FC = () => {
         onNodeDragStop={handleNodeDragStop}
         fitView
         fitViewOptions={{ maxZoom: 1 }}
-        panOnDrag={canvasMode === 'diagram'}
+        panOnDrag={canvasMode === 'diagram' ? [1] : false}
         selectionOnDrag={canvasMode === 'diagram'}
+        selectionMode={SelectionMode.Partial}
+        multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
         elementsSelectable={canvasMode === 'diagram'}
         nodesConnectable={canvasMode === 'diagram'}
         nodesDraggable={canvasMode === 'diagram'}
@@ -230,6 +323,7 @@ export const DiagramCanvas: React.FC = () => {
             pannable
           />
         )}
+        <SelectionToolbar nodes={nodes} selectedIds={useCanvasStore.getState().selectedNodeIds} />
       </ReactFlow>
 
       <ContextMenu
