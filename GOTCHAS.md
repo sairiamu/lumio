@@ -1,7 +1,4 @@
 # Lumio Gotchas & Discoveries
 
-- **Looks like a bug, but isn't**: `vitest` being listed in `dependencies` rather than `devDependencies` in `package.json` — while technically misplaced according to package categorization best practices, Vite/Vitest runs successfully in local testing environments because npm installs all dependency blocks for local execution.
-- **Looks fine, but is a bug**: The monolithic `canvasStore.ts` store mixes UI modal visibility states, active drawing tools, and core diagram documents into a single store. Any toggle of a minor UI modal (like `isExportModalOpen`) triggers updates across subscribers, causing unnecessary re-renders of the entire diagram canvas and node tree.
-- **Looks like a bug, but isn't**: The presence of `@clerk/clerk-react` in `package.json` alongside documentation stating Clerk gates file save/export — looks like broken auth integration, but in reality Clerk is entirely dormant/unused, and file operations rely purely on Tauri filesystem plugins.
-- **Looks like a bug, but isn't**: The literal folder named `~` (containing `.tauri/vibeplan.key`) was present in the repository root and has now been purged from git and added to `.gitignore`.
-- **Looks fine, but is a bug**: Hardcoded background colors (e.g. `#1C1E26`) in export utilities (`exportUtils.ts`) do not dynamically respect the active light/dark theme preference when exporting canvas PNGs/PDFs (bug remains open).
+- **Looks like a source file, but is generated**: `src/design/tokens.css` and the theme CSS are build outputs. Change the source JSON under `src/design/tokens/`, then run `npm run tokens:build`; do not resolve or edit generated CSS by hand.
+- **Looks like separate feature branches, but are stacked**: Round work branches may contain earlier branches. Check `git branch --merged <branch>` or `git merge-base --is-ancestor <earlier> <later>` before merging so contained work is not merged twice.
