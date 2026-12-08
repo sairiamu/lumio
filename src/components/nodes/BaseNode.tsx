@@ -108,15 +108,16 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
     <div
       onDoubleClick={handleDoubleClick}
       onClick={handleClick}
-      className={`clay-shape relative rounded-[var(--borderRadius-lg)] ${className || typedData.className || ''}`}
+      className={`clay-shape group relative ${appearance.framed ? 'rounded-[var(--borderRadius-lg)]' : 'rounded-none hover:outline hover:outline-1 hover:outline-[var(--border-control)]'} ${className || typedData.className || ''}`}
       style={{
         ...({ '--node-label-color': labelColor } as React.CSSProperties),
         width: '100%',
         height: '100%',
         backgroundColor: fillColor,
-        border: `2px solid ${selected ? 'var(--accent-primary-default)' : 'var(--border-control)'}`,
-        boxShadow,
-        opacity,
+        border: appearance.framed ? `2px solid ${selected ? 'var(--accent-primary-default)' : appearance.stroke}` : 'none',
+        outline: !appearance.framed && selected ? '1px solid var(--accent-primary-default)' : undefined,
+        boxShadow: appearance.framed ? boxShadow : 'none',
+        opacity: opacity * (typeof typedData.opacity === 'number' ? typedData.opacity : 1),
         transition: 'box-shadow 200s ease, border-color 200s ease, opacity 200s ease',
         display: 'flex',
         flexDirection: 'column',
@@ -128,8 +129,8 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         ...style,
       }}
     >
-      <Handle type="target" position={Position.Top} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-      <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+      <Handle type="target" position={Position.Top} className={`${appearance.framed ? '' : 'node-connection-handle'} w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]`} />
+      <Handle type="target" position={Position.Left} className={`${appearance.framed ? '' : 'node-connection-handle'} w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]`} />
 
       {isEditing ? (
         <div ref={editRef} className="flex flex-col gap-2 w-full h-full justify-center" onClick={(e) => e.stopPropagation()}>
@@ -183,8 +184,8 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         </div>
       )}
 
-      <Handle type="source" position={Position.Bottom} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-      <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+      <Handle type="source" position={Position.Bottom} className={`${appearance.framed ? '' : 'node-connection-handle'} w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]`} />
+      <Handle type="source" position={Position.Right} className={`${appearance.framed ? '' : 'node-connection-handle'} w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]`} />
     </div>
   );
 });

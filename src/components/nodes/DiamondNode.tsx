@@ -11,7 +11,7 @@ export const DiamondNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
     <BaseNode
       {...props}
       clayColor={data.clayColor}
-      className="w-[180px] h-[180px] rotate-45 flex items-center justify-center text-center"
+      className="rotate-45 flex items-center justify-center text-center"
       contentClassName="-rotate-45"
       contentStyle={{
         width: '70%',
@@ -35,17 +35,18 @@ export const DiamondNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
           overflowWrap: 'break-word',
           lineHeight: 1.2,
           display: '-webkit-box',
-          WebkitLineClamp: 2,
+          WebkitLineClamp: 3,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden'
-        }}>
+        }} title={data.title || 'Untitled'}>
           {data.title || 'Untitled'}
         </div>
       )}
       <NodeResizer
         isVisible={!!props.selected}
-        minWidth={70}
-        minHeight={70}
+        minWidth={48}
+        minHeight={48}
+        keepAspectRatio
         handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}
         lineStyle={{ borderColor: 'var(--accent-primary-default)', borderWidth: 1, boxShadow: 'none' }}
       />

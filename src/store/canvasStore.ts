@@ -22,6 +22,7 @@ import { RelationshipConstraint } from '../types/catalog';
 import { EdgeRelationshipType } from '../types/semantic';
 import { useUiStore } from './uiStore';
 import { getNodeTypeForTool } from '../utils/nodePlacement';
+import { clampNodeDimensions } from '../design/resolvers/nodeResolver';
 
 export interface ToastMessage {
   id: string;
@@ -109,7 +110,7 @@ interface CanvasStore extends CanvasState {
   searchResults: string[];
   setSearchQuery: (q: string) => void;
   setIsSearchOpen: (open: boolean) => void;
-  setGridStyle: (style: 'none' | 'dots' | 'lines' | 'crosshatch') => void;
+  setGridStyle: (style: 'lines' | 'plain') => void;
   groupSelectedNodes: () => void;
   ungroupSelectedNodes: () => void;
   toasts: ToastMessage[];
@@ -159,7 +160,7 @@ export const useCanvasStore = create<CanvasStore>()(
       penColor: 'var(--text-primary)',
       penWidth: 3,
       isGridEnabled: true,
-      gridStyle: 'dots',
+      gridStyle: 'lines',
       zoomLevel: 1,
       isPanelOpen: false,
       trackedNodeId: null,
@@ -306,13 +307,13 @@ export const useCanvasStore = create<CanvasStore>()(
           const w = (node.width as number) || 0;
           const h = (node.height as number) || 0;
 
-          if (node.type === 'circle') {
-            const size = Math.max(w, h) || 60;
+          if (node.type === 'circle' || node.type === 'diamond') {
+            const { width, height } = clampNodeDimensions(w || 96, h || 96);
             return {
               ...node,
-              width: size,
-              height: size,
-              data: { ...node.data, width: size, height: size }
+              width,
+              height,
+              data: { ...node.data, width, height }
             };
           }
 
@@ -337,7 +338,7 @@ export const useCanvasStore = create<CanvasStore>()(
         set((state) => ({
           nodes: state.nodes.map((node) =>
             node.id === nodeId
-              ? { ...node, data: { ...node.data, ...data } }
+              ? { ...node, ...(typeof data.width === 'number' ? { width: data.width } : {}), ...(typeof data.height === 'number' ? { height: data.height } : {}), data: { ...node.data, ...data } }
               : node
           ),
           isDirty: true
@@ -452,8 +453,9 @@ export const useCanvasStore = create<CanvasStore>()(
         const catalogItem = ui.pendingCatalogItemId ? catalogRegistry.getItem(ui.pendingCatalogItemId) : null;
         const type = getNodeTypeForTool(tool);
         if (!type) return null;
-        const width = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 280 : type === 'universal' ? 100 : 180;
-        const height = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 160 : type === 'universal' ? 100 : 100;
+        const isLibraryIcon = type === 'universal' && !catalogItem && Boolean(ui.pendingNodeType);
+        const width = type === 'circle' ? 96 : type === 'diamond' ? 180 : type === 'card' ? 280 : isLibraryIcon ? 120 : type === 'universal' ? 100 : type === 'text' ? 120 : 180;
+        const height = type === 'circle' ? 96 : type === 'diamond' ? 180 : type === 'card' ? 160 : isLibraryIcon ? 84 : type === 'universal' ? 100 : type === 'text' ? 32 : 100;
         const id = `node_${Date.now()}_${state.nodes.length}`;
         const defaultTitles: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', diamond: 'Decision', text: 'Text', card: 'Card' };
         const data: NodeData = {
@@ -462,6 +464,7 @@ export const useCanvasStore = create<CanvasStore>()(
           parameters: [], width, height,
           fill: type === 'text' ? 'transparent' : 'var(--surface-raised)',
           ...(type === 'universal' ? { shapeType: catalogItem?.icon || ui.pendingNodeType || 'Box' } : {}),
+          ...(isLibraryIcon ? { showFrame: false, shapeLibraryIcon: true } : {}),
           ...(catalogItem ? { catalogId: catalogItem.id } : {}),
           semantic: catalogItem?.defaultSemantic || ui.pendingNodeSemantic || { category: 'generic', metadata: {} },
         };
@@ -662,7 +665,7 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
 
-      setGridStyle: (gridStyle) => set({ gridStyle }),
+      setGridStyle: (gridStyle) => set({ gridStyle, isGridEnabled: gridStyle === 'lines' }),
 
       addToast: (message, type) => {
         const id = Math.random().toString(36).substring(2, 9);

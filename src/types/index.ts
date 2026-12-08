@@ -58,6 +58,11 @@ export interface NodeData extends Record<string, unknown> {
   shapeType?: string
   label?: string
   fontSize?: number
+  fontWeight?: number
+  textColor?: string
+  showFrame?: boolean
+  shapeLibraryIcon?: boolean
+  cardHeaderColor?: string
   fontFamily?: string
   textAlign?: 'left' | 'center' | 'right'
   opacity?: number
@@ -112,7 +117,7 @@ export interface CanvasState {
   penColor: string;
   penWidth: number;
   isGridEnabled: boolean;
-  gridStyle: 'none' | 'dots' | 'lines' | 'crosshatch';
+  gridStyle: 'lines' | 'plain';
   zoomLevel: number;
   trackedNodeId: string | null;
   projectName: string;

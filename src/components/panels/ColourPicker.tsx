@@ -81,7 +81,9 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
     [edges, selectedEdgeIds]
   );
 
-  const fillValue = mode === 'node' ? (selectedNode?.data.clayColor ?? '#7EB8F7') : 'transparent';
+  const isShapeLibraryIcon = selectedNode?.type === 'universal' && selectedNode.data.shapeLibraryIcon === true;
+
+  const fillValue = mode === 'node' ? (isShapeLibraryIcon ? selectedNode?.data.strokeColor ?? 'var(--accent-primary-default)' : selectedNode?.data.clayColor ?? '#7EB8F7') : 'transparent';
   const strokeValue = mode === 'node'
     ? (selectedNode?.data.strokeColor ?? 'rgba(255,255,255,0.2)')
     : (selectedEdge?.data?.strokeColor ?? '#94A3B8');
@@ -89,7 +91,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
   const parsedFill = useMemo(() => parseColorValue(fillValue), [fillValue]);
   const parsedStroke = useMemo(() => parseColorValue(strokeValue), [strokeValue]);
 
-  const [activeTab, setActiveTab] = useState<ColorTab>(mode === 'node' ? 'fill' : 'stroke');
+  const [activeTab, setActiveTab] = useState<ColorTab>(mode === 'node' && !isShapeLibraryIcon ? 'fill' : 'stroke');
   const [fillHex, setFillHex] = useState(parsedFill.hex);
   const [fillOpacity, setFillOpacity] = useState(parsedFill.opacity);
   const [strokeHex, setStrokeHex] = useState(parsedStroke.hex);
@@ -103,13 +105,17 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
     setStrokeOpacity(parsedStroke.opacity);
   }, [parsedFill.hex, parsedFill.opacity, parsedStroke.hex, parsedStroke.opacity]);
 
+  useEffect(() => {
+    if (isShapeLibraryIcon) setActiveTab('stroke');
+  }, [isShapeLibraryIcon]);
+
   const activeHex = activeTab === 'fill' ? fillHex : strokeHex;
   const activeOpacity = activeTab === 'fill' ? fillOpacity : strokeOpacity;
 
   const applyColorUpdate = (nextHex: string, nextOpacity: number) => {
     const formatted = formatColorValue(nextHex, nextOpacity);
     if (mode === 'node' && selectedNode) {
-      if (activeTab === 'fill') {
+      if (activeTab === 'fill' && !isShapeLibraryIcon) {
         updateNodeData(selectedNode.id, { clayColor: formatted });
       } else {
         updateNodeData(selectedNode.id, { strokeColor: formatted });
@@ -172,7 +178,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
     <div className="flex flex-col gap-4">
       {mode === 'node' && (
         <div className="grid grid-cols-2 rounded-[var(--borderRadius-md)] overflow-hidden border border-[var(--border-default)] bg-[var(--surface-inset)] text-[11px]">
-          {COLOR_TABS.map((tab) => (
+          {(isShapeLibraryIcon ? ['stroke'] as const : COLOR_TABS).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -183,7 +189,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
                   : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
-              {tab === 'fill' ? 'Fill' : 'Stroke'}
+              {isShapeLibraryIcon ? 'Icon colour' : tab === 'fill' ? 'Fill' : 'Stroke'}
             </button>
           ))}
         </div>

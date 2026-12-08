@@ -1,123 +1,66 @@
-import React, { useState, useEffect, memo } from 'react';
-import { Handle, Position, NodeProps } from '@xyflow/react';
-import { useCanvasStore } from '../../store/canvasStore';
-import { useTrackedRelations } from '../../hooks/useTrackedRelations';
-import { NodeData } from '../../types';
+import React, { memo, useEffect, useState } from 'react';
+import { Handle, NodeProps, NodeResizer, Position } from '@xyflow/react';
 import * as Lucide from 'lucide-react';
+import { useCanvasStore } from '../../store/canvasStore';
+import { NodeData } from '../../types';
+import { resolveNodeAppearance, resolveTextColor } from '../../design/resolvers/nodeResolver';
+import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 
 export const CardNode: React.FC<NodeProps> = memo((props) => {
   const { id, data, selected } = props;
   const typedData = data as NodeData;
-
-  const {
-    updateNodeData,
-    expandedNodeId,
-    setExpandedNodeId,
-    searchQuery,
-    searchResults,
-  } = useCanvasStore();
-
+  const { updateNodeData, expandedNodeId, setExpandedNodeId, searchQuery, searchResults } = useCanvasStore();
   const { glowNodeIds, trackedNodeId } = useTrackedRelations();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [localData, setLocalData] = useState<NodeData>(typedData);
-
+  const [editing, setEditing] = useState<'title' | 'body' | null>(null);
+  const [draft, setDraft] = useState('');
   const isExpanded = typedData.viewMode === 'expanded' || expandedNodeId === id;
-
   useEffect(() => {
     if (!isExpanded) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
         setExpandedNodeId(null);
-        updateNodeData(id, { viewMode: 'compact' });
+        updateNodeData(id, { viewMode: 'compact', width: 280, height: 160 });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isExpanded, id, setExpandedNodeId, updateNodeData]);
-
-  useEffect(() => {
-    if (!isEditing) {
-      setLocalData(typedData);
-    }
-  }, [typedData, isEditing]);
-
+  }, [id, isExpanded, setExpandedNodeId, updateNodeData]);
   const isTracked = glowNodeIds.includes(id);
   const isOrigin = trackedNodeId === id;
   const isSearchActive = searchQuery.length > 0;
-  const isMatch = isSearchActive && searchResults.includes(id);
+  const isMatch = searchResults.includes(id);
+  const appearance = resolveNodeAppearance(typedData, 'card');
+  const IconComponent = typedData.cardIcon ? (Lucide as any)[typedData.cardIcon] : null;
 
-  let opacity = 1;
-  if (isSearchActive && !isMatch) {
-    opacity = 0.25;
-  }
+  const beginEdit = (field: 'title' | 'body') => {
+    setDraft(field === 'title' ? typedData.title : typedData.description || '');
+    setEditing(field);
+  };
+  const commitEdit = () => {
+    if (!editing) return;
+    updateNodeData(id, editing === 'title' ? { title: draft } : { description: draft });
+    setEditing(null);
+  };
 
-  const boxShadow = selected
-    ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
-    : isTracked
-      ? isOrigin
-        ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
-        : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
-      : 'var(--elevation-3)';
-
-  const IconComponent = typedData.cardIcon && (Lucide as any)[typedData.cardIcon]
-    ? (Lucide as any)[typedData.cardIcon]
-    : Lucide.Box;
-
-  return (
-    <div
-      className="clay-shape relative rounded-[var(--borderRadius-lg)] bg-[var(--surface-raised)] border border-[var(--border-control)] flex flex-col"
-      style={{
-        width: isExpanded ? 420 : 280,
-        minHeight: isExpanded ? 320 : 160,
-        boxShadow,
-        opacity,
-        transition: 'width 300s ease, min-height 300s ease, box-shadow 200s ease',
-        zIndex: isExpanded ? 1000 : 1,
-      }}
-    >
-      <Handle type="target" position={Position.Top} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-      <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-
-      {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] rounded-t-[var(--borderRadius-lg)]">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-[var(--surface-inset)] text-[var(--accent-primary-default)]">
-            <IconComponent size={16} />
-          </div>
-          <span className="font-sora font-bold text-xs text-[var(--text-primary)] truncate max-w-[160px]">
-            {typedData.title || 'Card Node'}
-          </span>
-        </div>
-        <button
-          onClick={() => {
-            const nextMode = isExpanded ? 'compact' : 'expanded';
-            setExpandedNodeId(nextMode === 'expanded' ? id : null);
-            updateNodeData(id, { viewMode: nextMode });
-          }}
-          className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] px-2 py-0.5 rounded bg-[var(--surface-inset)]"
-        >
-          {isExpanded ? 'Collapse' : 'Expand'}
-        </button>
+  const outline = selected || (isTracked && isOrigin) ? '2px solid var(--accent-primary-default)' : isTracked ? '2px solid var(--status-success)' : undefined;
+  return <div className="clay-shape relative flex h-full w-full flex-col overflow-hidden rounded-[var(--borderRadius-lg)]" style={{ backgroundColor: appearance.fill, border: `${typedData.strokeWidth || 1}px solid ${appearance.stroke}`, opacity: isSearchActive && !isMatch ? 0.25 : (typeof typedData.opacity === 'number' ? typedData.opacity : 1), outline, boxShadow: 'var(--elevation-2)' }}>
+    <Handle type="target" position={Position.Top} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+    <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+    <header className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] p-3" style={{ backgroundColor: typedData.cardHeaderColor || 'var(--accent-primary-default)', color: resolveTextColor(typedData.cardHeaderColor || 'var(--accent-primary-default)') }}>
+      <div className="flex min-w-0 items-center gap-2">
+        {IconComponent && <IconComponent size={16} aria-hidden="true" />}
+        {editing === 'title' ? <input autoFocus value={draft} onChange={event => setDraft(event.target.value)} onBlur={commitEdit} onKeyDown={event => { if (event.key === 'Enter') commitEdit(); if (event.key === 'Escape') setEditing(null); }} className="min-w-0 bg-transparent font-bold outline-none" aria-label="Card title" /> : <span onDoubleClick={() => beginEdit('title')} title="Double-click to edit title" className="min-w-0 cursor-text truncate font-sora text-xs font-bold">{typedData.title || 'Card'}</span>}
       </div>
-
-      {/* Body */}
-      <div className="p-4 flex-1 flex flex-col gap-2">
-        <p className="font-inter text-xs text-[var(--text-muted)] leading-relaxed">
-          {typedData.description || 'No description provided.'}
-        </p>
-
-        {isExpanded && typedData.content && (
-          <div className="mt-2 p-3 bg-[var(--surface-inset)] rounded border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--text-primary)] whitespace-pre-wrap">
-            {typedData.content}
-          </div>
-        )}
-      </div>
-
-      <Handle type="source" position={Position.Bottom} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-      <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-    </div>
-  );
+      <button onClick={() => { const mode = isExpanded ? 'compact' : 'expanded'; setExpandedNodeId(mode === 'expanded' ? id : null); updateNodeData(id, { viewMode: mode, width: mode === 'expanded' ? 420 : 280, height: mode === 'expanded' ? 320 : 160 }); }} className="shrink-0 rounded-[var(--borderRadius-sm)] bg-[var(--surface-raised)] px-2 py-1 text-[var(--text-primary)]">{isExpanded ? 'Collapse' : 'Expand'}</button>
+    </header>
+    <section className="flex flex-1 flex-col gap-2 p-4" style={{ color: appearance.labelColor }}>
+      {editing === 'body' ? <textarea autoFocus value={draft} onChange={event => setDraft(event.target.value)} onBlur={commitEdit} onKeyDown={event => { if (event.key === 'Escape') setEditing(null); }} className="min-h-20 w-full resize-y bg-transparent text-xs leading-relaxed outline-none" aria-label="Card body" /> : <p onDoubleClick={() => beginEdit('body')} title="Double-click to edit body" className="m-0 cursor-text whitespace-pre-wrap font-inter text-xs leading-relaxed">{typedData.description || 'Double-click to add text.'}</p>}
+      {isExpanded && typedData.content && <div className="mt-2 whitespace-pre-wrap rounded-[var(--borderRadius-sm)] bg-[var(--surface-inset)] p-3 font-mono text-[11px]">{typedData.content}</div>}
+    </section>
+    <Handle type="source" position={Position.Bottom} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+    <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
+    <NodeResizer isVisible={!!selected} minWidth={160} minHeight={100} handleStyle={{ backgroundColor: 'var(--accent-primary-default)' }} lineStyle={{ borderColor: 'var(--accent-primary-default)' }} />
+  </div>;
 });
 
 CardNode.displayName = 'CardNode';

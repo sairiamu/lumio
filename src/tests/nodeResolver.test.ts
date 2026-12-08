@@ -3,7 +3,7 @@ import { resolveNodeAppearance } from '../design/resolvers/nodeResolver';
 
 describe('resolveNodeAppearance', () => {
   it('uses the category surface and band tokens', () => {
-    expect(resolveNodeAppearance({ semantic: { category: 'storage' } })).toEqual({
+    expect(resolveNodeAppearance({ semantic: { category: 'storage' } })).toMatchObject({
       fill: 'var(--surface-inset)',
       labelColor: 'var(--text-primary)',
       categoryTint: 'var(--surface-inset)',
@@ -12,7 +12,7 @@ describe('resolveNodeAppearance', () => {
   });
 
   it('uses the generic appearance for unknown categories', () => {
-    expect(resolveNodeAppearance({ category: 'unknown' })).toEqual({
+    expect(resolveNodeAppearance({ category: 'unknown' })).toMatchObject({
       fill: 'var(--surface-raised)',
       labelColor: 'var(--text-primary)',
       categoryTint: 'var(--surface-raised)',

@@ -12,6 +12,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
 
   const shapeType = catalogItem?.icon || (data.shapeType as string) || 'Database';
   const displayName = data.title || catalogItem?.displayName || shapeType;
+  const isShapeLibraryIcon = data.shapeLibraryIcon === true;
 
   // Technology and Version Label logic - driven by catalog metadata or instance overrides
   const technology = (data.semantic?.metadata?.technology || catalogItem?.defaultSemantic?.metadata?.technology || '') as string;
@@ -25,7 +26,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
     <BaseNode
       {...props}
       clayColor={data.clayColor || visuals?.clayColor || 'var(--accent-primary-subtle)'}
-      className="rounded-[20px] flex items-center justify-center min-w-[80px] min-h-[80px] group"
+      className={`${isShapeLibraryIcon ? 'rounded-none' : 'rounded-[var(--borderRadius-lg)]'} flex items-center justify-center min-w-[80px] min-h-[80px] group`}
       contentClassName="!p-0"
       hideHeader={true}
       style={{
@@ -37,10 +38,10 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         {/* Technology Icon */}
         <div className="flex-none flex items-center justify-center pt-1 pb-0.5">
           <IconComponent
-            size={Math.max(18, Math.min(28, ((props.width as number) ?? 80) * 0.25))}
+            size={Math.max(18, Math.min(28, (isShapeLibraryIcon ? Math.min((props.width as number) ?? 80, (props.height as number) ?? 80) : ((props.width as number) ?? 80)) * 0.25))}
             className="opacity-90"
             strokeWidth={1.5}
-            color={visuals?.accentColor || 'currentColor'}
+            color={isShapeLibraryIcon ? (data.strokeColor || 'var(--accent-primary-default)') : (visuals?.accentColor || 'currentColor')}
           />
         </div>
 
@@ -66,6 +67,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
 
           {techLabel && (
             <p
+              title={displayName}
               className="m-0 text-center w-full opacity-60 px-2 italic"
               style={{
                 fontSize: '8.5px',

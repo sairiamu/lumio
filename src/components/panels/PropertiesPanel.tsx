@@ -7,6 +7,28 @@ import { SemanticIdentity } from './SemanticIdentity';
 import { DynamicCatalogProperties } from './DynamicCatalogProperties';
 import { Panel, ScrollArea, Plate } from '../../design/primitives';
 
+const NodeSpecificControls: React.FC<{ node: import('../../types').NodeData; nodeId: string; nodeType?: string }> = ({ node, nodeId, nodeType }) => {
+  const updateNodeData = useCanvasStore(state => state.updateNodeData);
+  const isText = nodeType === 'text';
+  const isLibraryIcon = nodeType === 'universal' && node.shapeLibraryIcon === true;
+  const isCard = nodeType === 'card';
+  if (!isText && !isLibraryIcon && !isCard) return null;
+  const fieldClass = 'w-full rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-inset)] px-2 py-1.5 text-xs text-[var(--text-primary)]';
+  return <div className="flex flex-col gap-3 border-t border-[var(--border-default)] pt-3">
+    {isText && <>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Font size<input className={fieldClass} type="number" min={8} max={96} value={node.fontSize ?? 14} onChange={event => updateNodeData(nodeId, { fontSize: Number(event.target.value) })} /></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Weight<select className={fieldClass} value={node.fontWeight ?? 600} onChange={event => updateNodeData(nodeId, { fontWeight: Number(event.target.value) })}><option value={400}>Regular</option><option value={500}>Medium</option><option value={600}>Semi-bold</option><option value={700}>Bold</option></select></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Text colour<input className={fieldClass} value={node.textColor ?? 'var(--text-primary)'} onChange={event => updateNodeData(nodeId, { textColor: event.target.value })} /></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Alignment<select className={fieldClass} value={node.textAlign ?? 'center'} onChange={event => updateNodeData(nodeId, { textAlign: event.target.value as 'left' | 'center' | 'right' })}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+    </>}
+    {isLibraryIcon && <label className="flex items-center justify-between text-xs text-[var(--text-secondary)]">Show frame<input type="checkbox" checked={node.showFrame === true} onChange={event => updateNodeData(nodeId, { showFrame: event.target.checked })} /></label>}
+    {isCard && <>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Card icon (Lucide name, optional)<input className={fieldClass} value={node.cardIcon ?? ''} onChange={event => updateNodeData(nodeId, { cardIcon: event.target.value || undefined })} /></label>
+      <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Header band colour<input className={fieldClass} value={node.cardHeaderColor ?? 'var(--accent-primary-default)'} onChange={event => updateNodeData(nodeId, { cardHeaderColor: event.target.value })} /></label>
+    </>}
+  </div>;
+};
+
 export const PropertiesPanel: React.FC = () => {
   const { nodes, edges, selectedNodeIds, selectedEdgeIds, deselectAll } = useCanvasStore();
   const selectedNode = nodes.find((n) => selectedNodeIds.includes(n.id));
@@ -37,6 +59,7 @@ export const PropertiesPanel: React.FC = () => {
             <DynamicCatalogProperties />
             <div className="h-px w-full bg-[var(--border-default)] my-1" />
             <ColourPicker mode="node" />
+            <NodeSpecificControls node={selectedNode.data} nodeId={selectedNode.id} nodeType={selectedNode.type} />
           </>
         ) : (
           <EdgePropertiesPanel />
