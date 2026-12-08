@@ -2,6 +2,7 @@ import React from 'react';
 import { NodeProps, NodeResizer, Node } from '@xyflow/react';
 import { BaseNode } from './BaseNode';
 import { NodeData } from '../../types';
+import { useCanvasStore } from '../../store/canvasStore';
 
 export const RectNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   const data = props.data as NodeData;
@@ -17,6 +18,7 @@ export const RectNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       </div>
       <NodeResizer
         isVisible={!!props.selected}
+        onResizeStart={() => useCanvasStore.getState().pushHistory()}
         minWidth={80}
         minHeight={40}
         handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}

@@ -4,6 +4,7 @@ import { BaseNode } from './BaseNode';
 import { NodeData } from '../../types';
 import * as LucideIcons from 'lucide-react';
 import { getCatalogItem, getCatalogItemVisuals } from '../../data/architectureCatalog';
+import { useCanvasStore } from '../../store/canvasStore';
 
 export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   const data = props.data as NodeData;
@@ -99,6 +100,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
 
       <NodeResizer
         isVisible={!!props.selected}
+        onResizeStart={() => useCanvasStore.getState().pushHistory()}
         minWidth={60}
         minHeight={60}
         handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}

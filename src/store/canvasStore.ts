@@ -34,6 +34,8 @@ interface HistorySnapshot {
   nodes: Node<NodeData>[];
   edges: Edge<EdgeData>[];
   freehandStrokes: Stroke[];
+  gridStyle: 'lines' | 'plain';
+  isGridEnabled: boolean;
 }
 
 interface CanvasStore extends CanvasState {
@@ -110,7 +112,7 @@ interface CanvasStore extends CanvasState {
   searchResults: string[];
   setSearchQuery: (q: string) => void;
   setIsSearchOpen: (open: boolean) => void;
-  setGridStyle: (style: 'lines' | 'plain') => void;
+  setGridStyle: (style: 'lines' | 'plain', recordHistory?: boolean) => void;
   groupSelectedNodes: () => void;
   ungroupSelectedNodes: () => void;
   toasts: ToastMessage[];
@@ -241,18 +243,20 @@ export const useCanvasStore = create<CanvasStore>()(
       setSelectedEdgeIds: (selectedEdgeIds) => set({ selectedEdgeIds }),
 
       pushHistory: () => {
-        const { nodes, edges, freehandStrokes, past } = get();
+        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, past } = get();
         const snapshot: HistorySnapshot = {
           nodes: JSON.parse(JSON.stringify(nodes)),
           edges: JSON.parse(JSON.stringify(edges)),
           freehandStrokes: JSON.parse(JSON.stringify(freehandStrokes)),
+          gridStyle,
+          isGridEnabled,
         };
         const newPast = [...past, snapshot].slice(-50);
         set({ past: newPast, future: [] });
       },
 
       undo: () => {
-        const { past, nodes, edges, freehandStrokes, future } = get();
+        const { past, nodes, edges, freehandStrokes, gridStyle, isGridEnabled, future } = get();
         if (past.length === 0) return;
 
         const snapshot = past[past.length - 1];
@@ -260,12 +264,16 @@ export const useCanvasStore = create<CanvasStore>()(
           nodes: JSON.parse(JSON.stringify(nodes)),
           edges: JSON.parse(JSON.stringify(edges)),
           freehandStrokes: JSON.parse(JSON.stringify(freehandStrokes)),
+          gridStyle,
+          isGridEnabled,
         };
 
         set({
           nodes: snapshot.nodes,
           edges: snapshot.edges,
           freehandStrokes: snapshot.freehandStrokes,
+          gridStyle: snapshot.gridStyle,
+          isGridEnabled: snapshot.isGridEnabled,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           past: past.slice(0, past.length - 1),
@@ -275,7 +283,7 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
       redo: () => {
-        const { future, nodes, edges, freehandStrokes, past } = get();
+        const { future, nodes, edges, freehandStrokes, gridStyle, isGridEnabled, past } = get();
         if (future.length === 0) return;
 
         const snapshot = future[future.length - 1];
@@ -283,12 +291,16 @@ export const useCanvasStore = create<CanvasStore>()(
           nodes: JSON.parse(JSON.stringify(nodes)),
           edges: JSON.parse(JSON.stringify(edges)),
           freehandStrokes: JSON.parse(JSON.stringify(freehandStrokes)),
+          gridStyle,
+          isGridEnabled,
         };
 
         set({
           nodes: snapshot.nodes,
           edges: snapshot.edges,
           freehandStrokes: snapshot.freehandStrokes,
+          gridStyle: snapshot.gridStyle,
+          isGridEnabled: snapshot.isGridEnabled,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           future: future.slice(0, future.length - 1),
@@ -649,7 +661,10 @@ export const useCanvasStore = create<CanvasStore>()(
         });
       },
 
-      toggleGrid: () => set((state) => ({ isGridEnabled: !state.isGridEnabled })),
+      toggleGrid: () => {
+        get().pushHistory();
+        set((state) => ({ isGridEnabled: !state.isGridEnabled }));
+      },
 
       setZoomLevel: (zoomLevel) => set({ zoomLevel }),
 
@@ -665,7 +680,13 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
 
-      setGridStyle: (gridStyle) => set({ gridStyle, isGridEnabled: gridStyle === 'lines' }),
+      setGridStyle: (gridStyle, recordHistory = true) => {
+        const state = get();
+        const isGridEnabled = gridStyle === 'lines';
+        if (state.gridStyle === gridStyle && state.isGridEnabled === isGridEnabled) return;
+        if (recordHistory) get().pushHistory();
+        set({ gridStyle, isGridEnabled });
+      },
 
       addToast: (message, type) => {
         const id = Math.random().toString(36).substring(2, 9);

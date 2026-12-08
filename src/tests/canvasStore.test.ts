@@ -11,6 +11,7 @@ describe('canvas placement actions', () => {
       nodes: [], edges: [], selectedNodeIds: [], selectedEdgeIds: [],
       canvasMode: 'diagram', zoomLevel: 0.75,
       isPanelOpen: false, past: [], future: [],
+      gridStyle: 'lines', isGridEnabled: true,
     });
     useUiStore.setState({ currentTool: 'select', pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
     useUiStore.getState().setExportModalOpen(false);
@@ -91,6 +92,18 @@ describe('canvas placement actions', () => {
     useCanvasStore.getState().undo();
     expect(useCanvasStore.getState().nodes).toHaveLength(0);
     expect(useCanvasStore.getState().isPanelOpen).toBe(false);
+  });
+
+  it('undoes and redoes grid style changes', () => {
+    useCanvasStore.getState().setGridStyle('plain');
+    expect(useCanvasStore.getState().gridStyle).toBe('plain');
+    expect(useCanvasStore.getState().isGridEnabled).toBe(false);
+    useCanvasStore.getState().undo();
+    expect(useCanvasStore.getState().gridStyle).toBe('lines');
+    expect(useCanvasStore.getState().isGridEnabled).toBe(true);
+    useCanvasStore.getState().redo();
+    expect(useCanvasStore.getState().gridStyle).toBe('plain');
+    expect(useCanvasStore.getState().isGridEnabled).toBe(false);
   });
 
   it('toggling a modal does not re-render the diagram canvas subscription', async () => {

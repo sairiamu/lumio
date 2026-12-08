@@ -61,7 +61,7 @@ export const useFileIO = () => {
       store.setEdges(json.edges ?? []);
       if (json.freehandStrokes) store.setFreehandStrokes(json.freehandStrokes);
       if (json.shapeStyle) store.setShapeStyle(json.shapeStyle);
-      if (json.gridStyle) store.setGridStyle(json.gridStyle);
+      if (json.gridStyle) store.setGridStyle(json.gridStyle, false);
       if (json.metadata) store.setProjectMetadata(json.metadata);
 
       const name = path.split(/[\\/]/).pop()?.replace('.lumio.json', '') || 'Project';

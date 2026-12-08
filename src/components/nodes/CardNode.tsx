@@ -59,7 +59,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
     </section>
     <Handle type="source" position={Position.Bottom} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
     <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
-    <NodeResizer isVisible={!!selected} minWidth={160} minHeight={100} handleStyle={{ backgroundColor: 'var(--accent-primary-default)' }} lineStyle={{ borderColor: 'var(--accent-primary-default)' }} />
+    <NodeResizer isVisible={!!selected} minWidth={160} minHeight={100} onResizeStart={() => useCanvasStore.getState().pushHistory()} handleStyle={{ backgroundColor: 'var(--accent-primary-default)' }} lineStyle={{ borderColor: 'var(--accent-primary-default)' }} />
   </div>;
 });
 

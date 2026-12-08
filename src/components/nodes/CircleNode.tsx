@@ -2,6 +2,7 @@ import React from 'react';
 import { NodeProps, NodeResizer, Node } from '@xyflow/react';
 import { BaseNode } from './BaseNode';
 import { NodeData } from '../../types';
+import { useCanvasStore } from '../../store/canvasStore';
 
 export const CircleNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   const data = props.data as NodeData;
@@ -71,6 +72,7 @@ export const CircleNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
 
       <NodeResizer
         isVisible={!!props.selected}
+        onResizeStart={() => useCanvasStore.getState().pushHistory()}
         minWidth={48}
         minHeight={48}
         keepAspectRatio

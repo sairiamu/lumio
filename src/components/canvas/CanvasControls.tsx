@@ -215,10 +215,12 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
                   setGridStyle(opt.id as any);
                   setShowGridOptions(false);
                 }}
-                className={`p-2 rounded-lg transition-all flex items-center justify-center ${gridStyle === opt.id ? 'ring-2 ring-accent bg-accent/20' : 'hover:bg-white/10'}`}
+                className={`p-2 rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${gridStyle === opt.id ? 'ring-2 ring-accent bg-accent/20' : 'hover:bg-white/10'}`}
                 title={opt.label}
+                aria-label={opt.label}
               >
                 <opt.icon className="w-4 h-4 text-text" />
+                <span className="text-[9px] text-text-muted">{opt.label}</span>
               </button>
             ))}
           </div>

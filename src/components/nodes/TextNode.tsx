@@ -6,14 +6,14 @@ import { useCanvasStore } from '../../store/canvasStore';
 
 export const TextNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   const data = props.data;
-  const { updateNodeData } = useCanvasStore();
   useEffect(() => {
     const titleWidth = (data.title || 'Text').length * (data.fontSize || 14) * 0.62;
     const bodyWidth = (data.description || '').length * Math.max(10, (data.fontSize || 14) - 2) * 0.55;
-    const width = Math.max(48, Math.ceil(Math.max(titleWidth, bodyWidth) + 20));
+    const width = Math.max(props.width || 0, 48, Math.ceil(Math.max(titleWidth, bodyWidth) + 20));
     if (props.width && Math.abs(props.width - width) < 2) return;
-    updateNodeData(props.id, { width });
-  }, [data.title, data.description, data.fontSize, props.id, props.width, updateNodeData]);
+    const { nodes, setNodes } = useCanvasStore.getState();
+    setNodes(nodes.map(node => node.id === props.id ? { ...node, width, data: { ...node.data, width } } : node));
+  }, [data.title, data.description, data.fontSize, props.id, props.width]);
   return (
     <BaseNode
       {...props}
@@ -27,6 +27,7 @@ export const TextNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       </div>
       <NodeResizer
         isVisible={!!props.selected}
+        onResizeStart={() => useCanvasStore.getState().pushHistory()}
         minWidth={60}
         minHeight={24}
         handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}
