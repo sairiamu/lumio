@@ -68,12 +68,12 @@ export const EdgePropertiesPanel: React.FC = () => {
               onClick={() => updateEdgeData(selectedEdge.id, { animationType: a.value as any })}
               className={`py-2 flex flex-col items-center gap-1 rounded-[var(--borderRadius-sm)] transition-all border ${
                 animationType === a.value
-                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                  ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
                   : 'bg-[var(--surface-panel)] border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
               }`}
               title={a.label}
             >
-              <div className={animationType === a.value ? 'text-white' : 'text-[var(--accent-blue-default)]'}>{a.icon}</div>
+              <div className={animationType === a.value ? 'text-white' : 'text-[var(--accent-primary-default)]'}>{a.icon}</div>
               <span className="text-[8px] font-bold uppercase">{a.label}</span>
             </button>
           ))}
@@ -91,7 +91,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                     onClick={() => updateEdgeData(selectedEdge.id, { animationSpeed: s as any })}
                     className={`py-1.5 text-[10px] font-bold rounded-[var(--borderRadius-sm)] border transition ${
                       animationSpeed === s
-                        ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white'
+                        ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white'
                         : 'bg-[var(--surface-panel)] border-[var(--border-default)] text-[var(--text-primary)]'
                     }`}
                   >
@@ -111,7 +111,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                       key={color}
                       onClick={() => updateEdgeData(selectedEdge.id, { animationColor: color })}
                       className={`w-5 h-5 rounded-[var(--borderRadius-xs)] border border-[var(--border-default)] transition-transform hover:scale-110 ${
-                        animationColor === color ? 'ring-2 ring-[var(--accent-blue-default)] ring-offset-1' : ''
+                        animationColor === color ? 'ring-2 ring-[var(--accent-primary-default)] ring-offset-1' : ''
                       }`}
                       style={{ backgroundColor: color }}
                     />
@@ -145,7 +145,7 @@ export const EdgePropertiesPanel: React.FC = () => {
               onClick={() => updateEdgeData(selectedEdge.id, { strokeWidth: t.value })}
               className={`py-2.5 text-[11px] font-bold rounded-[var(--borderRadius-sm)] transition-all duration-200 border ${
                 strokeWidth === t.value
-                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                  ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
                   : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
@@ -169,11 +169,11 @@ export const EdgePropertiesPanel: React.FC = () => {
               onClick={() => updateEdgeData(selectedEdge.id, { strokeStyle: s.value as any })}
               className={`py-3 flex flex-col items-center gap-2 rounded-[var(--borderRadius-sm)] transition-all duration-200 border ${
                 strokeStyle === s.value
-                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white shadow-xs'
+                  ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
                   : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
-              <div className={strokeStyle === s.value ? 'text-white' : 'text-[var(--accent-blue-default)]'}>
+              <div className={strokeStyle === s.value ? 'text-white' : 'text-[var(--accent-primary-default)]'}>
                 {s.icon}
               </div>
               <span className="text-[10px] font-bold uppercase tracking-wider">{s.label}</span>
@@ -197,12 +197,12 @@ export const EdgePropertiesPanel: React.FC = () => {
               onClick={() => updateEdgeData(selectedEdge.id, { pathType: p.value as any })}
               className={`py-2 flex flex-col items-center gap-1 rounded-[var(--borderRadius-sm)] transition-all border ${
                 pathType === p.value
-                  ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white'
+                  ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white'
                   : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
               }`}
               title={p.label}
             >
-              <div className={pathType === p.value ? 'text-white' : 'text-[var(--accent-blue-default)]'}>{p.icon}</div>
+              <div className={pathType === p.value ? 'text-white' : 'text-[var(--accent-primary-default)]'}>{p.icon}</div>
               <span className="text-[9px] font-bold uppercase">{p.label}</span>
             </button>
           ))}
@@ -225,7 +225,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                   key={m.value}
                   onClick={() => updateEdgeData(selectedEdge.id, { lineStart: m.value as any })}
                   className={`py-2 flex justify-center rounded-[var(--borderRadius-xs)] border transition ${
-                    lineStart === m.value ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-blue-default)]'
+                    lineStart === m.value ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-primary-default)]'
                   }`}
                 >
                   {m.icon}
@@ -246,7 +246,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                   key={m.value}
                   onClick={() => updateEdgeData(selectedEdge.id, { lineEnd: m.value as any })}
                   className={`py-2 flex justify-center rounded-[var(--borderRadius-xs)] border transition ${
-                    lineEnd === m.value ? 'bg-[var(--accent-blue-default)] border-[var(--accent-blue-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-blue-default)]'
+                    lineEnd === m.value ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-primary-default)]'
                   }`}
                 >
                   {m.icon}

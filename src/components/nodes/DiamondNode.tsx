@@ -29,7 +29,7 @@ export const DiamondNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
           fontSize: 'clamp(11px, 4%, 15px)',
           fontFamily: "'Sora', sans-serif",
           fontWeight: 700,
-          color: 'var(--text)',
+          color: 'var(--text-primary)',
           textAlign: 'center',
           wordBreak: 'break-word',
           overflowWrap: 'break-word',
@@ -46,8 +46,8 @@ export const DiamondNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         isVisible={!!props.selected}
         minWidth={70}
         minHeight={70}
-        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent)', borderRadius: '50%', boxShadow: 'none' }}
-        lineStyle={{ borderColor: 'var(--accent)', borderWidth: 1, boxShadow: 'none' }}
+        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}
+        lineStyle={{ borderColor: 'var(--accent-primary-default)', borderWidth: 1, boxShadow: 'none' }}
       />
     </BaseNode>
   );

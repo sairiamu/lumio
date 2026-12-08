@@ -246,14 +246,14 @@ export const DiagramCanvas: React.FC = () => {
             variant={gridStyle === 'lines' ? ('lines' as any) : ('dots' as any)}
             gap={24}
             size={gridStyle === 'lines' ? 1 : 2}
-            color={isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)'}
+            color="var(--grid-color)"
           />
         )}
 
         {isMinimapOpen && (
           <MiniMap
-            className="rounded-[var(--borderRadius-lg)] border border-[var(--border-default)] shadow-[var(--elevation-3)] overflow-hidden"
-            style={{ backgroundColor: isDark ? '#0D0F12' : '#F8FAFC' }}
+            className="rounded-[var(--borderRadius-lg)] border border-[var(--border-control)] shadow-[var(--elevation-3)] overflow-hidden"
+            style={{ backgroundColor: 'var(--surface-panel)' }}
             zoomable
             pannable
           />

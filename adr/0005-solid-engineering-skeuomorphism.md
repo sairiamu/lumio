@@ -1,14 +1,18 @@
-# ADR 0004: Solid Engineering Skeuomorphism & Tokenization (Superseding ADR 0003 specifics)
+# ADR 0005: Tiny & Consistent Border Radi
 
 - **Status**: Accepted
 - **Date**: 2025-02-26
-- **Context**: ADR 0003 established the Drafting Desk visual identity, prohibiting glassmorphism and establishing light/dark themes. However, initial implementation retained some legacy radius values (0, 2px), an incomplete 3-tier elevation system, and lacked explicit instrument material tokens (LCD, LED, jack, cable) and strict solidity checks.
+- **Context**: Initial token designs used a larger 4–16px radius scale. However, professional engineering instruments and precision toolsets require very crisp, tight corners across all components.
 - **Decision**:
-  - **Supersede in ADR 0003**: 
-    - Radius scale is updated to `xs` (4), `sm` (6), `md` (8), `lg` (12), `xl` (16), `full`. Removed 0 and 2.
-    - Elevation is expanded to 5 tiers (`elevation.0` through `elevation.4`), enforcing top-light shading, navy-tinted shadows in Vellum, and surface lightness elevation steps >= 3% plus top inner highlights in Blueprint.
-    - Strict solidity: alpha = 1 on all surface and fill tokens unless explicitly flagged with `$extensions.allowAlpha`.
-    - Introduction of dedicated engineering instrument material tokens (bezel, key, well, etched text, LCD, LED variants, jack, cable).
+  - **Very small radii by owner decision; supersedes the 4-24px scale in the v1.0 spec.**
+  - Radius scale is updated to:
+    - `xs`: `2px`
+    - `sm`: `3px`
+    - `md`: `4px`
+    - `lg`: `5px`
+    - `xl`: `6px`
+    - `pill`: `9999px`
+  - All rectangular surfaces (panels, modals, cards, inputs, buttons, node bodies, menus, toasts, command palettes, tooltips) must use `--borderRadius-*` tokens. `pill` / circle is reserved exclusively for LED dots, badges, avatar-like dots, and connection/resizer handles.
 - **Consequences**:
-  - Uncompromising physical workstation feel with predictable, high-contrast engineering instruments.
-  - Fully automated build-time token checks preventing visual regressions or contrast violations.
+  - Crisp, professional instrument aesthetic.
+  - Consistent token-driven corner radii across the entire application.

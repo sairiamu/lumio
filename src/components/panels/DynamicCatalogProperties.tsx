@@ -34,7 +34,7 @@ export const DynamicCatalogProperties: React.FC = () => {
     <div className="flex flex-col gap-3 mt-4">
       <div className="flex items-center gap-2 mb-1">
         <Plate className="flex items-center gap-2 w-full">
-          <Cpu size={14} className="text-[var(--accent-blue-default)]" />
+          <Cpu size={14} className="text-[var(--accent-primary-default)]" />
           <span>Technical Parameters</span>
         </Plate>
       </div>
@@ -70,7 +70,7 @@ export const DynamicCatalogProperties: React.FC = () => {
                       id={`prop-${prop.key}`}
                       checked={currentValue === 'true'}
                       onChange={(e) => handlePropertyChange(prop.key, String(e.target.checked))}
-                      className="w-3.5 h-3.5 rounded-[var(--borderRadius-xs)] bg-[var(--surface-panel)] border border-[var(--border-default)] text-[var(--accent-blue-default)] focus:ring-0 focus:ring-offset-0 cursor-pointer"
+                      className="w-3.5 h-3.5 rounded-[var(--borderRadius-xs)] bg-[var(--surface-panel)] border border-[var(--border-default)] text-[var(--accent-primary-default)] focus:ring-0 focus:ring-offset-0 cursor-pointer"
                     />
                     <label htmlFor={`prop-${prop.key}`} className="text-[11px] text-[var(--text-secondary)] select-none cursor-pointer">
                       {prop.description || 'Enable capability'}

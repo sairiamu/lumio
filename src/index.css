@@ -1,28 +1,11 @@
 @import "@xyflow/react/dist/style.css";
 @import "tailwindcss";
 @import "./design/tokens.css";
-@import "./design/legacy-aliases.css";
 
 @theme {
   --font-mono: "JetBrains Mono", monospace;
   --font-sans: "Inter", sans-serif;
   --font-sora: "Sora", sans-serif;
-
-  --color-bg-base: var(--surface-canvas);
-  --color-bg-surface: var(--surface-panel);
-  --color-bg-elevated: var(--surface-raised);
-  --color-border-default: var(--border-default);
-  --color-border-focus: var(--border-focus);
-  --color-text-primary: var(--text-primary);
-  --color-text-muted: var(--text-muted);
-  --color-text-subtle: var(--text-muted);
-  --color-accent-primary: var(--accent-primary-default);
-  --color-accent-hover: var(--accent-primary-hover);
-  --color-success: var(--status-success);
-  --color-warning: var(--status-warning);
-  --color-danger: var(--status-danger);
-  --color-info: var(--status-info);
-  --color-grid: var(--border-subtle);
 }
 
 html, body, #root {
@@ -53,7 +36,7 @@ html, body, #root {
 /* Professional Form Controls */
 .workbench-input {
   background-color: var(--surface-raised);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   color: var(--text-primary);
   border-radius: var(--borderRadius-sm);
   padding: 6px 10px;

@@ -15,8 +15,8 @@ export const RectNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         isVisible={!!props.selected}
         minWidth={80}
         minHeight={40}
-        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent)', borderRadius: '50%', boxShadow: 'none' }}
-        lineStyle={{ borderColor: 'var(--accent)', borderWidth: 1, boxShadow: 'none' }}
+        handleStyle={{ width: 10, height: 10, backgroundColor: 'var(--accent-primary-default)', borderRadius: '50%', boxShadow: 'none' }}
+        lineStyle={{ borderColor: 'var(--accent-primary-default)', borderWidth: 1, boxShadow: 'none' }}
       />
     </BaseNode>
    

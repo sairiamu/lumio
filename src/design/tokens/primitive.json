@@ -57,11 +57,11 @@
     "8": { "$value": "32px", "$type": "dimension" }
   },
   "borderRadius": {
-    "xs": { "$value": "4px", "$type": "dimension" },
-    "sm": { "$value": "6px", "$type": "dimension" },
-    "md": { "$value": "8px", "$type": "dimension" },
-    "lg": { "$value": "12px", "$type": "dimension" },
-    "xl": { "$value": "16px", "$type": "dimension" },
+    "xs": { "$value": "2px", "$type": "dimension" },
+    "sm": { "$value": "3px", "$type": "dimension" },
+    "md": { "$value": "4px", "$type": "dimension" },
+    "lg": { "$value": "5px", "$type": "dimension" },
+    "xl": { "$value": "6px", "$type": "dimension" },
     "pill": { "$value": "9999px", "$type": "dimension" }
   },
   "fontFamily": {

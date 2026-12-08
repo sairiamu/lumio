@@ -2,7 +2,6 @@ import React from 'react';
 import { useViewport } from '@xyflow/react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { Plate, Led, Lcd } from '../../design/primitives';
-import { MousePointer2, Pencil } from 'lucide-react';
 
 export const StatusBar: React.FC = () => {
   const { nodes, canvasMode, trackedNodeId } = useCanvasStore();
@@ -23,7 +22,7 @@ export const StatusBar: React.FC = () => {
       </div>
 
       {trackedNodeId && (
-        <div className="absolute left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[var(--accent-blue-default)] text-white rounded font-semibold flex items-center gap-2 shadow border border-[var(--border-default)]">
+        <div className="absolute left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[var(--accent-primary-default)] text-[var(--text-on-accent)] rounded font-semibold flex items-center gap-2 shadow border border-[var(--border-control)]">
           <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
           <span>Tracking Relations — Press Esc to clear</span>
         </div>

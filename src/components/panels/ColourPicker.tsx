@@ -179,7 +179,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
               onClick={() => setActiveTab(tab)}
               className={`py-1.5 text-xs font-semibold uppercase tracking-wider transition ${
                 activeTab === tab
-                  ? 'bg-[var(--accent-blue-default)] text-white shadow-xs'
+                  ? 'bg-[var(--accent-primary-default)] text-white shadow-xs'
                   : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] hover:bg-[var(--surface-panel)]'
               }`}
             >
@@ -201,7 +201,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
             onClick={() => handleSwatchSelect(color)}
             className={`h-7 w-7 rounded-[var(--borderRadius-md)] transition-transform duration-150 border border-[var(--border-default)] ${
               isSelectedSwatch(color)
-                ? 'ring-2 ring-offset-1 ring-[var(--accent-blue-default)] scale-105'
+                ? 'ring-2 ring-offset-1 ring-[var(--accent-primary-default)] scale-105'
                 : 'hover:scale-110'
             }`}
             style={{ backgroundColor: color }}
@@ -251,7 +251,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
           step={1}
           value={activeOpacity}
           onChange={(event) => handleOpacityChange(Number(event.target.value))}
-          className="w-full accent-[var(--accent-blue-default)] cursor-pointer"
+          className="w-full accent-[var(--accent-primary-default)] cursor-pointer"
         />
       </div>
     </div>

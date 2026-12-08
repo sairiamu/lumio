@@ -1,5 +1,5 @@
 /**
- * Token Check Script: Solidity, radius scanner, backdrop-filter check, and WCAG contrast verification with ratio table.
+ * Token Check Script: Solidity, radius scanner, backdrop-filter check, undefined/self-referencing CSS variables check, and WCAG contrast verification with ratio table.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,6 @@ import path from 'node:path';
 const allowlistPath = path.resolve('scripts/token-allowlist.json');
 const allowlist = fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, 'utf8')) : { allowedLiterals: [], allowedEffects: [], allowedRadius: [] };
 const allowedEffectsSet = new Set((allowlist.allowedEffects || []).map(item => `${item.file}:${item.line}`));
-const allowedRadiusSet = new Set((allowlist.allowedRadius || []).map(item => `${item.file}:${item.line}`));
 
 function hexToRgb(hex) {
   let clean = hex.replace('#', '');
@@ -68,7 +67,87 @@ function checkSolidity(obj, prefix = '') {
 }
 checkSolidity(semanticTokens, 'semantic');
 
-// 2. Contrast Checks & Ratio Table
+// 2. Check Self-Referencing Variables in Token Files
+function checkSelfReferencing(obj, pathKey = '') {
+  for (const [key, val] of Object.entries(obj)) {
+    const currentPath = pathKey ? `${pathKey}.${key}` : key;
+    if (val && typeof val === 'object') {
+      if ('$value' in val) {
+        const v = val.$value;
+        if (typeof v === 'string' && v.includes(`{${currentPath}}`)) {
+          console.error(`[Self-Referencing Token Error] Token ${currentPath} references itself: ${v}`);
+          errors++;
+        }
+      } else {
+        checkSelfReferencing(val, currentPath);
+      }
+    }
+  }
+}
+['primitive.json', 'semantic.json', 'material.json', 'component.json'].forEach(file => {
+  checkSelfReferencing(loadJson(file));
+});
+
+// Extract defined CSS variables from generated theme files & index.css
+const definedVars = new Set();
+const themeFiles = [
+  path.resolve('src/design/themes/vellum.css'),
+  path.resolve('src/design/themes/blueprint.css'),
+  path.resolve('src/design/tokens.css'),
+  path.resolve('src/index.css')
+];
+themeFiles.forEach(file => {
+  if (fs.existsSync(file)) {
+    const content = fs.readFileSync(file, 'utf8');
+    const matches = content.matchAll(/--([a-z0-9-]+)\s*:/g);
+    for (const m of matches) {
+      definedVars.add(m[1]);
+    }
+  }
+});
+
+// 3. Scan src/ for undefined var(--x) and backdrop-filter
+function scanDirectory(dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  let localErrors = 0;
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'design') continue;
+      localErrors += scanDirectory(fullPath);
+    } else if (entry.isFile() && /\.(tsx?|css)$/.test(entry.name)) {
+      const content = fs.readFileSync(fullPath, 'utf8');
+      const lines = content.split('\n');
+
+      lines.forEach((line, index) => {
+        const lineNum = index + 1;
+        const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
+        const key = `${relPath}:${lineNum}`;
+
+        if (/backdrop-(filter|blur)/.test(line) && !allowedEffectsSet.has(key)) {
+          console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
+          localErrors++;
+        }
+
+        // Check var(--x) usages
+        const varMatches = line.matchAll(/var\(--([a-z0-9-]+)\)/g);
+        for (const vm of varMatches) {
+          const varName = vm[1];
+          if (!definedVars.has(varName)) {
+            console.error(`[Undefined Variable Error] ${relPath}:${lineNum}: var(--${varName}) has no definition.`);
+            localErrors++;
+          }
+        }
+      });
+    }
+  }
+  return localErrors;
+}
+
+errors += scanDirectory(path.resolve('src'));
+
+// 4. Contrast Checks & Ratio Table
 const vellumPairs = [
   { text: '#1F2328', surface: '#FFFFFF', min: 4.5, name: 'Primary text on canvas' },
   { text: '#32383F', surface: '#F6F8FA', min: 4.5, name: 'Secondary text on surface' },
@@ -77,6 +156,8 @@ const vellumPairs = [
   { text: '#FFFFFF', surface: '#0969DA', min: 4.5, name: 'Text on blue fill' },
   { text: '#FFFFFF', surface: '#BC4C00', min: 4.5, name: 'Text on orange fill' },
   { text: '#0969DA', surface: '#FFFFFF', min: 3.0, name: 'Focus ring / UI on canvas' },
+  { text: '#656D76', surface: '#F6F8FA', min: 3.0, name: 'Control border on surface panel' },
+  { text: '#656D76', surface: '#FFFFFF', min: 3.0, name: 'Control border on surface raised' },
 ];
 
 const blueprintPairs = [
@@ -87,6 +168,8 @@ const blueprintPairs = [
   { text: '#FFFFFF', surface: '#1F6FEB', min: 4.5, name: 'Text on blue fill' },
   { text: '#FFFFFF', surface: '#C2410C', min: 4.5, name: 'Text on orange fill' },
   { text: '#2F81F6', surface: '#0D1117', min: 3.0, name: 'Focus ring / UI on canvas' },
+  { text: '#8B949E', surface: '#161B22', min: 3.0, name: 'Control border on surface panel' },
+  { text: '#8B949E', surface: '#21262D', min: 3.0, name: 'Control border on surface raised' },
 ];
 
 function verifyAndPrintTable(pairs, themeName) {
@@ -110,40 +193,9 @@ function verifyAndPrintTable(pairs, themeName) {
 verifyAndPrintTable(vellumPairs, 'Vellum (Light)');
 verifyAndPrintTable(blueprintPairs, 'Blueprint (Dark)');
 
-// 3. Scan radius & backdrop-filter
-function scanDirectory(dir) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  let localErrors = 0;
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'design') continue;
-      localErrors += scanDirectory(fullPath);
-    } else if (entry.isFile() && /\.(tsx?|css)$/.test(entry.name)) {
-      const content = fs.readFileSync(fullPath, 'utf8');
-      const lines = content.split('\n');
-
-      lines.forEach((line, index) => {
-        const lineNum = index + 1;
-        const relPath = path.relative(process.cwd(), fullPath).replace(/\\/g, '/');
-        const key = `${relPath}:${lineNum}`;
-
-        if (/backdrop-(filter|blur)/.test(line) && !allowedEffectsSet.has(key)) {
-          console.error(`[Forbidden Effect] ${relPath}:${lineNum}: backdrop-filter/blur is prohibited by Drafting Desk spec.`);
-          localErrors++;
-        }
-      });
-    }
-  }
-  return localErrors;
-}
-
-errors += scanDirectory(path.resolve('src'));
-
 if (errors > 0) {
   console.error(`Token check failed with ${errors} total error(s).`);
   process.exit(1);
 }
 
-console.log('\nToken check passed successfully: solidity, rounded radii, no backdrop-filter, and WCAG contrast verified.');
+console.log('\nToken check passed successfully: solidity, rounded radii, no backdrop-filter, variable definitions, and WCAG contrast verified.');

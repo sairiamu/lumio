@@ -20,9 +20,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   ...props
 }, ref) => {
   const sizeStyles = {
-    sm: 'px-2.5 py-1 text-xs gap-1.5 rounded-[var(--borderRadius-lg)]',
-    md: 'px-3.5 py-1.5 text-sm gap-2 rounded-[var(--borderRadius-xl)]',
-    lg: 'px-5 py-2.5 text-base gap-2.5 rounded-[var(--borderRadius-2xl)]',
+    sm: 'px-2.5 py-1 text-xs gap-1.5 rounded-[var(--borderRadius-xs)]',
+    md: 'px-3.5 py-1.5 text-sm gap-2 rounded-[var(--borderRadius-sm)]',
+    lg: 'px-5 py-2.5 text-base gap-2.5 rounded-[var(--borderRadius-md)]',
   };
 
   const variantStyles = {

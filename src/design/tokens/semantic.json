@@ -19,6 +19,10 @@
     "overlay": {
       "light": { "$value": "rgba(246, 248, 250, 0.9)", "$type": "color", "$extensions": { "allowAlpha": true } },
       "dark": { "$value": "rgba(22, 27, 34, 0.9)", "$type": "color", "$extensions": { "allowAlpha": true } }
+    },
+    "grid": {
+      "light": { "$value": "rgba(0, 0, 0, 0.15)", "$type": "color", "$extensions": { "allowAlpha": true } },
+      "dark": { "$value": "rgba(255, 255, 255, 0.15)", "$type": "color", "$extensions": { "allowAlpha": true } }
     }
   },
   "border": {
@@ -31,6 +35,10 @@
       "dark": { "$value": "#30363D", "$type": "color" }
     },
     "strong": {
+      "light": { "$value": "#656D76", "$type": "color" },
+      "dark": { "$value": "#8B949E", "$type": "color" }
+    },
+    "control": {
       "light": { "$value": "#656D76", "$type": "color" },
       "dark": { "$value": "#8B949E", "$type": "color" }
     },

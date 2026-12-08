@@ -4,7 +4,7 @@ import { resolveNodeAppearance } from './nodeResolver';
 describe('Node Appearance & Fill Resolver', () => {
   it('resolves default category tint when fill is missing or transparent', () => {
     const res = resolveNodeAppearance({ category: 'compute' }, 'rect');
-    expect(res.fill).toBe('var(--accent-blue-subtle)');
+    expect(res.fill).toBe('var(--accent-primary-subtle)');
   });
 
   it('never resolves shape/card kinds to transparent', () => {

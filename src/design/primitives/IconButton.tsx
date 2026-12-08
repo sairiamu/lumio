@@ -25,9 +25,9 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
   ...props
 }, ref) => {
   const sizeStyles = {
-    sm: 'w-7 h-7 rounded-[var(--borderRadius-md)]',
-    md: 'w-9 h-9 rounded-[var(--borderRadius-lg)]',
-    lg: 'w-11 h-11 rounded-[var(--borderRadius-xl)]',
+    sm: 'w-7 h-7 rounded-[var(--borderRadius-xs)]',
+    md: 'w-9 h-9 rounded-[var(--borderRadius-sm)]',
+    lg: 'w-11 h-11 rounded-[var(--borderRadius-md)]',
   };
 
   const iconSizes = {

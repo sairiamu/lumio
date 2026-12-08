@@ -6,12 +6,12 @@ export interface ResolvedNodeAppearance {
 }
 
 const CATEGORY_TINTS: Record<string, { tint: string; band: string }> = {
-  compute: { tint: 'var(--accent-blue-subtle)', band: 'var(--accent-blue-default)' },
+  compute: { tint: 'var(--accent-primary-subtle)', band: 'var(--accent-primary-default)' },
   storage: { tint: 'var(--surface-inset)', band: 'var(--border-strong)' },
-  network: { tint: 'var(--accent-yellow-subtle)', band: 'var(--accent-yellow-default)' },
-  messaging: { tint: 'var(--accent-blue-subtle)', band: 'var(--accent-blue-active)' },
+  network: { tint: 'var(--accent-secondary-subtle)', band: 'var(--accent-secondary-default)' },
+  messaging: { tint: 'var(--accent-primary-subtle)', band: 'var(--accent-primary-active)' },
   security: { tint: 'var(--surface-inset)', band: 'var(--text-primary)' },
-  external: { tint: 'var(--accent-yellow-subtle)', band: 'var(--accent-yellow-hover)' },
+  external: { tint: 'var(--accent-secondary-subtle)', band: 'var(--accent-secondary-hover)' },
   generic: { tint: 'var(--surface-raised)', band: 'var(--border-default)' },
 };
 

@@ -53,7 +53,7 @@ export const Menu: React.FC<MenuProps> = ({ trigger, items, align = 'left' }) =>
         <div
           role="menu"
           className={`
-            absolute z-[250] mt-1.5 w-48 rounded-[var(--borderRadius-xl)] bg-[var(--surface-panel)]
+            absolute z-[250] mt-1.5 w-48 rounded-[var(--borderRadius-md)] bg-[var(--surface-panel)]
             border border-[var(--border-default)] shadow-[var(--elevation-3)] py-1.5
             animate-in fade-in zoom-in-95 duration-100
             ${align === 'right' ? 'right-0' : 'left-0'}

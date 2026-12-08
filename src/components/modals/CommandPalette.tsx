@@ -106,7 +106,7 @@ export const CommandPalette = () => {
                       id={`cmd-item-${flatIndex}`}
                       className={`flex items-center px-4 py-2.5 cursor-pointer transition-colors relative ${
                         isSelected
-                          ? 'bg-[var(--accent-blue-subtle)] text-[var(--text-primary)] border-l-2 border-[var(--accent-blue-default)]'
+                          ? 'bg-[var(--accent-primary-subtle)] text-[var(--text-primary)] border-l-2 border-[var(--accent-primary-default)]'
                           : 'hover:bg-[var(--surface-raised)] border-l-2 border-transparent text-[var(--text-secondary)]'
                       }`}
                       onClick={() => {
@@ -116,9 +116,9 @@ export const CommandPalette = () => {
                       onMouseEnter={() => setSelectedIndex(flatIndex)}
                     >
                       {isSelected && (
-                        <span className="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent-yellow-default)] shadow-[0_0_6px_var(--accent-yellow-default)]" />
+                        <span className="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary-default)] shadow-[0_0_6px_var(--accent-secondary-default)]" />
                       )}
-                      <cmd.icon className={`w-4 h-4 mr-3 shrink-0 ${isSelected ? 'text-[var(--accent-blue-default)]' : 'text-[var(--text-muted)]'}`} />
+                      <cmd.icon className={`w-4 h-4 mr-3 shrink-0 ${isSelected ? 'text-[var(--accent-primary-default)]' : 'text-[var(--text-muted)]'}`} />
                       <div className="flex-1 min-w-0">
                         <div className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
                           {cmd.label}

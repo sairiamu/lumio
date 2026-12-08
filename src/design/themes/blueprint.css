@@ -9,7 +9,9 @@
   --border-subtle: #30363D;
   --border-default: #30363D;
   --border-strong: #8B949E;
+  --border-control: #8B949E;
   --border-focus: #2F81F6;
+  --grid-color: rgba(255, 255, 255, 0.15);
 
   --text-primary: #E6EDF3;
   --text-secondary: #C9D1D9;

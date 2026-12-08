@@ -14,9 +14,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
   ...props
 }, ref) => {
   const sizeStyles = {
-    sm: 'px-2 py-1 text-xs rounded-[var(--borderRadius-md)]',
-    md: 'px-3 py-1.5 text-sm rounded-[var(--borderRadius-lg)]',
-    lg: 'px-4 py-2 text-base rounded-[var(--borderRadius-xl)]',
+    sm: 'px-2 py-1 text-xs rounded-[var(--borderRadius-xs)]',
+    md: 'px-3 py-1.5 text-sm rounded-[var(--borderRadius-sm)]',
+    lg: 'px-4 py-2 text-base rounded-[var(--borderRadius-md)]',
   };
 
   return (
@@ -32,7 +32,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
         className={`
           w-full bg-[var(--surface-inset)] border border-[var(--border-default)] text-[var(--text-primary)]
           placeholder:text-[var(--text-muted)] outline-none transition-all
-          focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-yellow-default)]/40
+          focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--accent-secondary-default)]/40
           disabled:opacity-50 disabled:pointer-events-none
           ${Icon ? 'pl-9' : ''}
           ${sizeStyles[size]}
