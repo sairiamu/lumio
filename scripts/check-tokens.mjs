@@ -3,6 +3,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { findCssVariableErrors } from './token-variable-checks.mjs';
 
 const allowlistPath = path.resolve('scripts/token-allowlist.json');
 const allowlist = fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, 'utf8')) : { allowedLiterals: [], allowedEffects: [], allowedRadius: [] };
@@ -98,11 +99,18 @@ function listSourceFiles(dir) {
 }
 
 const sourceFiles = listSourceFiles(path.resolve('src'));
-const definedVars = new Set();
-for (const file of sourceFiles) {
-  const content = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const match of content.matchAll(/--([a-zA-Z0-9-]+)['"]?\s*:/g)) definedVars.add(match[1]);
-  for (const match of content.matchAll(/setProperty\(\s*['"]--([a-z0-9-]+)['"]/g)) definedVars.add(match[1]);
+const variableFiles = sourceFiles.map(file => ({
+  path: path.relative(process.cwd(), file).replace(/\\/g, '/'),
+  content: fs.readFileSync(file, 'utf8'),
+}));
+const variableErrors = findCssVariableErrors(variableFiles);
+for (const issue of variableErrors) {
+  if (issue.type === 'self-reference') {
+    console.error(`[Self-Referencing Variable Error] ${issue.path}:${issue.line}: --${issue.variable} references itself.`);
+  } else {
+    console.error(`[Undefined Variable Error] ${issue.path}:${issue.line}: var(--${issue.variable}) has no definition.`);
+  }
+  errors++;
 }
 
 // 3. Scan src/ for undefined and self-referencing CSS variables and forbidden effects.
@@ -120,21 +128,6 @@ for (const fullPath of sourceFiles) {
       errors++;
     }
 
-    const declaration = uncommentedLine.match(/--([a-z0-9-]+)\s*:\s*([^;{}]+)/);
-    if (declaration) {
-      const [, declaredName, value] = declaration;
-      if ([...value.matchAll(/var\(--([a-zA-Z0-9-]+)(?=[),\s])/g)].some(match => match[1] === declaredName)) {
-        console.error(`[Self-Referencing Variable Error] ${relPath}:${lineNum}: --${declaredName} references itself.`);
-        errors++;
-      }
-    }
-
-    for (const match of uncommentedLine.matchAll(/var\(--([a-zA-Z0-9-]+)(?=[),\s])/g)) {
-      if (!definedVars.has(match[1])) {
-        console.error(`[Undefined Variable Error] ${relPath}:${lineNum}: var(--${match[1]}) has no definition.`);
-        errors++;
-      }
-    }
   });
 }
 

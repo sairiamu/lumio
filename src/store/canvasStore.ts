@@ -21,6 +21,7 @@ import { catalogRegistry } from '../data/architectureCatalog';
 import { RelationshipConstraint } from '../types/catalog';
 import { EdgeRelationshipType } from '../types/semantic';
 import { useUiStore } from './uiStore';
+import { getNodeTypeForTool } from '../utils/nodePlacement';
 
 export interface ToastMessage {
   id: string;
@@ -449,8 +450,8 @@ export const useCanvasStore = create<CanvasStore>()(
         const ui = useUiStore.getState();
         const tool = ui.currentTool;
         const catalogItem = ui.pendingCatalogItemId ? catalogRegistry.getItem(ui.pendingCatalogItemId) : null;
-        const type = tool === 'place' ? 'universal' : tool;
-        if (!['rect', 'circle', 'diamond', 'text', 'card', 'universal'].includes(type)) return null;
+        const type = getNodeTypeForTool(tool);
+        if (!type) return null;
         const width = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 280 : type === 'universal' ? 100 : 180;
         const height = type === 'circle' || type === 'diamond' ? 180 : type === 'card' ? 160 : type === 'universal' ? 100 : 100;
         const id = `node_${Date.now()}_${state.nodes.length}`;
