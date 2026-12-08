@@ -98,12 +98,14 @@ export interface EdgeData extends Record<string, unknown> {
   animated: boolean;
   lineEnd: 'none' | 'arrow' | 'circle'; // Arrowheads/Jointers
   lineStart: 'none' | 'arrow' | 'circle';
-  pathType: 'default' | 'smooth' | 'step' | 'straight' | 'smoothstep';
+  pathType: EdgePathType;
   animationType?: 'none' | 'flow' | 'pulse' | 'dash-march' | 'signal';
   animationSpeed?: 'slow' | 'normal' | 'fast';
   animationColor?: string;
   semantic?: EdgeSemantic;
 }
+
+export type EdgePathType = 'default' | 'bezier' | 'smooth' | 'step' | 'straight' | 'smoothstep';
 
 export interface ProjectMetadata {
   description?: string;
@@ -125,6 +127,8 @@ export interface CanvasState {
   penWidth: number;
   isGridEnabled: boolean;
   gridStyle: 'lines' | 'plain';
+  defaultPathType: EdgePathType;
+  preferredDefaultPathType: EdgePathType;
   zoomLevel: number;
   trackedNodeId: string | null;
   projectName: string;

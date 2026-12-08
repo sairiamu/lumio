@@ -13,7 +13,7 @@ import {
   OnEdgesChange,
   OnConnect
 } from '@xyflow/react';
-import { CanvasState, CanvasMode, ToolType, ShapeStyle, Stroke, NodeData, EdgeData, ProjectMetadata } from '../types';
+import { CanvasState, CanvasMode, ToolType, ShapeStyle, Stroke, NodeData, EdgeData, EdgePathType, ProjectMetadata } from '../types';
 import { NodeSemantic } from '../types/semantic';
 import { ThemeName } from '../themes/themes';
 import { Template } from '../data/templates';
@@ -31,12 +31,18 @@ export interface ToastMessage {
   type: 'success' | 'error' | 'info';
 }
 
+const readPreferredPathType = (): EdgePathType => {
+  const value = localStorage.getItem('lumio-default-path-type');
+  return value === 'smoothstep' || value === 'step' || value === 'straight' || value === 'bezier' ? value : 'bezier';
+};
+
 interface HistorySnapshot {
   nodes: Node<NodeData>[];
   edges: Edge<EdgeData>[];
   freehandStrokes: Stroke[];
   gridStyle: 'lines' | 'plain';
   isGridEnabled: boolean;
+  defaultPathType: EdgePathType;
 }
 
 interface CanvasStore extends CanvasState {
@@ -51,6 +57,7 @@ interface CanvasStore extends CanvasState {
   onConnect: OnConnect;
   updateNodeData: (nodeId: string, data: Partial<NodeData>) => void;
   updateEdgeData: (edgeId: string, data: Partial<EdgeData>) => void;
+  updateEdgesData: (edgeIds: string[], data: Partial<EdgeData>) => void;
   setCanvasMode: (mode: CanvasMode) => void;
   setCurrentTool: (tool: ToolType) => void;
   placeNodeAt: (center: { x: number; y: number }) => string | null;
@@ -114,6 +121,9 @@ interface CanvasStore extends CanvasState {
   setSearchQuery: (q: string) => void;
   setIsSearchOpen: (open: boolean) => void;
   setGridStyle: (style: 'lines' | 'plain', recordHistory?: boolean) => void;
+  setDefaultPathType: (pathType: EdgePathType) => void;
+  loadProjectDefaultPathType: (pathType?: EdgePathType) => void;
+  resetProjectDefaultPathType: () => void;
   groupSelectedNodes: () => void;
   ungroupSelectedNodes: () => void;
   toggleGroupCollapsed: (groupId: string) => void;
@@ -167,6 +177,8 @@ export const useCanvasStore = create<CanvasStore>()(
       penWidth: 3,
       isGridEnabled: true,
       gridStyle: 'lines',
+      defaultPathType: readPreferredPathType(),
+      preferredDefaultPathType: readPreferredPathType(),
       zoomLevel: 1,
       isPanelOpen: false,
       trackedNodeId: null,
@@ -247,20 +259,21 @@ export const useCanvasStore = create<CanvasStore>()(
       setSelectedEdgeIds: (selectedEdgeIds) => set({ selectedEdgeIds }),
 
       pushHistory: () => {
-        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, past } = get();
+        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, past } = get();
         const snapshot: HistorySnapshot = {
           nodes: JSON.parse(JSON.stringify(nodes)),
           edges: JSON.parse(JSON.stringify(edges)),
           freehandStrokes: JSON.parse(JSON.stringify(freehandStrokes)),
           gridStyle,
           isGridEnabled,
+          defaultPathType,
         };
         const newPast = [...past, snapshot].slice(-50);
         set({ past: newPast, future: [] });
       },
 
       undo: () => {
-        const { past, nodes, edges, freehandStrokes, gridStyle, isGridEnabled, future } = get();
+        const { past, nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, future } = get();
         if (past.length === 0) return;
 
         const snapshot = past[past.length - 1];
@@ -270,6 +283,7 @@ export const useCanvasStore = create<CanvasStore>()(
           freehandStrokes: JSON.parse(JSON.stringify(freehandStrokes)),
           gridStyle,
           isGridEnabled,
+          defaultPathType,
         };
 
         set({
@@ -278,6 +292,7 @@ export const useCanvasStore = create<CanvasStore>()(
           freehandStrokes: snapshot.freehandStrokes,
           gridStyle: snapshot.gridStyle,
           isGridEnabled: snapshot.isGridEnabled,
+          defaultPathType: snapshot.defaultPathType,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           past: past.slice(0, past.length - 1),
@@ -287,7 +302,7 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
       redo: () => {
-        const { future, nodes, edges, freehandStrokes, gridStyle, isGridEnabled, past } = get();
+        const { future, nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, past } = get();
         if (future.length === 0) return;
 
         const snapshot = future[future.length - 1];
@@ -297,6 +312,7 @@ export const useCanvasStore = create<CanvasStore>()(
           freehandStrokes: JSON.parse(JSON.stringify(freehandStrokes)),
           gridStyle,
           isGridEnabled,
+          defaultPathType,
         };
 
         set({
@@ -305,6 +321,7 @@ export const useCanvasStore = create<CanvasStore>()(
           freehandStrokes: snapshot.freehandStrokes,
           gridStyle: snapshot.gridStyle,
           isGridEnabled: snapshot.isGridEnabled,
+          defaultPathType: snapshot.defaultPathType,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           future: future.slice(0, future.length - 1),
@@ -373,6 +390,14 @@ export const useCanvasStore = create<CanvasStore>()(
         }));
       },
 
+      updateEdgesData: (edgeIds, data) => {
+        const targets = new Set(edgeIds);
+        const edges = get().edges;
+        if (!edges.some((edge) => targets.has(edge.id))) return;
+        get().pushHistory();
+        set({ edges: edges.map((edge) => targets.has(edge.id) ? { ...edge, data: { ...(edge.data || {}), ...data } as EdgeData } : edge), isDirty: true });
+      },
+
       onEdgesChange: (changes: EdgeChange<Edge<EdgeData>>[]) => {
         const nextEdges = applyEdgeChanges<Edge<EdgeData>>(changes, get().edges);
         const selectedEdgeIds = nextEdges.filter((edge) => edge.selected).map((edge) => edge.id);
@@ -416,7 +441,7 @@ export const useCanvasStore = create<CanvasStore>()(
         const newEdge: Edge<EdgeData> = {
           ...connection,
           id: `edge_${Date.now()}`,
-          type: 'default',
+          type: 'lumio',
           data: {
             strokeColor: 'var(--text-muted)',
             strokeWidth: 2,
@@ -424,7 +449,7 @@ export const useCanvasStore = create<CanvasStore>()(
             animated: false,
             lineEnd: 'arrow',
             lineStart: 'none',
-            pathType: 'default',
+            pathType: get().defaultPathType,
             animationType: 'none',
             animationSpeed: 'normal',
             semantic: {
@@ -699,6 +724,34 @@ export const useCanvasStore = create<CanvasStore>()(
         set({ gridStyle, isGridEnabled });
       },
 
+      setDefaultPathType: (defaultPathType) => {
+        const { edges, defaultPathType: current, preferredDefaultPathType } = get();
+        if (current === defaultPathType) {
+          if (preferredDefaultPathType !== defaultPathType) {
+            localStorage.setItem('lumio-default-path-type', defaultPathType);
+            set({ preferredDefaultPathType: defaultPathType });
+          }
+          return;
+        }
+        get().pushHistory();
+        const updatedEdges = edges.map((edge) => edge.data?.pathType === 'default'
+          ? { ...edge, data: { ...edge.data, pathType: defaultPathType } as EdgeData }
+          : edge);
+        localStorage.setItem('lumio-default-path-type', defaultPathType);
+        set({ defaultPathType, preferredDefaultPathType: defaultPathType, edges: updatedEdges, isDirty: true });
+      },
+      loadProjectDefaultPathType: (pathType) => {
+        const safe = pathType === 'bezier' || pathType === 'smoothstep' || pathType === 'step' || pathType === 'straight' ? pathType : 'default';
+        set({ defaultPathType: safe });
+      },
+      resetProjectDefaultPathType: () => {
+        const preferred = get().preferredDefaultPathType;
+        const edges = get().edges.map((edge) => edge.data?.pathType === 'default'
+          ? { ...edge, data: { ...edge.data, pathType: preferred } as EdgeData }
+          : edge);
+        set({ defaultPathType: preferred, edges, isDirty: false });
+      },
+
       addToast: (message, type) => {
         const id = Math.random().toString(36).substring(2, 9);
         set((state) => ({
@@ -795,6 +848,7 @@ export const useCanvasStore = create<CanvasStore>()(
         recentProjects: state.recentProjects,
         customTemplates: state.customTemplates,
         currentTheme: state.currentTheme,
+        preferredDefaultPathType: state.preferredDefaultPathType,
       }),
     }
   )

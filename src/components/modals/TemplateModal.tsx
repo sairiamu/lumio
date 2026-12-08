@@ -52,6 +52,7 @@ export const TemplateModal: React.FC = () => {
     edges,
     setNodes,
     setEdges,
+    resetProjectDefaultPathType,
     isDirty,
     setProjectName,
     customTemplates,
@@ -93,6 +94,7 @@ export const TemplateModal: React.FC = () => {
 
     setNodes(template.nodes);
     setEdges(template.edges);
+    resetProjectDefaultPathType();
     setProjectName(template.name);
     setIsDirty(false);
     setTemplateModalOpen(false);

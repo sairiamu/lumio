@@ -1,5 +1,5 @@
 import { Node, Edge } from '@xyflow/react';
-import { NodeData, EdgeData, ProjectMetadata, Stroke } from '../../types';
+import { NodeData, EdgeData, EdgePathType, ProjectMetadata, Stroke } from '../../types';
 
 export interface CloudExtension {
   provider?: 'aws' | 'azure' | 'gcp' | 'kubernetes' | 'generic';
@@ -23,6 +23,7 @@ export interface ArchitectureModelV2 {
   cloudExtensions?: Record<string, CloudExtension>;
   simulationConfig?: SimulationConfig;
   gridStyle?: 'lines' | 'plain';
+  defaultPathType?: EdgePathType;
 }
 
 export type ArchitectureModel = ArchitectureModelV2;

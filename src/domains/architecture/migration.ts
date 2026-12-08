@@ -1,6 +1,6 @@
 import { ArchitectureModel, ArchitectureModelV2 } from './types';
 import { Node, Edge } from '@xyflow/react';
-import { NodeData, EdgeData, ProjectMetadata, Stroke } from '../../types';
+import { NodeData, EdgeData, EdgePathType, ProjectMetadata, Stroke } from '../../types';
 
 export interface LegacyProjectFile {
   schemaVersion?: string;
@@ -13,6 +13,7 @@ export interface LegacyProjectFile {
   freehandStrokes?: Stroke[];
   projectType?: string;
   gridStyle?: string;
+  defaultPathType?: string;
   [key: string]: unknown;
 }
 
@@ -29,12 +30,12 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
 
   if (schemaVersion === '2.1') {
     const { projectType: _, ...rest } = file as any;
-    return { ...rest, gridStyle: normalizeGridStyle(file.gridStyle) } as ArchitectureModelV2;
+    return { ...rest, gridStyle: normalizeGridStyle(file.gridStyle), defaultPathType: normalizePathType(file.defaultPathType) } as ArchitectureModelV2;
   }
 
   if (schemaVersion === '2.0') {
     const { projectType: _, ...rest } = file as any;
-    return { ...rest, schemaVersion: '2.1', gridStyle: normalizeGridStyle(file.gridStyle) } as ArchitectureModelV2;
+    return { ...rest, schemaVersion: '2.1', gridStyle: normalizeGridStyle(file.gridStyle), defaultPathType: normalizePathType(file.defaultPathType) } as ArchitectureModelV2;
   }
 
   // Migration from v1.x
@@ -58,6 +59,7 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
     nodes,
     edges,
     gridStyle: normalizeGridStyle(file.gridStyle),
+    defaultPathType: normalizePathType(file.defaultPathType),
     freehandStrokes,
     cloudExtensions: {},
     simulationConfig: {
@@ -72,6 +74,10 @@ function normalizeGridStyle(style: unknown): 'lines' | 'plain' {
   return style === 'plain' || style === 'none' ? 'plain' : 'lines';
 }
 
+function normalizePathType(pathType: unknown): EdgePathType {
+  return ['bezier', 'smoothstep', 'step', 'straight'].includes(String(pathType)) ? pathType as EdgePathType : 'bezier';
+}
+
 export function createDefaultArchitectureModel(name = 'Untitled Project'): ArchitectureModel {
   return {
     schemaVersion: '2.1',
@@ -84,6 +90,7 @@ export function createDefaultArchitectureModel(name = 'Untitled Project'): Archi
     nodes: [],
     edges: [],
     gridStyle: 'lines',
+    defaultPathType: 'bezier',
     freehandStrokes: [],
     cloudExtensions: {},
     simulationConfig: {

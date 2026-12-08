@@ -59,6 +59,7 @@ export const useFileIO = () => {
 
       store.setNodes(json.nodes ?? []);
       store.setEdges(json.edges ?? []);
+      store.loadProjectDefaultPathType(json.defaultPathType);
       if (json.freehandStrokes) store.setFreehandStrokes(json.freehandStrokes);
       if (json.shapeStyle) store.setShapeStyle(json.shapeStyle);
       if (json.gridStyle) store.setGridStyle(json.gridStyle, false);

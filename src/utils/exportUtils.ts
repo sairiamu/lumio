@@ -1,6 +1,6 @@
 import { useCanvasStore } from '../store/canvasStore';
 import { Node, Edge } from '@xyflow/react';
-import { NodeData, EdgeData, Stroke, ShapeStyle, ProjectMetadata } from '../types';
+import { NodeData, EdgeData, EdgePathType, Stroke, ShapeStyle, ProjectMetadata } from '../types';
 
 function getCanvasExportBackground(): string {
   return getComputedStyle(document.documentElement).getPropertyValue('--surface-canvas').trim() || 'transparent';
@@ -80,6 +80,7 @@ export interface LumioProject {
   freehandStrokes: Stroke[];
   shapeStyle: ShapeStyle;
   gridStyle?: 'lines' | 'plain';
+  defaultPathType?: EdgePathType;
   metadata?: ProjectMetadata;
 }
 
@@ -90,6 +91,7 @@ export function migrateProject(json: unknown): LumioProject {
 
   let migrated = JSON.parse(JSON.stringify(json));
   migrated.gridStyle = migrated.gridStyle === 'plain' || migrated.gridStyle === 'none' ? 'plain' : 'lines';
+  if (!['bezier', 'smoothstep', 'step', 'straight'].includes(migrated.defaultPathType)) migrated.defaultPathType = 'bezier';
   let version = migrated.version || '1.0';
 
   if (version === '1.0') {
@@ -163,6 +165,7 @@ export function buildProjectJSON(): string {
     freehandStrokes: state.freehandStrokes,
     shapeStyle: state.shapeStyle,
     gridStyle: state.gridStyle,
+    defaultPathType: state.defaultPathType,
     metadata: {
       ...state.projectMetadata,
       semanticVersion: LUMIO_PROJECT_VERSION,
