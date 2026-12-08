@@ -4,6 +4,33 @@ import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 import { EdgeData } from '../../types';
 import { useCanvasStore } from '../../store/canvasStore';
 
+function routedOrthogonalPath(points: { x: number; y: number }[], rounded: boolean) {
+  if (points.length < 2) return '';
+  if (!rounded) return points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
+  let path = `M ${points[0].x} ${points[0].y}`;
+  for (let index = 1; index < points.length - 1; index++) {
+    const previous = points[index - 1], current = points[index], next = points[index + 1];
+    const radius = Math.min(8, Math.hypot(current.x - previous.x, current.y - previous.y) / 2, Math.hypot(next.x - current.x, next.y - current.y) / 2);
+    const before = { x: current.x + Math.sign(previous.x - current.x) * radius, y: current.y + Math.sign(previous.y - current.y) * radius };
+    const after = { x: current.x + Math.sign(next.x - current.x) * radius, y: current.y + Math.sign(next.y - current.y) * radius };
+    path += ` L ${before.x} ${before.y} Q ${current.x} ${current.y} ${after.x} ${after.y}`;
+  }
+  const last = points[points.length - 1];
+  return `${path} L ${last.x} ${last.y}`;
+}
+
+function routedCurvePath(points: { x: number; y: number }[]) {
+  if (points.length < 3) return '';
+  let path = `M ${points[0].x} ${points[0].y}`;
+  for (let index = 1; index < points.length - 1; index++) {
+    const current = points[index], next = points[index + 1];
+    path += ` Q ${current.x} ${current.y} ${(current.x + next.x) / 2} ${(current.y + next.y) / 2}`;
+  }
+  const last = points[points.length - 1];
+  const control = points[points.length - 2];
+  return `${path} Q ${control.x} ${control.y} ${last.x} ${last.y}`;
+}
+
 export const CustomEdge: React.FC<EdgeProps> = ({
   id,
   source: _source,
@@ -40,8 +67,21 @@ export const CustomEdge: React.FC<EdgeProps> = ({
     targetPosition,
   };
 
+  const routePoints = edgeData.layoutRoute?.points;
   if (pathType === 'straight') {
     [edgePath, labelX, labelY] = getStraightPath(pathParams);
+  } else if (routePoints?.length && (pathType === 'step' || pathType === 'smoothstep')) {
+    const points = [{ x: sourceX, y: sourceY }, ...routePoints, { x: targetX, y: targetY }];
+    edgePath = routedOrthogonalPath(points, pathType === 'smoothstep');
+    const midpoint = points[Math.floor(points.length / 2)];
+    labelX = midpoint.x;
+    labelY = midpoint.y;
+  } else if (routePoints?.length && (pathType === 'bezier' || pathType === 'smooth')) {
+    const points = [{ x: sourceX, y: sourceY }, ...routePoints, { x: targetX, y: targetY }];
+    edgePath = routedCurvePath(points);
+    const midpoint = points[Math.floor(points.length / 2)];
+    labelX = midpoint.x;
+    labelY = midpoint.y;
   } else if (pathType === 'smoothstep' || pathType === 'step') {
     [edgePath, labelX, labelY] = getSmoothStepPath({ ...pathParams, offset: 24, borderRadius: pathType === 'smoothstep' ? 8 : 0 });
   } else {

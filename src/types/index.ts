@@ -70,6 +70,7 @@ export interface NodeData extends Record<string, unknown> {
   groupStroke?: string
   groupOpacity?: number
   groupSchemaVersion?: number
+  layoutLocked?: boolean
   expandedWidth?: number
   expandedHeight?: number
   opacity?: number
@@ -103,6 +104,7 @@ export interface EdgeData extends Record<string, unknown> {
   animationSpeed?: 'slow' | 'normal' | 'fast';
   animationColor?: string;
   semantic?: EdgeSemantic;
+  layoutRoute?: { points: { x: number; y: number }[] };
 }
 
 export type EdgePathType = 'default' | 'bezier' | 'smooth' | 'step' | 'straight' | 'smoothstep';

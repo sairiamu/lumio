@@ -4,3 +4,4 @@
 }
 .node-connection-handle { opacity: 0; transition: opacity 120ms ease; }
 .group:hover .node-connection-handle, .group:focus-within .node-connection-handle { opacity: 1; }
+.react-flow__node.layout-animate { transition: transform 280ms ease; }

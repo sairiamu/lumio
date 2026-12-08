@@ -3,7 +3,7 @@ import { useReactFlow } from '@xyflow/react';
 import { useCanvasStore } from '../store/canvasStore';
 import { useFileIO } from './useFileIO';
 import { useExport } from './useExport';
-import { autoLayout, autoLayoutSelected } from '../utils/layoutUtils';
+import { animateLayoutNodes, autoLayout, autoLayoutSelected, clearLayoutAnimation } from '../utils/layoutUtils';
 import { useUiStore } from '../store/uiStore';
 
 export const useKeyboardShortcuts = () => {
@@ -42,6 +42,7 @@ export const useKeyboardShortcuts = () => {
     expandedNodeId,
     setExpandedNodeId,
     setNodes,
+    setEdges,
     preferredLayoutDirection,
     currentLayoutPreset,
     pushHistory
@@ -128,13 +129,16 @@ export const useKeyboardShortcuts = () => {
         if (e.shiftKey && e.key.toLowerCase() === 'l') {
           e.preventDefault();
           if (selectedNodeIds.length > 0) {
-            pushHistory();
-            const laid = autoLayoutSelected(nodes, edges, selectedNodeIds, preferredLayoutDirection, currentLayoutPreset);
-            setNodes(laid as any);
-            setTimeout(() => {
-              const selNodes = laid.filter(n => selectedNodeIds.includes(n.id));
-              fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
-            }, 50);
+            void autoLayoutSelected(nodes, edges, selectedNodeIds, preferredLayoutDirection, currentLayoutPreset, { mode: 'tidy' }).then((laid) => {
+              pushHistory();
+              setNodes(animateLayoutNodes(laid.nodes) as any);
+              setEdges(laid.edges);
+              window.setTimeout(() => useCanvasStore.getState().setNodes(clearLayoutAnimation(useCanvasStore.getState().nodes)), 320);
+              setTimeout(() => {
+                const selNodes = laid.nodes.filter(n => selectedNodeIds.includes(n.id));
+                fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
+              }, 50);
+            });
           }
           return;
         }
@@ -146,10 +150,13 @@ export const useKeyboardShortcuts = () => {
             break;
           case 'l':
             e.preventDefault();
-            pushHistory();
-            const laid = autoLayout(nodes, edges, preferredLayoutDirection, currentLayoutPreset);
-            setNodes(laid as any);
-            setTimeout(() => fitView({ padding: 0.25, duration: 400 }), 50);
+            void autoLayout(nodes, edges, preferredLayoutDirection, currentLayoutPreset, { mode: 'tidy' }).then((laid) => {
+              pushHistory();
+              setNodes(animateLayoutNodes(laid.nodes) as any);
+              setEdges(laid.edges);
+              window.setTimeout(() => useCanvasStore.getState().setNodes(clearLayoutAnimation(useCanvasStore.getState().nodes)), 320);
+              setTimeout(() => fitView({ padding: 0.25, duration: 400 }), 50);
+            });
             break;
           case 'f':
             e.preventDefault();

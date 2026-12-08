@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useReactFlow } from '@xyflow/react';
 import { Waypoints, Group, Ungroup, ZoomIn, LayoutDashboard, X } from 'lucide-react';
-import { autoLayout, autoLayoutSelected } from '../../utils/layoutUtils';
+import { animateLayoutNodes, autoLayout, autoLayoutSelected, clearLayoutAnimation } from '../../utils/layoutUtils';
 
 interface ContextMenuProps {
   visible: boolean;
@@ -18,6 +18,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
     nodes,
     edges,
     setNodes,
+    setEdges,
     updateNodeData,
     trackedNodeId,
     setTrackedNodeId,
@@ -129,24 +130,28 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
     close();
   };
 
-  const handleAutoLayoutSelected = () => {
-    useCanvasStore.getState().pushHistory();
+  const handleAutoLayoutSelected = async () => {
     const ids = selectedNodeIds.length > 0 ? selectedNodeIds : (targetNodeId ? [targetNodeId] : []);
     if (ids.length > 0) {
-      const laid = autoLayoutSelected(nodes, edges, ids, useCanvasStore.getState().preferredLayoutDirection, useCanvasStore.getState().currentLayoutPreset);
-      setNodes(laid as any);
+      const laid = await autoLayoutSelected(nodes, edges, ids, 'AUTO', undefined, { mode: 'tidy' });
+      useCanvasStore.getState().pushHistory();
+      setNodes(animateLayoutNodes(laid.nodes) as any);
+      setEdges(laid.edges);
+      window.setTimeout(() => useCanvasStore.getState().setNodes(clearLayoutAnimation(useCanvasStore.getState().nodes)), 320);
       setTimeout(() => {
-        const selNodes = laid.filter(n => ids.includes(n.id));
+        const selNodes = laid.nodes.filter(n => ids.includes(n.id));
         fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
       }, 50);
     }
     close();
   };
 
-  const handleAutoLayout = () => {
+  const handleAutoLayout = async () => {
+    const laid = await autoLayout(nodes, edges, 'AUTO', undefined, { mode: 'tidy' });
     useCanvasStore.getState().pushHistory();
-    const laid = autoLayout(nodes, edges, useCanvasStore.getState().preferredLayoutDirection, useCanvasStore.getState().currentLayoutPreset);
-    setNodes(laid as any);
+    setNodes(animateLayoutNodes(laid.nodes) as any);
+    setEdges(laid.edges);
+    window.setTimeout(() => useCanvasStore.getState().setNodes(clearLayoutAnimation(useCanvasStore.getState().nodes)), 320);
     setTimeout(() => fitView({ padding: 0.25, duration: 400 }), 50);
     close();
   };

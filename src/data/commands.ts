@@ -11,7 +11,7 @@ import { useFileIO } from '../hooks/useFileIO';
 import { useExport } from '../hooks/useExport';
 import { useReactFlow } from '@xyflow/react';
 import { useUpdater } from '../hooks/useUpdater';
-import { autoLayout, autoLayoutSelected } from '../utils/layoutUtils';
+import { animateLayoutNodes, autoLayout, autoLayoutSelected, clearLayoutAnimation } from '../utils/layoutUtils';
 
 export interface Command {
   id: string;
@@ -179,10 +179,13 @@ export const useCommandList = () => {
       shortcut: 'Ctrl+L',
       category: 'canvas',
       action: () => {
-        store.pushHistory();
-        const laid = autoLayout(store.nodes, store.edges, store.preferredLayoutDirection, store.currentLayoutPreset);
-        store.setNodes(laid as any);
-        setTimeout(() => fitView({ padding: 0.25, duration: 400 }), 50);
+        void autoLayout(store.nodes, store.edges, store.preferredLayoutDirection, store.currentLayoutPreset, { mode: 'tidy' }).then((laid) => {
+          store.pushHistory();
+          store.setNodes(animateLayoutNodes(laid.nodes) as any);
+          store.setEdges(laid.edges);
+          setTimeout(() => store.setNodes(clearLayoutAnimation(useCanvasStore.getState().nodes)), 320);
+          setTimeout(() => fitView({ padding: 0.25, duration: 400 }), 50);
+        });
       }
     },
     {
@@ -194,13 +197,16 @@ export const useCommandList = () => {
       category: 'canvas',
       action: () => {
         if (!store.selectedNodeIds || store.selectedNodeIds.length === 0) return;
-        store.pushHistory();
-        const laid = autoLayoutSelected(store.nodes, store.edges, store.selectedNodeIds, store.preferredLayoutDirection, store.currentLayoutPreset);
-        store.setNodes(laid as any);
-        setTimeout(() => {
-          const selNodes = laid.filter(n => store.selectedNodeIds.includes(n.id));
-          fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
-        }, 50);
+        void autoLayoutSelected(store.nodes, store.edges, store.selectedNodeIds, store.preferredLayoutDirection, store.currentLayoutPreset, { mode: 'tidy' }).then((laid) => {
+          store.pushHistory();
+          store.setNodes(animateLayoutNodes(laid.nodes) as any);
+          store.setEdges(laid.edges);
+          setTimeout(() => store.setNodes(clearLayoutAnimation(useCanvasStore.getState().nodes)), 320);
+          setTimeout(() => {
+            const selNodes = laid.nodes.filter(n => store.selectedNodeIds.includes(n.id));
+            fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
+          }, 50);
+        });
       }
     },
     {

@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, Minus, Maximize, Grid3X3, Undo2, Redo2, LayoutDashboard, Map, Square, Rows, Zap, ArrowRight, ArrowDown, Spline } from 'lucide-react';
+import { Plus, Minus, Maximize, Grid3X3, Undo2, Redo2, LayoutDashboard, Map, Square, Rows, Zap, Spline } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useUiStore } from '../../store/uiStore';
 import { useReactFlow, useViewport, Node } from '@xyflow/react';
-import { autoLayout, autoLayoutSelected } from '../../utils/layoutUtils';
+import { autoLayout, SmartLayoutMode, SmartLayoutDirection } from '../../utils/layoutUtils';
 import { NodeData } from '../../types';
 
 export interface CanvasControlsProps {}
@@ -23,13 +23,12 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
     nodes,
     edges,
     setNodes,
+    setEdges,
     pushHistory,
     animationsEnabled,
     toggleAnimations,
     selectedNodeIds,
     preferredLayoutDirection,
-    setPreferredLayoutDirection,
-    setCurrentLayoutPreset
   } = useCanvasStore();
   const isMinimapOpen = useUiStore((s) => s.isMinimapOpen);
   const toggleMinimap = useUiStore((s) => s.toggleMinimap);
@@ -38,6 +37,16 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
 
   const [showGridOptions, setShowGridOptions] = useState(false);
   const [showLayoutOptions, setShowLayoutOptions] = useState(false);
+  const [layoutMode, setLayoutMode] = useState<SmartLayoutMode>('tidy');
+  const [layoutDirection, setLayoutDirection] = useState<SmartLayoutDirection>('AUTO');
+  const [layoutPreview, setLayoutPreview] = useState<Node<NodeData>[] | null>(null);
+  const [layoutProgress, setLayoutProgress] = useState(0);
+  const layoutRequest = useRef(0);
+  const previewOriginal = useRef<Node<NodeData>[] | null>(null);
+  const previewOriginalEdges = useRef(edges);
+  const historyBeforePreview = useRef(useCanvasStore.getState().past);
+  const futureBeforePreview = useRef(useCanvasStore.getState().future);
+  const dirtyBeforePreview = useRef(useCanvasStore.getState().isDirty);
   const gridButtonRef = useRef<HTMLDivElement>(null);
   const layoutButtonRef = useRef<HTMLDivElement>(null);
 
@@ -65,21 +74,57 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
     }
   };
 
-  const handleAutoLayout = () => {
+  const handleAutoLayout = async () => {
     const { currentLayoutPreset } = useCanvasStore.getState();
+    const requestId = ++layoutRequest.current;
+    setLayoutProgress(0.05);
+    const selectedIds = selectedNodeIds?.length ? selectedNodeIds : undefined;
+    const laid = await autoLayout(nodes, edges, layoutDirection, currentLayoutPreset, {
+      mode: layoutMode,
+      selectedIds,
+      cancelled: () => requestId !== layoutRequest.current,
+      onProgress: setLayoutProgress,
+    });
+    if (requestId !== layoutRequest.current) return;
+    setLayoutProgress(0);
+    previewOriginal.current = nodes;
+    previewOriginalEdges.current = edges;
+    historyBeforePreview.current = useCanvasStore.getState().past;
+    futureBeforePreview.current = useCanvasStore.getState().future;
+    dirtyBeforePreview.current = useCanvasStore.getState().isDirty;
     pushHistory();
-    const laid = selectedNodeIds && selectedNodeIds.length > 0
-      ? autoLayoutSelected(nodes, edges, selectedNodeIds, preferredLayoutDirection, currentLayoutPreset)
-      : autoLayout(nodes, edges, preferredLayoutDirection, currentLayoutPreset);
-    setNodes(laid as Node<NodeData>[]);
-    setTimeout(() => {
-      if (selectedNodeIds && selectedNodeIds.length > 0) {
-        const selNodes = (laid as Node<NodeData>[]).filter(n => selectedNodeIds.includes(n.id));
-        fitView({ nodes: selNodes, duration: 400, padding: 0.25 });
-      } else {
-        fitView({ padding: 0.25, duration: 400 });
-      }
-    }, 50);
+    setNodes(laid.nodes.map((node) => ({ ...node, className: `${node.className ?? ''} layout-animate`.trim() })));
+    setEdges(laid.edges);
+    setLayoutPreview(laid.nodes);
+  };
+
+  const applyLayoutPreview = () => {
+    if (!layoutPreview) return;
+    window.setTimeout(() => setNodes(useCanvasStore.getState().nodes.map((node) => ({ ...node, className: (node.className ?? '').replace(/\blayout-animate\b/g, '').trim() }))), 320);
+    previewOriginal.current = null;
+    setLayoutPreview(null);
+    setShowLayoutOptions(false);
+    setTimeout(() => fitView({ padding: 0.25, duration: 300 }), 20);
+  };
+
+  const cancelLayoutPreview = () => {
+    layoutRequest.current++;
+    if (previewOriginal.current) {
+      setNodes(previewOriginal.current);
+      setEdges(previewOriginalEdges.current);
+      useCanvasStore.setState({ past: historyBeforePreview.current, future: futureBeforePreview.current, isDirty: dirtyBeforePreview.current });
+    }
+    previewOriginal.current = null;
+    setLayoutPreview(null);
+    setLayoutProgress(0);
+  };
+
+  const toggleSelectedLocks = () => {
+    if (!selectedNodeIds.length) return;
+    pushHistory();
+    const selected = new Set(selectedNodeIds);
+    const shouldLock = nodes.some((node) => selected.has(node.id) && !node.data.layoutLocked);
+    setNodes(nodes.map((node) => selected.has(node.id) ? { ...node, data: { ...node.data, layoutLocked: shouldLock } } : node));
   };
 
   const handleLayoutContextMenu = (e: React.MouseEvent) => {
@@ -135,61 +180,26 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
 
       <div className="relative" ref={layoutButtonRef}>
         <button
-          onClick={handleAutoLayout}
+          onClick={() => setShowLayoutOptions((visible) => !visible)}
           onContextMenu={handleLayoutContextMenu}
           className="glass-panel p-2.5 text-text-muted hover:text-text"
-          aria-label="Auto Layout"
-          title="Right-click for layout direction"
+          aria-label="Smart layout options"
+          title="Smart layout"
         >
           <LayoutDashboard className="w-4 h-4" />
         </button>
 
         {showLayoutOptions && (
           <div className="absolute bottom-full left-0 mb-2 glass-panel p-2 flex flex-col gap-1 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-200 min-w-[160px]">
-            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted border-b border-white/5 mb-1">
-              Direction
-            </div>
-            <button
-              onClick={() => {
-                setPreferredLayoutDirection('LR');
-                setShowLayoutOptions(false);
-              }}
-              className={`p-1.5 rounded-lg transition-all flex items-center gap-2 text-xs text-text ${preferredLayoutDirection === 'LR' ? 'bg-accent/20 ring-1 ring-accent font-medium' : 'hover:bg-white/10'}`}
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-              Left → Right
-            </button>
-            <button
-              onClick={() => {
-                setPreferredLayoutDirection('TB');
-                setShowLayoutOptions(false);
-              }}
-              className={`p-1.5 rounded-lg transition-all flex items-center gap-2 text-xs text-text ${preferredLayoutDirection === 'TB' ? 'bg-accent/20 ring-1 ring-accent font-medium' : 'hover:bg-white/10'}`}
-            >
-              <ArrowDown className="w-3.5 h-3.5" />
-              Top → Bottom
-            </button>
-
-            <div className="px-2 py-1 mt-2 text-[10px] font-bold uppercase tracking-wider text-text-muted border-b border-white/5 mb-1">
-              Presets
-            </div>
-            {[
-              { id: 'architecture-flow', label: 'Architecture Flow' },
-              { id: 'top-down', label: 'Top Down' },
-              { id: 'compact', label: 'Compact' },
-              { id: 'presentation', label: 'Presentation' }
-            ].map((preset) => (
-              <button
-                key={preset.id}
-                onClick={() => {
-                  setCurrentLayoutPreset(preset.id as any);
-                  setShowLayoutOptions(false);
-                }}
-                className={`p-1.5 rounded-lg transition-all text-left text-xs text-text ${useCanvasStore.getState().currentLayoutPreset === preset.id ? 'bg-accent/20 ring-1 ring-accent font-medium' : 'hover:bg-white/10'}`}
-              >
-                {preset.label}
-              </button>
-            ))}
+            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">Mode</div>
+            {([{ id: 'tidy', label: 'Tidy (keep close)' }, { id: 'full', label: 'Full re-layout' }] as const).map((item) => <button key={item.id} onClick={() => setLayoutMode(item.id)} className={`p-1.5 rounded-lg text-left text-xs text-text ${layoutMode === item.id ? 'bg-accent/20 ring-1 ring-accent' : 'hover:bg-white/10'}`}>{item.label}</button>)}
+            <div className="px-2 py-1 mt-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">Direction</div>
+            {([{ id: 'AUTO', label: 'Automatic' }, { id: 'LR', label: 'Left → Right' }, { id: 'TB', label: 'Top → Bottom' }] as const).map((item) => <button key={item.id} onClick={() => setLayoutDirection(item.id)} className={`p-1.5 rounded-lg text-left text-xs text-text ${layoutDirection === item.id ? 'bg-accent/20 ring-1 ring-accent' : 'hover:bg-white/10'}`}>{item.label}</button>)}
+            <div className="px-2 py-1 mt-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">Scope</div>
+            <span className="px-2 text-[10px] text-text-muted">{selectedNodeIds.length ? `${selectedNodeIds.length} selected (kept as a block)` : 'Whole board'}</span>
+            <button onClick={toggleSelectedLocks} disabled={!selectedNodeIds.length} className="p-1.5 rounded-lg text-left text-xs text-text disabled:opacity-40 hover:bg-white/10">{selectedNodeIds.length && nodes.filter((node) => selectedNodeIds.includes(node.id)).every((node) => node.data.layoutLocked) ? 'Unlock selection' : 'Lock selection'}</button>
+            {layoutProgress > 0 && <div className="flex items-center gap-1 px-2 text-[10px] text-text-muted"><span>Preparing preview… {Math.round(layoutProgress * 100)}%</span><button onClick={cancelLayoutPreview} className="underline">Cancel</button></div>}
+            {layoutPreview ? <div className="flex gap-1"><button onClick={applyLayoutPreview} className="flex-1 p-1.5 rounded bg-accent/20 text-xs text-text">Keep layout</button><button onClick={cancelLayoutPreview} className="p-1.5 rounded text-xs text-text hover:bg-white/10">Cancel</button></div> : <button onClick={handleAutoLayout} className="p-1.5 rounded-lg bg-accent/20 text-xs text-text">Preview layout</button>}
           </div>
         )}
       </div>

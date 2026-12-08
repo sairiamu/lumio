@@ -335,6 +335,7 @@ export const useCanvasStore = create<CanvasStore>()(
         const nextNodes = applyNodeChanges<Node<NodeData>>(changes, currentNodes);
 
         const isActuallyMutating = changes.some(c => c.type !== 'select');
+        const movedNodeIds = new Set(changes.filter((change) => change.type === 'position' || change.type === 'dimensions').map((change) => change.id));
 
         const normalized = nextNodes.map((node) => {
           const w = (node.width as number) || 0;
@@ -360,6 +361,7 @@ export const useCanvasStore = create<CanvasStore>()(
 
         set({
           nodes: normalized,
+          ...(movedNodeIds.size ? { edges: get().edges.map((edge) => movedNodeIds.has(edge.source) || movedNodeIds.has(edge.target) ? { ...edge, data: { ...edge.data, layoutRoute: undefined } } : edge) as Edge<EdgeData>[] } : {}),
           selectedNodeIds,
           isPanelOpen: selectedNodeIds.length > 0,
           ...(isActuallyMutating ? { isDirty: true } : {})
