@@ -71,6 +71,7 @@ export async function exportSVG(): Promise<Uint8Array> {
 export const LUMIO_PROJECT_VERSION = '1.2';
 
 export interface LumioProject {
+  schemaVersion?: '2.1';
   version: string;
   projectName: string;
   exportedAt: string;
@@ -129,6 +130,7 @@ export function migrateProject(json: unknown): LumioProject {
   }
 
   migrated.version = LUMIO_PROJECT_VERSION;
+  migrated.schemaVersion = '2.1';
   delete migrated.projectType;
 
   if (Array.isArray(migrated.nodes)) {
@@ -152,6 +154,7 @@ export function migrateProject(json: unknown): LumioProject {
 export function buildProjectJSON(): string {
   const state = useCanvasStore.getState();
   const project: LumioProject = {
+    schemaVersion: '2.1',
     version: LUMIO_PROJECT_VERSION,
     projectName: state.projectName,
     exportedAt: new Date().toISOString(),

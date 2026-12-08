@@ -23,6 +23,7 @@ import { EdgeRelationshipType } from '../types/semantic';
 import { useUiStore } from './uiStore';
 import { getNodeTypeForTool } from '../utils/nodePlacement';
 import { clampNodeDimensions } from '../design/resolvers/nodeResolver';
+import { absolutePosition, copyGroupSelection, descendantIds, groupNodes, ungroupNodes } from '../domains/architecture/groups';
 
 export interface ToastMessage {
   id: string;
@@ -115,6 +116,9 @@ interface CanvasStore extends CanvasState {
   setGridStyle: (style: 'lines' | 'plain', recordHistory?: boolean) => void;
   groupSelectedNodes: () => void;
   ungroupSelectedNodes: () => void;
+  toggleGroupCollapsed: (groupId: string) => void;
+  selectGroupContents: (groupId: string) => void;
+  arrangeSelected: (kind: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom' | 'distribute' | 'same-size') => void;
   toasts: ToastMessage[];
   addToast: (message: string, type: 'success' | 'error' | 'info') => void;
   removeToast: (id: string) => void;
@@ -502,12 +506,18 @@ export const useCanvasStore = create<CanvasStore>()(
       deleteSelectedNodes: () => {
         get().pushHistory();
         const { nodes, selectedNodeIds, edges, selectedEdgeIds } = get();
+        const deletedIds = new Set(selectedNodeIds);
+        const pending = [...selectedNodeIds];
+        while (pending.length) {
+          const parentId = pending.pop()!;
+          for (const child of nodes) if (child.parentId === parentId && !deletedIds.has(child.id)) { deletedIds.add(child.id); pending.push(child.id); }
+        }
         set({
-          nodes: nodes.filter((node) => !selectedNodeIds.includes(node.id)),
+          nodes: nodes.filter((node) => !deletedIds.has(node.id)),
           edges: edges.filter((edge) =>
             !selectedEdgeIds.includes(edge.id) &&
-            !selectedNodeIds.includes(edge.source) &&
-            !selectedNodeIds.includes(edge.target)
+            !deletedIds.has(edge.source) &&
+            !deletedIds.has(edge.target)
           ),
           selectedNodeIds: [],
           selectedEdgeIds: [],
@@ -560,10 +570,7 @@ export const useCanvasStore = create<CanvasStore>()(
         if (selectedNodes.length === 0) return;
 
         set({
-          clipboard: {
-            nodes: JSON.parse(JSON.stringify(selectedNodes)),
-            edges: JSON.parse(JSON.stringify(selectedEdges))
-          }
+          clipboard: JSON.parse(JSON.stringify(copyGroupSelection(nodes, edges, selectedNodeIds)))
         });
       },
 
@@ -577,10 +584,13 @@ export const useCanvasStore = create<CanvasStore>()(
         const newNodes = clipboard.nodes.map((node) => {
           const newId = `node_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
           idMap[node.id] = newId;
+          const { position: _position, ...nodeWithoutPosition } = node;
+          void _position;
           return {
-            ...node,
+            ...nodeWithoutPosition,
             id: newId,
-            position: { x: node.position.x + 20, y: node.position.y + 20 },
+            ...(node.parentId ? { parentId: idMap[node.parentId] ?? node.parentId } : {}),
+            position: node.parentId ? node.position : { x: node.position.x + 20, y: node.position.y + 20 },
             selected: true,
           };
         });
@@ -626,7 +636,8 @@ export const useCanvasStore = create<CanvasStore>()(
           return {
             ...node,
             id: newId,
-            position: { x: node.position.x + 20, y: node.position.y + 20 },
+            ...(node.parentId ? { parentId: idMap[node.parentId] ?? node.parentId } : {}),
+            position: node.parentId ? node.position : { x: node.position.x + 20, y: node.position.y + 20 },
             selected: true,
           };
         });
@@ -706,8 +717,77 @@ export const useCanvasStore = create<CanvasStore>()(
       setExpandedNodeId: (expandedNodeId) => set({ expandedNodeId }),
       toggleAnimations: () => set((state) => ({ animationsEnabled: !state.animationsEnabled })),
       setPulsingNodeId: (pulsingNodeId) => set({ pulsingNodeId }),
-      groupSelectedNodes: () => {},
-      ungroupSelectedNodes: () => {},
+      groupSelectedNodes: () => {
+        const { nodes, selectedNodeIds } = get();
+        const grouped = groupNodes(nodes, selectedNodeIds);
+        if (!grouped) return;
+        get().pushHistory();
+        const id = grouped.find((node) => node.type === 'group' && !nodes.some((old) => old.id === node.id))?.id;
+        set({ nodes: grouped, selectedNodeIds: id ? [id] : [], selectedEdgeIds: [], isPanelOpen: true, isDirty: true });
+      },
+      ungroupSelectedNodes: () => {
+        const { nodes, selectedNodeIds } = get();
+        const groups = selectedNodeIds.filter((id) => nodes.some((node) => node.id === id && node.type === 'group'));
+        if (!groups.length) return;
+        get().pushHistory();
+        set({ nodes: ungroupNodes(nodes, groups), selectedNodeIds: [], isDirty: true });
+      },
+      toggleGroupCollapsed: (groupId) => {
+        const { nodes } = get();
+        get().pushHistory();
+        set({ nodes: nodes.map((node) => {
+          if (node.id !== groupId) return node;
+          const collapsing = !node.data.collapsed;
+          return {
+            ...node,
+            width: collapsing ? 180 : (node.data.expandedWidth ?? node.width),
+            height: collapsing ? 48 : (node.data.expandedHeight ?? node.height),
+            data: { ...node.data, collapsed: collapsing, ...(collapsing ? { expandedWidth: node.width ?? 280, expandedHeight: node.height ?? 180 } : {}) },
+          };
+        }), isDirty: true });
+      },
+      selectGroupContents: (groupId) => {
+        const { nodes } = get();
+        const ids = descendantIds(nodes, groupId);
+        set({ nodes: nodes.map((node) => ({ ...node, selected: ids.includes(node.id) })), selectedNodeIds: ids, selectedEdgeIds: [], isPanelOpen: ids.length > 0 });
+      },
+      arrangeSelected: (kind) => {
+        const { nodes, selectedNodeIds } = get();
+        const selected = nodes.filter((node) => selectedNodeIds.includes(node.id));
+        if (selected.length < 2) return;
+        get().pushHistory();
+        const bounds = selected.map((node) => ({ node, p: absolutePosition(node, nodes), s: { w: node.width ?? (typeof node.data.width === 'number' ? node.data.width : 120), h: node.height ?? (typeof node.data.height === 'number' ? node.data.height : 72) } }));
+        const left = Math.min(...bounds.map((item) => item.p.x));
+        const right = Math.max(...bounds.map((item) => item.p.x + item.s.w));
+        const top = Math.min(...bounds.map((item) => item.p.y));
+        const bottom = Math.max(...bounds.map((item) => item.p.y + item.s.h));
+        const sorted = [...bounds].sort((a, b) => kind === 'distribute' ? a.p.x - b.p.x : 0);
+        const updates = new Map<string, { p?: { x: number; y: number }; w?: number; h?: number }>();
+        bounds.forEach(({ node, p, s }, index) => {
+          const next = { ...p };
+          if (kind === 'left') next.x = left;
+          if (kind === 'center') next.x = (left + right - s.w) / 2;
+          if (kind === 'right') next.x = right - s.w;
+          if (kind === 'top') next.y = top;
+          if (kind === 'middle') next.y = (top + bottom - s.h) / 2;
+          if (kind === 'bottom') next.y = bottom - s.h;
+          if (kind === 'same-size') { updates.set(node.id, { w: bounds[0].s.w, h: bounds[0].s.h }); }
+          if (kind === 'distribute' && sorted.length > 2) {
+            const order = sorted.findIndex((item) => item.node.id === node.id);
+            if (order > 0 && order < sorted.length - 1) {
+              const gap = (right - left - sorted.reduce((sum, item) => sum + item.s.w, 0)) / (sorted.length - 1);
+              next.x = left + sorted.slice(0, order).reduce((sum, item) => sum + item.s.w + gap, 0);
+            }
+          }
+          if (kind !== 'same-size') updates.set(node.id, { p: next });
+        });
+        set({ nodes: nodes.map((node) => {
+          const update = updates.get(node.id);
+          if (!update) return node;
+          const parentPosition = node.parentId ? absolutePosition(nodes.find((candidate) => candidate.id === node.parentId)!, nodes) : { x: 0, y: 0 };
+          return { ...node, position: update.p ? { x: update.p.x - parentPosition.x, y: update.p.y - parentPosition.y } : node.position, ...(update.w ? { width: update.w, height: update.h, data: { ...node.data, width: update.w, height: update.h } } : {}) };
+        }), isDirty: true });
+      },
     }),
     {
       name: 'lumio-canvas-storage',

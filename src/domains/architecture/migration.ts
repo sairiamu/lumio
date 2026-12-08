@@ -27,9 +27,14 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
   const file = raw as LegacyProjectFile;
   const schemaVersion = file.schemaVersion || file.version || '1.0';
 
-  if (schemaVersion === '2.0') {
+  if (schemaVersion === '2.1') {
     const { projectType: _, ...rest } = file as any;
     return { ...rest, gridStyle: normalizeGridStyle(file.gridStyle) } as ArchitectureModelV2;
+  }
+
+  if (schemaVersion === '2.0') {
+    const { projectType: _, ...rest } = file as any;
+    return { ...rest, schemaVersion: '2.1', gridStyle: normalizeGridStyle(file.gridStyle) } as ArchitectureModelV2;
   }
 
   // Migration from v1.x
@@ -45,7 +50,7 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
   };
 
   return {
-    schemaVersion: '2.0',
+    schemaVersion: '2.1',
     metadata: {
       ...metadata,
       semanticVersion: '2.0',
@@ -69,7 +74,7 @@ function normalizeGridStyle(style: unknown): 'lines' | 'plain' {
 
 export function createDefaultArchitectureModel(name = 'Untitled Project'): ArchitectureModel {
   return {
-    schemaVersion: '2.0',
+    schemaVersion: '2.1',
     metadata: {
       description: '',
       tags: [],

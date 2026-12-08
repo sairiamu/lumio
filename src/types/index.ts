@@ -65,6 +65,13 @@ export interface NodeData extends Record<string, unknown> {
   cardHeaderColor?: string
   fontFamily?: string
   textAlign?: 'left' | 'center' | 'right'
+  collapsed?: boolean
+  groupFill?: string
+  groupStroke?: string
+  groupOpacity?: number
+  groupSchemaVersion?: number
+  expandedWidth?: number
+  expandedHeight?: number
   opacity?: number
   clayColorOverride?: string
   semantic?: NodeSemantic

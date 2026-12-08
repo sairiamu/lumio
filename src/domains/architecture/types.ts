@@ -15,7 +15,7 @@ export interface SimulationConfig {
 }
 
 export interface ArchitectureModelV2 {
-  schemaVersion: '2.0';
+  schemaVersion: '2.1';
   metadata: ProjectMetadata;
   nodes: Node<NodeData>[];
   edges: Edge<EdgeData>[];

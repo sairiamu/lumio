@@ -5,7 +5,7 @@ import { migrateProject } from '../utils/exportUtils';
 describe('ArchitectureModel & Migration', () => {
   it('creates a valid default v2.0 architecture model', () => {
     const model = createDefaultArchitectureModel('Test Project');
-    expect(model.schemaVersion).toBe('2.0');
+    expect(model.schemaVersion).toBe('2.1');
     expect(model.nodes).toEqual([]);
     expect(model.edges).toEqual([]);
     expect(model.simulationConfig?.enabled).toBe(false);
@@ -22,7 +22,7 @@ describe('ArchitectureModel & Migration', () => {
     };
 
     const migrated = migrateArchitectureModel(legacy);
-    expect(migrated.schemaVersion).toBe('2.0');
+    expect(migrated.schemaVersion).toBe('2.1');
     expect(migrated.nodes.length).toBe(1);
     expect(migrated.nodes[0].id).toBe('1');
     expect(migrated.simulationConfig).toBeDefined();
@@ -34,13 +34,20 @@ describe('ArchitectureModel & Migration', () => {
     expect(migrateArchitectureModel({ schemaVersion: '2.0', nodes: [], edges: [], gridStyle: 'plain' }).gridStyle).toBe('plain');
   });
 
+  it('upgrades version 2.0 grouped node data without changing hierarchy', () => {
+    const legacyNodes = [{ id: 'g', type: 'group', position: { x: 0, y: 0 }, data: { title: 'Group' } }, { id: 'child', type: 'rect', parentId: 'g', extent: 'parent', position: { x: 8, y: 10 }, data: { title: 'Child' } }];
+    const migrated = migrateArchitectureModel({ schemaVersion: '2.0', nodes: legacyNodes, edges: [], gridStyle: 'lines' });
+    expect(migrated.schemaVersion).toBe('2.1');
+    expect(migrated.nodes).toEqual(legacyNodes);
+  });
+
   it('normalizes the legacy project file format grid style during open migration', () => {
     expect(migrateProject({ version: '1.2', gridStyle: 'dots' }).gridStyle).toBe('lines');
   });
 
   it('handles invalid or empty input gracefully', () => {
     const fallback = migrateArchitectureModel(null);
-    expect(fallback.schemaVersion).toBe('2.0');
+    expect(fallback.schemaVersion).toBe('2.1');
     expect(fallback.nodes).toEqual([]);
   });
 });
