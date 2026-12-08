@@ -1,5 +1,5 @@
 import React from 'react';
-import { EdgeProps, getBezierPath, getSmoothStepPath, getStraightPath } from '@xyflow/react';
+import { EdgeLabelRenderer, EdgeProps, getBezierPath, getSmoothStepPath, getStraightPath } from '@xyflow/react';
 import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 import { EdgeData } from '../../types';
 import { useCanvasStore } from '../../store/canvasStore';
@@ -17,14 +17,20 @@ export const CustomEdge: React.FC<EdgeProps> = ({
   style = {},
   markerEnd,
   markerStart,
+  label,
+  labelStyle,
   data = {},
   selected,
 }) => {
   const pulsingNodeId = useCanvasStore((state) => state.pulsingNodeId);
+  const defaultPathType = useCanvasStore((state) => state.defaultPathType);
   const edgeData = data as EdgeData;
-  const pathType = edgeData?.pathType || 'default';
+  const storedPathType = edgeData?.pathType || 'default';
+  const pathType = storedPathType === 'default' ? defaultPathType : storedPathType;
 
   let edgePath = '';
+  let labelX = (sourceX + targetX) / 2;
+  let labelY = (sourceY + targetY) / 2;
   const pathParams = {
     sourceX,
     sourceY,
@@ -35,19 +41,19 @@ export const CustomEdge: React.FC<EdgeProps> = ({
   };
 
   if (pathType === 'straight') {
-    [edgePath] = getStraightPath(pathParams);
-  } else if (pathType === 'smoothstep') {
-    [edgePath] = getSmoothStepPath(pathParams);
+    [edgePath, labelX, labelY] = getStraightPath(pathParams);
+  } else if (pathType === 'smoothstep' || pathType === 'step') {
+    [edgePath, labelX, labelY] = getSmoothStepPath({ ...pathParams, offset: 24, borderRadius: pathType === 'smoothstep' ? 8 : 0 });
   } else {
-    [edgePath] = getBezierPath(pathParams);
+    [edgePath, labelX, labelY] = getBezierPath(pathParams);
   }
 
   const { glowEdgeIds, edgeColourMap } = useTrackedRelations();
   const isTrackedGlowing = glowEdgeIds.includes(id);
   const glowColor = edgeColourMap[id] || 'var(--accent-primary-default)';
 
-  const strokeColor: string = edgeData?.strokeColor || 'var(--text-muted)';
-  const strokeWidth: number = edgeData?.strokeWidth || 2;
+  const strokeColor: string = (style.stroke as string) || edgeData?.strokeColor || 'var(--text-muted)';
+  const strokeWidth: number = (style.strokeWidth as number) || edgeData?.strokeWidth || 2;
 
   const isPulsing = pulsingNodeId === _source || pulsingNodeId === _target;
   const animationType = isPulsing ? 'signal' : (edgeData?.animationType || 'none');
@@ -93,6 +99,23 @@ export const CustomEdge: React.FC<EdgeProps> = ({
         fill="none"
         style={{ pointerEvents: 'none' }}
       />
+      {label != null && labelX != null && labelY != null && (
+        <EdgeLabelRenderer>
+          <div
+            className="nodrag nopan"
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+              pointerEvents: 'all',
+              color: 'var(--text-primary)',
+              background: 'var(--surface-panel)',
+              ...labelStyle,
+            }}
+          >
+            {label}
+          </div>
+        </EdgeLabelRenderer>
+      )}
       <path
         id={id}
         style={pathStyle}

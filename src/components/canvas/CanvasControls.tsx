@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, Minus, Maximize, Grid3X3, Undo2, Redo2, LayoutDashboard, Map, Square, Rows, Zap, ArrowRight, ArrowDown } from 'lucide-react';
+import { Plus, Minus, Maximize, Grid3X3, Undo2, Redo2, LayoutDashboard, Map, Square, Rows, Zap, ArrowRight, ArrowDown, Spline } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvasStore';
 import { useUiStore } from '../../store/uiStore';
 import { useReactFlow, useViewport, Node } from '@xyflow/react';
@@ -13,6 +13,8 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
     isGridEnabled,
     gridStyle,
     setGridStyle,
+    defaultPathType,
+    setDefaultPathType,
     toggleGrid,
     undo,
     redo,
@@ -226,6 +228,21 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
           </div>
         )}
       </div>
+
+      <label className="glass-panel flex items-center gap-1.5 px-2 py-1.5 text-text-muted" title="Default line type for new connections">
+        <Spline className="w-4 h-4 shrink-0" />
+        <select
+          aria-label="Default connection line type"
+          value={defaultPathType === 'default' ? 'bezier' : defaultPathType}
+          onChange={(event) => setDefaultPathType(event.target.value as import('../../types').EdgePathType)}
+          className="max-w-28 bg-transparent text-[10px] text-[var(--text-primary)] outline-none"
+        >
+          <option value="bezier">Curved</option>
+          <option value="smoothstep">Rounded step</option>
+          <option value="step">Sharp step</option>
+          <option value="straight">Straight</option>
+        </select>
+      </label>
 
       <button
         onClick={handleFitView}

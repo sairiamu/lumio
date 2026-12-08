@@ -3,6 +3,8 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { ColourPicker } from './ColourPicker';
 import { RelationshipSelector } from './RelationshipSelector';
 import { Plate } from '../../design/primitives';
+import { EdgeData, EdgePathType } from '../../types';
+import { EdgePathTypePicker } from '../canvas/EdgePathTypePicker';
 import {
   Minus,
   GripHorizontal,
@@ -10,9 +12,6 @@ import {
   ArrowRight,
   Circle as CircleIcon,
   Square,
-  Spline,
-  GitCommit,
-  ArrowUpRight,
   Ban,
   Waves,
   HeartPulse,
@@ -21,8 +20,9 @@ import {
 } from 'lucide-react';
 
 export const EdgePropertiesPanel: React.FC = () => {
-  const { edges, selectedEdgeIds, updateEdgeData } = useCanvasStore();
-  const selectedEdge = edges.find((e) => selectedEdgeIds.includes(e.id));
+  const { edges, nodes, selectedEdgeIds, defaultPathType, updateEdgesData } = useCanvasStore();
+  const selectedEdges = edges.filter((edge) => selectedEdgeIds.includes(edge.id));
+  const selectedEdge = selectedEdges[0];
 
   if (!selectedEdge) return null;
 
@@ -30,10 +30,53 @@ export const EdgePropertiesPanel: React.FC = () => {
   const strokeStyle = selectedEdge.data?.strokeStyle ?? 'solid';
   const lineStart = selectedEdge.data?.lineStart ?? 'none';
   const lineEnd = selectedEdge.data?.lineEnd ?? 'none';
-  const pathType = selectedEdge.data?.pathType ?? 'default';
+  const effectivePathType = (type: EdgeData['pathType'] | undefined) => !type || type === 'default' ? defaultPathType : type;
+  const pathType = effectivePathType(selectedEdge.data?.pathType);
+  const hasMixedPathTypes = selectedEdges.some((edge) => effectivePathType(edge.data?.pathType) !== pathType);
   const animationType = selectedEdge.data?.animationType ?? 'none';
   const animationSpeed = selectedEdge.data?.animationSpeed ?? 'normal';
   const animationColor = selectedEdge.data?.animationColor;
+
+  const updateSelected = (data: Partial<EdgeData>) => updateEdgesData(selectedEdges.map((edge) => edge.id), data);
+  const visualProperties: (keyof EdgeData)[] = ['pathType', 'strokeColor', 'strokeWidth', 'strokeStyle', 'lineStart', 'lineEnd', 'animated', 'animationType', 'animationSpeed', 'animationColor'];
+  const getGroupId = (edge: typeof selectedEdge) => {
+    if (!edge) return undefined;
+    const ancestors = (nodeId: string) => {
+      const result: string[] = [];
+      let node = nodes.find((candidate) => candidate.id === nodeId);
+      while (node?.parentId) {
+        node = nodes.find((candidate) => candidate.id === node?.parentId);
+        if (node?.type === 'group') result.push(node.id);
+      }
+      return result;
+    };
+    const targets = new Set(ancestors(edge.target));
+    return ancestors(edge.source).find((groupId) => targets.has(groupId));
+  };
+  const applyToAll = (scope: 'all' | 'group') => {
+    const groupId = scope === 'group' ? getGroupId(selectedEdge) : undefined;
+    if (scope === 'group' && !groupId) {
+      window.alert('Select a line inside a group to apply its style to that group.');
+      return;
+    }
+    const insideIds = groupId ? new Set(nodes.filter((node) => {
+      let parentId = node.parentId;
+      while (parentId) {
+        if (parentId === groupId) return true;
+        parentId = nodes.find((candidate) => candidate.id === parentId)?.parentId;
+      }
+      return false;
+    }).map((node) => node.id)) : undefined;
+    const targets = edges.filter((edge) => !insideIds || (insideIds.has(edge.source) && insideIds.has(edge.target)));
+    const properties = Object.fromEntries(visualProperties.map((key) => [key, key === 'pathType' ? effectivePathType(selectedEdge.data?.pathType) : selectedEdge.data?.[key]])) as Partial<EdgeData>;
+    const changed = targets.filter((edge) => visualProperties.some((key) => edge.data?.[key] !== properties[key]));
+    if (changed.length === 0) {
+      window.alert('No lines will change.');
+      return;
+    }
+    if (!window.confirm(`Apply these line properties to ${changed.length} ${changed.length === 1 ? 'line' : 'lines'}?`)) return;
+    updateEdgesData(changed.map((edge) => edge.id), properties);
+  };
 
   const animationColors = [
     '#E2E8F0', '#6366F1', '#34D399', '#F87171',
@@ -42,6 +85,7 @@ export const EdgePropertiesPanel: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 pb-8">
+      {selectedEdges.length > 1 && <p className="text-xs text-[var(--text-secondary)]">{selectedEdges.length} lines selected. Line controls apply to the selection.</p>}
       {/* RELATIONSHIP SELECTOR */}
       <RelationshipSelector />
 
@@ -49,6 +93,11 @@ export const EdgePropertiesPanel: React.FC = () => {
 
       {/* COLOUR ROW */}
       <ColourPicker mode="edge" />
+
+      <div className="flex flex-col gap-2">
+        <button type="button" onClick={() => applyToAll('all')} className="rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-panel)]">Apply to all lines</button>
+        <button type="button" onClick={() => applyToAll('group')} className="rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-panel)]">Apply to all lines in this group</button>
+      </div>
 
       {/* ANIMATION SECTION */}
       <div className="flex flex-col gap-4 p-3.5 rounded-[var(--borderRadius-lg)] bg-[var(--surface-inset)] border border-[var(--border-default)]">
@@ -65,7 +114,7 @@ export const EdgePropertiesPanel: React.FC = () => {
           ].map((a) => (
             <button
               key={a.value}
-              onClick={() => updateEdgeData(selectedEdge.id, { animationType: a.value as any })}
+              onClick={() => updateSelected({ animationType: a.value as EdgeData['animationType'] })}
               className={`py-2 flex flex-col items-center gap-1 rounded-[var(--borderRadius-sm)] transition-all border ${
                 animationType === a.value
                   ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
@@ -88,7 +137,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                 {['slow', 'normal', 'fast'].map((s) => (
                   <button
                     key={s}
-                    onClick={() => updateEdgeData(selectedEdge.id, { animationSpeed: s as any })}
+                    onClick={() => updateSelected({ animationSpeed: s as EdgeData['animationSpeed'] })}
                     className={`py-1.5 text-[10px] font-bold rounded-[var(--borderRadius-sm)] border transition ${
                       animationSpeed === s
                         ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white'
@@ -109,7 +158,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                   {animationColors.map((color) => (
                     <button
                       key={color}
-                      onClick={() => updateEdgeData(selectedEdge.id, { animationColor: color })}
+                      onClick={() => updateSelected({ animationColor: color })}
                       className={`w-5 h-5 rounded-[var(--borderRadius-xs)] border border-[var(--border-default)] transition-transform hover:scale-110 ${
                         animationColor === color ? 'ring-2 ring-[var(--accent-primary-default)] ring-offset-1' : ''
                       }`}
@@ -120,7 +169,7 @@ export const EdgePropertiesPanel: React.FC = () => {
                     <input
                       type="color"
                       value={animationColor || '#FFFFFF'}
-                      onChange={(e) => updateEdgeData(selectedEdge.id, { animationColor: e.target.value })}
+                      onChange={(e) => updateSelected({ animationColor: e.target.value })}
                       className="absolute -top-1 -left-1 w-[150%] h-[150%] cursor-pointer"
                     />
                   </div>
@@ -142,7 +191,7 @@ export const EdgePropertiesPanel: React.FC = () => {
           ].map((t) => (
             <button
               key={t.value}
-              onClick={() => updateEdgeData(selectedEdge.id, { strokeWidth: t.value })}
+              onClick={() => updateSelected({ strokeWidth: t.value })}
               className={`py-2.5 text-[11px] font-bold rounded-[var(--borderRadius-sm)] transition-all duration-200 border ${
                 strokeWidth === t.value
                   ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
@@ -166,7 +215,7 @@ export const EdgePropertiesPanel: React.FC = () => {
           ].map((s) => (
             <button
               key={s.value}
-              onClick={() => updateEdgeData(selectedEdge.id, { strokeStyle: s.value as any })}
+              onClick={() => updateSelected({ strokeStyle: s.value as EdgeData['strokeStyle'] })}
               className={`py-3 flex flex-col items-center gap-2 rounded-[var(--borderRadius-sm)] transition-all duration-200 border ${
                 strokeStyle === s.value
                   ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white shadow-xs'
@@ -185,28 +234,8 @@ export const EdgePropertiesPanel: React.FC = () => {
       {/* PATH TYPE ROW */}
       <div className="flex flex-col gap-3">
         <Plate className="w-full">Path Type</Plate>
-        <div className="grid grid-cols-4 gap-1.5">
-          {[
-            { label: 'Bez', value: 'default', icon: <Spline className="w-3.5 h-3.5" /> },
-            { label: 'Step', value: 'step', icon: <GitCommit className="w-3.5 h-3.5" /> },
-            { label: 'Str', value: 'straight', icon: <Minus className="w-3.5 h-3.5 rotate-[-45deg]" /> },
-            { label: 'Sm', value: 'smooth', icon: <ArrowUpRight className="w-3.5 h-3.5" /> },
-          ].map((p) => (
-            <button
-              key={p.value}
-              onClick={() => updateEdgeData(selectedEdge.id, { pathType: p.value as any })}
-              className={`py-2 flex flex-col items-center gap-1 rounded-[var(--borderRadius-sm)] transition-all border ${
-                pathType === p.value
-                  ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white'
-                  : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-panel)]'
-              }`}
-              title={p.label}
-            >
-              <div className={pathType === p.value ? 'text-white' : 'text-[var(--accent-primary-default)]'}>{p.icon}</div>
-              <span className="text-[9px] font-bold uppercase">{p.label}</span>
-            </button>
-          ))}
-        </div>
+        {selectedEdges.length > 1 && hasMixedPathTypes && <span className="text-[10px] text-[var(--text-muted)]">Mixed line types</span>}
+        <EdgePathTypePicker value={pathType as EdgePathType} onChange={(value) => updateSelected({ pathType: value })} />
       </div>
 
       {/* JOINTERS / MARKERS */}
@@ -223,7 +252,7 @@ export const EdgePropertiesPanel: React.FC = () => {
               ].map((m) => (
                 <button
                   key={m.value}
-                  onClick={() => updateEdgeData(selectedEdge.id, { lineStart: m.value as any })}
+                  onClick={() => updateSelected({ lineStart: m.value as EdgeData['lineStart'] })}
                   className={`py-2 flex justify-center rounded-[var(--borderRadius-xs)] border transition ${
                     lineStart === m.value ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-primary-default)]'
                   }`}
@@ -244,7 +273,7 @@ export const EdgePropertiesPanel: React.FC = () => {
               ].map((m) => (
                 <button
                   key={m.value}
-                  onClick={() => updateEdgeData(selectedEdge.id, { lineEnd: m.value as any })}
+                  onClick={() => updateSelected({ lineEnd: m.value as EdgeData['lineEnd'] })}
                   className={`py-2 flex justify-center rounded-[var(--borderRadius-xs)] border transition ${
                     lineEnd === m.value ? 'bg-[var(--accent-primary-default)] border-[var(--accent-primary-default)] text-white' : 'bg-[var(--surface-raised)] border-[var(--border-default)] text-[var(--accent-primary-default)]'
                   }`}

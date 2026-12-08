@@ -69,7 +69,7 @@ const formatColorValue = (hex: string, opacity: number) => {
 const isValidHex = (value: string) => normalizeHex(value) !== null;
 
 export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'node' }) => {
-  const { nodes, edges, selectedNodeIds, selectedEdgeIds, updateNodeData, updateEdgeData } = useCanvasStore();
+  const { nodes, edges, selectedNodeIds, selectedEdgeIds, updateNodeData, updateEdgeData, updateEdgesData } = useCanvasStore();
 
   const selectedNode = useMemo(
     () => nodes.find((node) => selectedNodeIds.includes(node.id)),
@@ -121,7 +121,7 @@ export const ColourPicker: React.FC<{ mode?: 'node' | 'edge' }> = ({ mode = 'nod
         updateNodeData(selectedNode.id, { strokeColor: formatted });
       }
     } else if (mode === 'edge' && selectedEdge) {
-      updateEdgeData(selectedEdge.id, { strokeColor: formatted });
+      updateEdgesData(selectedEdgeIds.length > 1 ? selectedEdgeIds : [selectedEdge.id], { strokeColor: formatted });
     }
   };
 

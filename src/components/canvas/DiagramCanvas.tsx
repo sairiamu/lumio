@@ -20,6 +20,7 @@ import { TextNode } from '../nodes/TextNode';
 import { CardNode } from '../nodes/CardNode';
 import { GroupNode } from '../nodes/GroupNode';
 import { UniversalNode } from '../nodes/UniversalNode';
+import { CustomEdge } from './CustomEdge';
 import ContextMenu from './ContextMenu';
 import { useCanvasEvents } from '../../hooks/useCanvasEvents';
 import { useDiagramCanvasState } from './useDiagramCanvasState';
@@ -55,6 +56,8 @@ const nodeTypes = {
   universal: UniversalNode,
 };
 
+const edgeTypes = { lumio: CustomEdge };
+
 export const DiagramCanvas: React.FC = () => {
   const {
     nodes, edges, onNodesChange, onEdgesChange, onConnect, setNodes,
@@ -88,7 +91,7 @@ export const DiagramCanvas: React.FC = () => {
         sourceHandle: sourceGroup ? undefined : edge.sourceHandle,
         targetHandle: targetGroup ? undefined : edge.targetHandle,
         hidden: !!sourceGroup && sourceGroup === targetGroup,
-        type: edge.data?.pathType === 'default' ? undefined : edge.data?.pathType,
+        type: 'lumio',
         style: {
           stroke: strokeColor,
           strokeWidth: issue ? (edge.data?.strokeWidth || 2) + 1 : (edge.data?.strokeWidth || 2),
@@ -280,6 +283,7 @@ export const DiagramCanvas: React.FC = () => {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onPaneClick={handlePaneClick}
         onNodeContextMenu={onNodeContextMenu}
         onPaneContextMenu={onPaneContextMenu}
