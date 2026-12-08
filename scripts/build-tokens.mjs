@@ -110,6 +110,7 @@ const vellumCss = `/* GENERATED, do not edit */
   --border-control: ${resolvedSemanticLight['border-control']};
   --border-focus: ${resolvedSemanticLight['border-focus']};
   --grid-color: ${resolvedSemanticLight['surface-grid']};
+  --grid-color-strong: ${resolvedSemanticLight['surface-grid-strong']};
 
   --text-primary: ${resolvedSemanticLight['text-primary']};
   --text-ink: ${resolvedSemanticLight['text-ink']};
@@ -203,6 +204,7 @@ const blueprintCss = `/* GENERATED, do not edit */
   --border-control: ${resolvedSemanticDark['border-control']};
   --border-focus: ${resolvedSemanticDark['border-focus']};
   --grid-color: ${resolvedSemanticDark['surface-grid']};
+  --grid-color-strong: ${resolvedSemanticDark['surface-grid-strong']};
 
   --text-primary: ${resolvedSemanticDark['text-primary']};
   --text-ink: ${resolvedSemanticDark['text-ink']};

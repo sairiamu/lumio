@@ -23,6 +23,10 @@
     "grid": {
       "light": { "$value": "rgba(0, 0, 0, 0.18)", "$type": "color", "$extensions": { "allowAlpha": true } },
       "dark": { "$value": "rgba(255, 255, 255, 0.30)", "$type": "color", "$extensions": { "allowAlpha": true } }
+    },
+    "grid-strong": {
+      "light": { "$value": "rgba(0, 0, 0, 0.32)", "$type": "color", "$extensions": { "allowAlpha": true } },
+      "dark": { "$value": "rgba(255, 255, 255, 0.42)", "$type": "color", "$extensions": { "allowAlpha": true } }
     }
   },
   "border": {

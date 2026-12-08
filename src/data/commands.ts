@@ -261,7 +261,7 @@ export const useCommandList = () => {
       icon: Grid,
       category: 'canvas',
       action: () => {
-        const styles: ('none' | 'dots' | 'lines' | 'crosshatch')[] = ['none', 'dots', 'lines', 'crosshatch'];
+        const styles: ('lines' | 'plain')[] = ['lines', 'plain'];
         const current = store.gridStyle;
         const next = styles[(styles.indexOf(current) + 1) % styles.length];
         store.setGridStyle(next);

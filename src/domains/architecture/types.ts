@@ -22,6 +22,7 @@ export interface ArchitectureModelV2 {
   freehandStrokes: Stroke[];
   cloudExtensions?: Record<string, CloudExtension>;
   simulationConfig?: SimulationConfig;
+  gridStyle?: 'lines' | 'plain';
 }
 
 export type ArchitectureModel = ArchitectureModelV2;

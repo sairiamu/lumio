@@ -78,6 +78,7 @@ export interface LumioProject {
   edges: Edge<EdgeData>[];
   freehandStrokes: Stroke[];
   shapeStyle: ShapeStyle;
+  gridStyle?: 'lines' | 'plain';
   metadata?: ProjectMetadata;
 }
 
@@ -87,6 +88,7 @@ export function migrateProject(json: unknown): LumioProject {
   }
 
   let migrated = JSON.parse(JSON.stringify(json));
+  migrated.gridStyle = migrated.gridStyle === 'plain' || migrated.gridStyle === 'none' ? 'plain' : 'lines';
   let version = migrated.version || '1.0';
 
   if (version === '1.0') {
@@ -157,6 +159,7 @@ export function buildProjectJSON(): string {
     edges: state.edges,
     freehandStrokes: state.freehandStrokes,
     shapeStyle: state.shapeStyle,
+    gridStyle: state.gridStyle,
     metadata: {
       ...state.projectMetadata,
       semanticVersion: LUMIO_PROJECT_VERSION,

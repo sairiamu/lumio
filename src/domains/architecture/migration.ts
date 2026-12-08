@@ -12,6 +12,7 @@ export interface LegacyProjectFile {
   edges?: Edge<EdgeData>[];
   freehandStrokes?: Stroke[];
   projectType?: string;
+  gridStyle?: string;
   [key: string]: unknown;
 }
 
@@ -28,7 +29,7 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
 
   if (schemaVersion === '2.0') {
     const { projectType: _, ...rest } = file as any;
-    return rest as ArchitectureModelV2;
+    return { ...rest, gridStyle: normalizeGridStyle(file.gridStyle) } as ArchitectureModelV2;
   }
 
   // Migration from v1.x
@@ -51,6 +52,7 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
     },
     nodes,
     edges,
+    gridStyle: normalizeGridStyle(file.gridStyle),
     freehandStrokes,
     cloudExtensions: {},
     simulationConfig: {
@@ -59,6 +61,10 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
       failureMode: 'none',
     },
   };
+}
+
+function normalizeGridStyle(style: unknown): 'lines' | 'plain' {
+  return style === 'plain' || style === 'none' ? 'plain' : 'lines';
 }
 
 export function createDefaultArchitectureModel(name = 'Untitled Project'): ArchitectureModel {
@@ -72,6 +78,7 @@ export function createDefaultArchitectureModel(name = 'Untitled Project'): Archi
     },
     nodes: [],
     edges: [],
+    gridStyle: 'lines',
     freehandStrokes: [],
     cloudExtensions: {},
     simulationConfig: {

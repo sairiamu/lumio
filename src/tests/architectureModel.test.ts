@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { migrateArchitectureModel, createDefaultArchitectureModel } from '../domains/architecture/migration';
+import { migrateProject } from '../utils/exportUtils';
 
 describe('ArchitectureModel & Migration', () => {
   it('creates a valid default v2.0 architecture model', () => {
@@ -25,6 +26,16 @@ describe('ArchitectureModel & Migration', () => {
     expect(migrated.nodes.length).toBe(1);
     expect(migrated.nodes[0].id).toBe('1');
     expect(migrated.simulationConfig).toBeDefined();
+    expect(migrated.gridStyle).toBe('lines');
+  });
+
+  it('migrates saved dot grids to lines while preserving plain boards', () => {
+    expect(migrateArchitectureModel({ schemaVersion: '2.0', nodes: [], edges: [], gridStyle: 'dots' }).gridStyle).toBe('lines');
+    expect(migrateArchitectureModel({ schemaVersion: '2.0', nodes: [], edges: [], gridStyle: 'plain' }).gridStyle).toBe('plain');
+  });
+
+  it('normalizes the legacy project file format grid style during open migration', () => {
+    expect(migrateProject({ version: '1.2', gridStyle: 'dots' }).gridStyle).toBe('lines');
   });
 
   it('handles invalid or empty input gracefully', () => {

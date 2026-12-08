@@ -206,15 +206,20 @@ export const DiagramCanvas: React.FC = () => {
         zoomOnPinch={true}
         minZoom={0.1}
         maxZoom={4}
+        snapToGrid={isGridEnabled && gridStyle === 'lines'}
+        snapGrid={[24, 24]}
         proOptions={{ hideAttribution: true }}
       >
-        {isGridEnabled && (
+        {isGridEnabled && gridStyle === 'lines' && (
+          <>
           <Background
-            variant={gridStyle === 'lines' ? ('lines' as any) : ('dots' as any)}
+            variant={'lines' as any}
             gap={24}
-            size={gridStyle === 'lines' ? 1 : 2}
+            size={1}
             color="var(--grid-color)"
           />
+          <Background variant={'lines' as any} gap={120} size={1.5} color="var(--grid-color-strong)" />
+          </>
         )}
 
         {isMinimapOpen && (
