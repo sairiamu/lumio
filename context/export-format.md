@@ -1,3 +1,13 @@
-# Export Format Specification
+# Lumio Project Folder Format
 
-TODO (written in step N)
+A native project is a folder named `<name>.lumio`. The folder starts with `lumio.json`, `design.json`, `layout.json`, and `about.md`. Optional `specs/`, `docs/`, and `assets/` directories are created when first used.
+
+`lumio.json` is the stable project manifest (`format: "lumio-project"`, `formatVersion: "1.0"`). It carries a UUID v4 `projectId` that never changes, name, description, tags, creation/update timestamps, `createdWith`, and relative references to design, layout, and about files.
+
+`design.json` uses schema version `3.0` and stores components (nodes), connections (edges), parent membership, metadata, cloud provider extensions, and simulation configuration. It contains engineering meaning. `layout.json` uses schema version `1.0` and stores node positions, sizes and styles, edge paths/handles, freehand strokes, global shape/grid style, default path type, and optional viewport. It contains presentation state. Neither file includes export timestamps or transient canvas state such as selection, dragging, or measured React Flow dimensions.
+
+The domain layer splits and rejoins these files without changing unknown extra properties. Layout entries without matching design IDs are ignored with warnings. Missing node layout receives a deterministic position and warning. JSON serialization sorts object keys, uses two spaces, and ends with a newline. Legacy architecture models are routed through `migrateArchitectureModel` before conversion.
+
+Field classification for current `NodeData` and `EdgeData`, including ambiguous fields, is recorded in [ADR 0013](../adr/0013-lumio-project-folder-format.md). The desktop save/open flow operates on `.lumio` directories. New projects are created under `~/Lumio` by default; subsequent saves update the existing folder, while Save As creates another folder. Legacy `.lumio.json` documents remain readable and can be converted without changing the source file. The dashboard reads project names and update dates from each folder's manifest. Save detects external edits to design or layout and requires the user to overwrite, reload, or save a copy.
+
+`.lumiopack` is a ZIP transport archive containing the `.lumio` folder contents. Rust export excludes `.git`, `node_modules`, `.DS_Store`, and temporary `*.tmp` files. Rust import rejects traversal and absolute paths, symbolic links, packs over 5,000 entries, files over 50 MB, and total expanded content over 200 MB. The archive must contain root `lumio.json`; extraction occurs in a new staging directory, followed by normal Lumio document validation before the folder is installed. See [ADR 0014](../adr/0014-lumiopack-archive.md).

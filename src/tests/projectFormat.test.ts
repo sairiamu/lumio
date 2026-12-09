@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { BUILT_IN_TEMPLATES } from '../data/templates';
+import { parseDesign, parseLayout, parseManifest, parseLegacyDesign, serialize, splitModel, joinModel, createManifest, migrateLegacyProject } from '../domains/project';
+import { Node } from '@xyflow/react';
+import { NodeData } from '../types';
+
+describe('Lumio project folder domain format', () => {
+  it('splits and joins every built-in template without losing model fields', () => {
+    for (const template of BUILT_IN_TEMPLATES) {
+      const { design, layout } = splitModel({ nodes: template.nodes, edges: template.edges });
+      const joined = joinModel(design, layout);
+      expect(joined.model.nodes).toEqual(template.nodes);
+      expect(joined.model.edges).toEqual(template.edges);
+      expect(joined.warnings).toEqual([]);
+    }
+  });
+
+  it('keeps simulation and provider extensions in design and persists them', () => {
+    const { design } = splitModel({ nodes: [], edges: [], simulationConfig: { enabled: true, trafficLoadRPS: 42 }, cloudExtensions: { n: { provider: 'aws' } } } as never);
+    expect(design.simulationConfig?.trafficLoadRPS).toBe(42);
+    expect(design.cloudExtensions?.n.provider).toBe('aws');
+  });
+
+  it('keeps visual edits confined to layout and serializes deterministically', () => {
+    const node: Node<NodeData> = { id: 'n', type: 'rect', position: { x: 1, y: 2 }, data: { title: 'API', description: '', parameters: [], clayColor: 'blue' } };
+    const base = splitModel({ nodes: [node], edges: [] });
+    const moved = splitModel({ nodes: [{ ...node, position: { x: 20, y: 30 } }], edges: [] });
+    expect(moved.design).toEqual(base.design);
+    expect(serialize(moved.design)).toBe(serialize(base.design));
+    expect(serialize(moved.layout)).not.toBe(serialize(base.layout));
+    expect(serialize({ b: 1, a: 2 })).toBe(serialize({ a: 2, b: 1 }));
+  });
+
+  it('warns for orphan layout and missing node layout', () => {
+    const design = { schemaVersion: '3.0', metadata: {}, components: [{ id: 'missing', data: {} }], connections: [] } as never;
+    const layout = { schemaVersion: '1.0', nodes: { orphan: { position: { x: 0, y: 0 } } }, edges: {}, freehandStrokes: [], shapeStyle: {}, gridStyle: 'lines', defaultPathType: 'bezier' } as never;
+    const result = joinModel(design, layout);
+    expect(result.warnings).toHaveLength(2);
+    expect(result.model.nodes[0].position).toEqual(joinModel(design, layout).model.nodes[0].position);
+  });
+
+  it('returns typed validation errors and parses manifests', () => {
+    expect(parseManifest(createManifest({ name: 'Example' })).ok).toBe(true);
+    expect(parseManifest({ format: 'wrong' })).toMatchObject({ ok: false });
+    expect(parseDesign('{')).toMatchObject({ ok: false, errors: [{ code: 'invalid_json' }] });
+    expect(parseLayout({ schemaVersion: 'bad' })).toMatchObject({ ok: false });
+  });
+
+  it('routes legacy data through architecture migration', () => {
+    const legacy = parseLegacyDesign({ schemaVersion: '2.1', metadata: {}, nodes: [], edges: [], cloudExtensions: { x: { region: 'eu' } }, simulationConfig: { enabled: true } });
+    expect(legacy.ok && legacy.value.cloudExtensions?.x.region).toBe('eu');
+    expect(legacy.ok && legacy.value.simulationConfig?.enabled).toBe(true);
+  });
+
+  it('round-trips a legacy combined model through migration and the new split', () => {
+    const legacy = { schemaVersion: '2.1', metadata: { description: 'old' }, nodes: [{ id: 'legacy-node', type: 'rect', position: { x: 12, y: 34 }, data: { title: 'Legacy', description: 'kept', parameters: [], semantic: { category: 'service', metadata: {} }, futureField: 7 } }], edges: [], freehandStrokes: [], cloudExtensions: { app: { provider: 'aws' } }, simulationConfig: { enabled: true, trafficLoadRPS: 17 } };
+    const documents = migrateLegacyProject(legacy);
+    const result = joinModel(documents.design, documents.layout);
+    expect(result.model.nodes[0]).toMatchObject(legacy.nodes[0]);
+    expect(result.model.simulationConfig).toEqual(legacy.simulationConfig);
+    expect(result.model.cloudExtensions).toEqual(legacy.cloudExtensions);
+    expect(result.warnings).toEqual([]);
+  });
+});

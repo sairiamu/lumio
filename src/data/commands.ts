@@ -12,6 +12,7 @@ import { useExport } from '../hooks/useExport';
 import { useReactFlow } from '@xyflow/react';
 import { useUpdater } from '../hooks/useUpdater';
 import { animateLayoutNodes, autoLayout, autoLayoutSelected, clearLayoutAnimation } from '../utils/layoutUtils';
+import { useProjectPack } from '../hooks/useProjectPack';
 
 export interface Command {
   id: string;
@@ -26,6 +27,7 @@ export interface Command {
 export const useCommandList = () => {
   const store = useCanvasStore();
   const { saveProject, loadProject } = useFileIO();
+  const { exportPack, importPack } = useProjectPack();
   const { exportAsSVG, handlePNGExport, handlePDFExport } = useExport();
   const { fitView, zoomIn, zoomOut, setViewport, deleteElements } = useReactFlow();
   const updater = useUpdater();
@@ -65,6 +67,14 @@ export const useCommandList = () => {
       shortcut: 'Ctrl+S',
       category: 'file',
       action: () => { saveProject(store.projectName); }
+    },
+    {
+      id: 'export-project-pack', label: 'Export Pack', description: 'Create a portable .lumiopack archive', icon: FileText, category: 'file',
+      action: () => { void exportPack(store.projectPath); }
+    },
+    {
+      id: 'import-project-pack', label: 'Import Pack', description: 'Import a safe .lumiopack archive', icon: FolderOpen, category: 'file',
+      action: () => { void importPack(); }
     },
     {
       id: 'export-svg',

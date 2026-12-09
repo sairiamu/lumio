@@ -25,7 +25,7 @@ export const TitleBar: React.FC = () => {
     isGridEnabled
   } = useCanvasStore();
   const isHelpModalOpen = useUiStore((s) => s.isHelpModalOpen);
-  const { saveProject, loadProject } = useFileIO();
+  const { saveProject, loadProject, saveAs } = useFileIO();
   const updater = useUpdater();
   const [isFileMenuOpen, setIsFileMenuOpen] = useState(false);
   const [isHelpMenuOpen, setIsHelpMenuOpen] = useState(false);
@@ -178,6 +178,13 @@ export const TitleBar: React.FC = () => {
                 <Save className="w-4 h-4 text-[var(--accent-primary-default)]" />
                 Save Project
               </button>
+              <button
+                onClick={() => { void saveAs(); setIsFileMenuOpen(false); }}
+                className="w-full flex items-center gap-3 px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors"
+              >
+                <Save className="w-4 h-4 text-[var(--accent-primary-default)]" />
+                Save As
+              </button>
 
               {recentProjects.length > 0 && (
                 <>
@@ -196,7 +203,7 @@ export const TitleBar: React.FC = () => {
                       className="w-full flex flex-col items-start px-4 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-inset)] transition-colors group"
                     >
                       <span className="truncate w-full font-medium group-hover:text-[var(--accent-primary-default)]">
-                        {path.split(/[\\/]/).pop()?.replace('.lumio.json', '')}
+                        {path.split(/[\\/]/).pop()?.replace(/\.lumio(?:\.json)?$/i, '')}
                       </span>
                       <span className="text-[10px] text-[var(--text-muted)] truncate w-full">
                         {path}

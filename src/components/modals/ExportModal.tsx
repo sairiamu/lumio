@@ -4,6 +4,7 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { useExport } from '../../hooks/useExport';
 import { useUiStore } from '../../store/uiStore';
 import { ScrollArea } from '../../design/primitives/ScrollArea';
+import { useProjectPack } from '../../hooks/useProjectPack';
 
 export interface ExportModalProps {}
 
@@ -11,6 +12,8 @@ const ExportModalInner: React.FC = () => {
   const setExportModalOpen = useUiStore((s) => s.setExportModalOpen);
   const [activeTab, setActiveTab] = useState<'svg' | 'png' | 'pdf' | 'json'>('svg');
   const { exportAsSVG, handlePNGExport, handlePDFExport, handleCopyToClipboard, exportAsJSON, importProject } = useExport();
+  const { projectPath } = useCanvasStore();
+  const projectPack = useProjectPack();
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--surface-overlay)] p-4">
@@ -136,6 +139,11 @@ const ExportModalInner: React.FC = () => {
                 </div>
               </div>
             )}
+            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[var(--border-default)] pt-5">
+              <button type="button" disabled={projectPack.busy || !projectPath} onClick={() => void projectPack.exportPack(projectPath)} className="rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-inset)] disabled:opacity-50">Export Pack</button>
+              <button type="button" disabled={projectPack.busy} onClick={() => void projectPack.importPack()} className="rounded-[var(--borderRadius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-inset)] disabled:opacity-50">Import Pack</button>
+            </div>
+            {projectPack.busy && <p role="status" className="mt-3 text-sm text-[var(--text-secondary)]">Preparing project pack…</p>}
           </div>
 
           <div className="pt-2 border-t border-[var(--border-default)]">

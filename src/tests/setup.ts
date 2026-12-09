@@ -24,4 +24,13 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({
 vi.mock('@tauri-apps/plugin-fs', () => ({
   writeFile: vi.fn(),
   readFile: vi.fn(),
+  exists: vi.fn(),
+  mkdir: vi.fn(),
+  readTextFile: vi.fn(),
+  writeTextFile: vi.fn(),
+  rename: vi.fn(),
+  remove: vi.fn(),
+  readDir: vi.fn(),
+  copyFile: vi.fn(),
+  stat: vi.fn(),
 }));

@@ -61,8 +61,8 @@ export function migrateArchitectureModel(raw: unknown): ArchitectureModel {
     gridStyle: normalizeGridStyle(file.gridStyle),
     defaultPathType: normalizePathType(file.defaultPathType),
     freehandStrokes,
-    cloudExtensions: {},
-    simulationConfig: {
+    cloudExtensions: (file.cloudExtensions as ArchitectureModel['cloudExtensions']) ?? {},
+    simulationConfig: (file.simulationConfig as ArchitectureModel['simulationConfig']) ?? {
       enabled: false,
       trafficLoadRPS: 100,
       failureMode: 'none',

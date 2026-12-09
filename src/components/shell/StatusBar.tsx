@@ -5,7 +5,7 @@ import { Plate, Led, Lcd } from '../../design/primitives';
 import { useUiStore } from '../../store/uiStore';
 
 export const StatusBar: React.FC = () => {
-  const { nodes, canvasMode, trackedNodeId, isDirty } = useCanvasStore();
+  const { nodes, canvasMode, trackedNodeId, isDirty, projectName } = useCanvasStore();
   const currentTool = useUiStore((s) => s.currentTool);
   const pendingNodeTitle = useUiStore((s) => s.pendingNodeTitle);
   const { zoom } = useViewport();
@@ -22,6 +22,7 @@ export const StatusBar: React.FC = () => {
         </div>
 
         <Plate>Elements {nodes.length}</Plate>
+        <Plate>{projectName.replace(/\.lumio(?:\.json)?$/i, '')}</Plate>
         {currentTool !== 'select' && <Plate>{currentTool === 'place' ? `Place ${pendingNodeTitle || 'item'}` : `${currentTool[0].toUpperCase()}${currentTool.slice(1)} tool`}</Plate>}
         <Plate>{isDirty ? 'Unsaved changes' : 'Saved'}</Plate>
       </div>

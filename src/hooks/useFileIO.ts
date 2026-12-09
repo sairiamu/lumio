@@ -1,30 +1,87 @@
-import { save, open } from '@tauri-apps/plugin-dialog';
-import { writeFile, readFile } from '@tauri-apps/plugin-fs';
+import { open as openDialog } from '@tauri-apps/plugin-dialog';
+import { homeDir, join } from '@tauri-apps/api/path';
 import { useCanvasStore } from '../store/canvasStore';
-import { buildProjectJSON, showToast, migrateProject } from '../utils/exportUtils';
-import { getDefaultSavePath, ensureProjectsDir } from '../utils/projectDir';
+import { showToast } from '../utils/exportUtils';
+import { ensureProjectsDir } from '../utils/projectDir';
+import { chooseProjectDirectory, createProject, openProject, saveProject as persistProject, convertLegacy } from '../services/projectStorage';
+import { splitModel } from '../domains/project';
+
+type ConflictChoice = 'overwrite' | 'reload' | 'copy' | 'cancel';
+let retainedDesignFields: Record<string, unknown> = {};
+
+async function askConflict(): Promise<ConflictChoice> {
+  const choice = window.prompt('This project changed on disk. Type overwrite, reload, or copy to resolve the conflict.', 'reload');
+  if (choice?.toLowerCase() === 'overwrite') return 'overwrite';
+  if (choice?.toLowerCase() === 'copy') return 'copy';
+  return choice?.toLowerCase() === 'reload' ? 'reload' : 'cancel';
+}
 
 export const useFileIO = () => {
-  const store = useCanvasStore();
+  const stateForSave = () => {
+    const state = useCanvasStore.getState();
+    const docs = splitModel(state);
+    return { ...docs, design: { ...docs.design, ...retainedDesignFields, metadata: state.projectMetadata }, manifest: { name: state.projectName, description: state.projectMetadata.description, tags: state.projectMetadata.tags, createdWith: state.projectMetadata.createdWith } };
+  };
 
-  const saveProject = async (projectName: string): Promise<boolean> => {
+  const applyOpened = async (path: string) => {
+    const opened = await openProject(path);
+    const model = opened.model;
+    retainedDesignFields = Object.fromEntries(Object.entries(model).filter(([key]) => !['schemaVersion', 'metadata', 'components', 'connections', 'nodes', 'edges', 'freehandStrokes', 'shapeStyle', 'gridStyle', 'defaultPathType'].includes(key)));
+    const { validateProject } = await import('../utils/semanticValidation');
+    useCanvasStore.getState().setActiveValidationResult(validateProject(model.nodes ?? [], model.edges ?? []));
+    useCanvasStore.getState().setNodes(model.nodes ?? []);
+    useCanvasStore.getState().setEdges(model.edges ?? []);
+    useCanvasStore.getState().loadProjectDefaultPathType(model.defaultPathType);
+    useCanvasStore.getState().setFreehandStrokes(model.freehandStrokes ?? []);
+    useCanvasStore.getState().setShapeStyle(model.shapeStyle);
+    useCanvasStore.getState().setGridStyle(model.gridStyle, false);
+    useCanvasStore.getState().setProjectMetadata(model.metadata ?? {});
+    useCanvasStore.getState().setProjectName(opened.manifest.name);
+    useCanvasStore.getState().setProjectPath(path);
+    useCanvasStore.getState().setIsDirty(false);
+    useCanvasStore.getState().addRecentProject(path);
+    useCanvasStore.getState().setExportModalOpen(false);
+    opened.warnings.forEach((warning) => useCanvasStore.getState().addToast(warning, 'info'));
+    showToast('Project loaded successfully', 'success');
+    return opened;
+  };
+
+  const saveProject = async (projectName: string, saveAs = false): Promise<boolean> => {
     try {
-      const defaultPath = await getDefaultSavePath(projectName);
-      const path = await save({
-        defaultPath,
-        filters: [{ name: 'Lumio Project', extensions: ['json'] }]
-      });
-
-      if (!path || Array.isArray(path)) return false;
-
-      const jsonString = buildProjectJSON();
-      await writeFile(path, new TextEncoder().encode(jsonString));
-
-      const name = path.split(/[\\/]/).pop()?.replace('.lumio.json', '') || projectName;
-      store.setProjectName(name);
-      store.setProjectPath(path);
-      store.setIsDirty(false);
-      store.addRecentProject(path);
+      let projectPath = useCanvasStore.getState().projectPath;
+      let savedName = useCanvasStore.getState().projectName || projectName;
+      if (!projectPath || saveAs) {
+        if (!projectPath) retainedDesignFields = {};
+        const defaultPath = await ensureProjectsDir();
+        const parentDir = await chooseProjectDirectory(defaultPath);
+        if (!parentDir) return false;
+        const name = window.prompt('Project name', projectName);
+        if (!name?.trim()) return false;
+        savedName = name.trim();
+        projectPath = await createProject(parentDir, name, stateForSave());
+      } else {
+        let result = await persistProject(projectPath, stateForSave());
+        if (result.status === 'conflict') {
+          const choice = await askConflict();
+          if (choice === 'reload') { await applyOpened(projectPath); return true; }
+          if (choice === 'copy') {
+            const parent = projectPath.replace(/[\\/][^\\/]*$/, '');
+            const selected = await chooseProjectDirectory(parent);
+            if (!selected) return false;
+            const copyName = window.prompt('Save conflict as a new project', `${projectName} copy`);
+            if (!copyName?.trim()) return false;
+            savedName = copyName.trim();
+            projectPath = await createProject(selected, copyName, stateForSave());
+          } else if (choice === 'overwrite') {
+            result = await persistProject(projectPath, stateForSave(), { overwriteConflicts: true });
+          } else return false;
+        }
+        if (result.status === 'conflict') return false;
+      }
+      useCanvasStore.getState().setProjectName(savedName);
+      useCanvasStore.getState().setProjectPath(projectPath);
+      useCanvasStore.getState().setIsDirty(false);
+      useCanvasStore.getState().addRecentProject(projectPath);
       showToast('Project saved successfully', 'success');
       return true;
     } catch (err: unknown) {
@@ -36,43 +93,19 @@ export const useFileIO = () => {
 
   const loadProject = async (directPath?: string): Promise<boolean> => {
     try {
-      let path: string | null = directPath || null;
-
+      let path = directPath;
       if (!path) {
-        const projectsPath = await ensureProjectsDir();
-        const selected = await open({
-          defaultPath: projectsPath,
-          filters: [{ name: 'Lumio Project', extensions: ['json'] }],
-          multiple: false
-        });
-        if (!selected || Array.isArray(selected)) return false;
+        const defaultPath = await ensureProjectsDir();
+        const selected = await openDialog({ defaultPath, directory: true, recursive: true, multiple: false });
+        if (typeof selected !== 'string') return false;
         path = selected;
       }
-
-      const bytes = await readFile(path);
-      const rawJson = JSON.parse(new TextDecoder().decode(bytes));
-      const json = migrateProject(rawJson);
-
-      const { validateProject } = await import('../utils/semanticValidation');
-      const validation = validateProject(json.nodes ?? [], json.edges ?? []);
-      store.setActiveValidationResult(validation);
-
-      store.setNodes(json.nodes ?? []);
-      store.setEdges(json.edges ?? []);
-      store.loadProjectDefaultPathType(json.defaultPathType);
-      if (json.freehandStrokes) store.setFreehandStrokes(json.freehandStrokes);
-      if (json.shapeStyle) store.setShapeStyle(json.shapeStyle);
-      if (json.gridStyle) store.setGridStyle(json.gridStyle, false);
-      if (json.metadata) store.setProjectMetadata(json.metadata);
-
-      const name = path.split(/[\\/]/).pop()?.replace('.lumio.json', '') || 'Project';
-      store.setProjectName(name);
-      store.setProjectPath(path);
-      store.setIsDirty(false);
-      store.addRecentProject(path);
-
-      store.setExportModalOpen(false);
-      showToast('Project loaded successfully', 'success');
+      if (path.toLowerCase().endsWith('.lumio.json')) {
+        const parent = path.replace(/[\\/][^\\/]*$/, '') || await join(await homeDir(), 'Lumio');
+        const converted = await convertLegacy(path, parent);
+        await applyOpened(converted);
+        showToast('Legacy project converted and opened', 'success');
+      } else await applyOpened(path);
       return true;
     } catch (err: unknown) {
       console.error('Failed to load project:', err);
@@ -81,5 +114,5 @@ export const useFileIO = () => {
     }
   };
 
-  return { saveProject, loadProject };
+  return { saveProject, loadProject, saveAs: () => saveProject(useCanvasStore.getState().projectName, true) };
 };
