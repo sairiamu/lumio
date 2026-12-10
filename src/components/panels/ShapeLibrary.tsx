@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import * as Lucide from 'lucide-react';
+import { CatalogIcon } from '../icons/CatalogIcon';
 import { useCanvasStore } from '../../store/canvasStore';
 import { SHAPE_LIBRARY } from '../../data/shapeLibrary';
 import { ShapeLibraryItem } from '../../types';
@@ -123,7 +124,6 @@ export const ShapeLibrary: React.FC = () => {
           <div className="my-1 border-t border-[var(--border-subtle)]" />
 
           {SHAPE_LIBRARY.map((category) => {
-            const Icon = (Lucide as any)[category.icon] || Lucide.Box;
             const active = selectedCategoryId === category.id;
             return (
               <Key
@@ -133,7 +133,7 @@ export const ShapeLibrary: React.FC = () => {
                 title={category.label}
                 className="justify-start gap-3 p-2 w-full text-left"
               >
-                <Icon size={16} className="shrink-0" />
+                <CatalogIcon icon={category.icon} size={16} className="shrink-0" />
                 <span className="text-[10px] font-medium truncate opacity-0 group-hover/sidebar:opacity-100 transition-opacity">{category.label}</span>
               </Key>
             );
@@ -159,7 +159,6 @@ export const ShapeLibrary: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-2 justify-items-center">
                   {category.shapes.map((shape) => {
-                    const Icon = (Lucide as any)[shape.lucideIcon] || Lucide.Box;
                     return (
                       <button
                         key={shape.id}
@@ -168,7 +167,7 @@ export const ShapeLibrary: React.FC = () => {
                         className="group flex flex-col items-center justify-center gap-1 w-[52px] h-[52px] rounded-[var(--borderRadius-lg)] transition-all bg-[var(--surface-raised)] hover:bg-[var(--surface-panel)] active:translate-y-px border border-[var(--border-control)] hover:border-[var(--border-focus)] shadow-[var(--elevation-1)] active:shadow-[var(--elevation-0)]"
                       >
                         <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent-primary-default)] transition-colors">
-                          <Icon size={22} />
+                          <CatalogIcon icon={shape.lucideIcon} size={22} />
                         </div>
                         <span className="text-[9px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors truncate w-full text-center px-0.5 font-medium">
                           {shape.label}

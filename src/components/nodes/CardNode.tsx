@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useState } from 'react';
 import { Handle, NodeProps, NodeResizer, Position } from '@xyflow/react';
-import * as Lucide from 'lucide-react';
+import { CatalogIcon } from '../icons/CatalogIcon';
 import { useCanvasStore } from '../../store/canvasStore';
 import { NodeData } from '../../types';
 import { resolveNodeAppearance, resolveTextColor } from '../../design/resolvers/nodeResolver';
@@ -30,7 +30,6 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
   const isSearchActive = searchQuery.length > 0;
   const isMatch = searchResults.includes(id);
   const appearance = resolveNodeAppearance(typedData, 'card');
-  const IconComponent = typedData.cardIcon ? (Lucide as any)[typedData.cardIcon] : null;
 
   const beginEdit = (field: 'title' | 'body') => {
     setDraft(field === 'title' ? typedData.title : typedData.description || '');
@@ -48,7 +47,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
     <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
     <header className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] p-3" style={{ backgroundColor: typedData.cardHeaderColor || 'var(--accent-primary-default)', color: resolveTextColor(typedData.cardHeaderColor || 'var(--accent-primary-default)') }}>
       <div className="flex min-w-0 items-center gap-2">
-        {IconComponent && <IconComponent size={16} aria-hidden="true" />}
+        {typedData.cardIcon && <CatalogIcon icon={typedData.cardIcon} size={16} />}
         {editing === 'title' ? <input autoFocus value={draft} onChange={event => setDraft(event.target.value)} onBlur={commitEdit} onKeyDown={event => { if (event.key === 'Enter') commitEdit(); if (event.key === 'Escape') setEditing(null); }} className="min-w-0 bg-transparent font-bold outline-none" aria-label="Card title" /> : <span onDoubleClick={() => beginEdit('title')} title="Double-click to edit title" className="min-w-0 cursor-text truncate font-sora text-xs font-bold">{typedData.title || 'Card'}</span>}
       </div>
       <button onClick={() => { const mode = isExpanded ? 'compact' : 'expanded'; setExpandedNodeId(mode === 'expanded' ? id : null); updateNodeData(id, { viewMode: mode, width: mode === 'expanded' ? 420 : 280, height: mode === 'expanded' ? 320 : 160 }); }} className="shrink-0 rounded-[var(--borderRadius-sm)] bg-[var(--surface-raised)] px-2 py-1 text-[var(--text-primary)]">{isExpanded ? 'Collapse' : 'Expand'}</button>

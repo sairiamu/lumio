@@ -2,7 +2,7 @@ import React from 'react';
 import { NodeProps, NodeResizer, Node } from '@xyflow/react';
 import { BaseNode } from './BaseNode';
 import { NodeData } from '../../types';
-import * as LucideIcons from 'lucide-react';
+import { CatalogIcon } from '../icons/CatalogIcon';
 import { getCatalogItem, getCatalogItemVisuals } from '../../data/architectureCatalog';
 import { useCanvasStore } from '../../store/canvasStore';
 
@@ -21,7 +21,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
   const techLabel = technology ? (version ? `${technology} ${version}` : technology) : '';
 
   // Fallback to Box if icon not found
-  const IconComponent = (LucideIcons as any)[shapeType] || LucideIcons.Box;
+  const iconSize = Math.max(18, Math.min(28, (isShapeLibraryIcon ? Math.min((props.width as number) ?? 80, (props.height as number) ?? 80) : ((props.width as number) ?? 80)) * 0.25));
 
   return (
     <BaseNode
@@ -38,12 +38,7 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--node-label-color)' }}>
         {/* Technology Icon */}
         <div className="flex-none flex items-center justify-center pt-1 pb-0.5">
-          <IconComponent
-            size={Math.max(18, Math.min(28, (isShapeLibraryIcon ? Math.min((props.width as number) ?? 80, (props.height as number) ?? 80) : ((props.width as number) ?? 80)) * 0.25))}
-            className="opacity-90"
-            strokeWidth={1.5}
-            color={isShapeLibraryIcon ? (data.strokeColor || 'var(--accent-primary-default)') : (visuals?.accentColor || 'currentColor')}
-          />
+          <CatalogIcon icon={shapeType} size={iconSize} className="opacity-90" />
         </div>
 
         {/* Display Name & Tech/Version Info */}

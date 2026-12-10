@@ -448,6 +448,7 @@ const HelpModal: React.FC = () => {
           <div className="flex items-center gap-6">
             <div className="text-[10px] text-text-muted">
               Lumio v1.5 &middot; Visual Communication Platform
+              <p className="mt-1 max-w-xl">Cloud provider names and icons belong to their respective owners. Lumio is not affiliated with or endorsed by them.</p>
             </div>
             <label className="flex items-center gap-2 cursor-pointer group">
               <input

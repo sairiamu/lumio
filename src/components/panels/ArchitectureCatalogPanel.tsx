@@ -4,6 +4,7 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { catalogRegistry } from '../../data/architectureCatalog';
 import { CatalogItem } from '../../types/catalog';
 import { useUiStore } from '../../store/uiStore';
+import { CatalogIcon } from '../icons/CatalogIcon';
 
 export const ArchitectureCatalogPanel: React.FC = () => {
   const {
@@ -19,6 +20,7 @@ export const ArchitectureCatalogPanel: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState('all');
 
   const categories = useMemo(() => {
     const cats = new Set(catalogRegistry.getAllItems().map(item => item.category));
@@ -31,9 +33,11 @@ export const ArchitectureCatalogPanel: React.FC = () => {
                             item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             item.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
       const matchesCategory = !selectedCategory || item.category === selectedCategory;
-      return matchesSearch && matchesCategory;
+      const providerId = item.id.startsWith('cloud_') ? item.id.split('_')[1] : 'core';
+      const matchesProvider = selectedProvider === 'all' || providerId === selectedProvider;
+      return matchesSearch && matchesCategory && matchesProvider;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, selectedProvider]);
 
   if (!isArchitectureCatalogOpen) return null;
 
@@ -67,6 +71,13 @@ export const ArchitectureCatalogPanel: React.FC = () => {
 
       {/* Search & Filter */}
       <div className="p-4 flex flex-col gap-3 bg-[var(--surface-raised)] border-b border-[var(--border-default)]">
+        <div className="flex gap-1 overflow-x-auto" aria-label="Filter by provider">
+          {[['all', 'All'], ['core', 'Core'], ['aws', 'AWS'], ['azure', 'Azure'], ['gcp', 'Google']].map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={selectedProvider === id} onClick={() => setSelectedProvider(id)} className={`px-2.5 py-1 rounded-[var(--borderRadius-xs)] text-[9px] font-bold whitespace-nowrap ${selectedProvider === id ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)]' : 'bg-[var(--surface-panel)] text-[var(--text-secondary)] hover:bg-[var(--surface-inset)]'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="relative">
           <Lucide.Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={14} />
           <input
@@ -105,7 +116,6 @@ export const ArchitectureCatalogPanel: React.FC = () => {
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 bg-[var(--surface-canvas)]">
         <div className="grid grid-cols-1 gap-3">
           {filteredItems.map((item) => {
-            const Icon = (Lucide as any)[item.icon] || Lucide.Box;
             return (
               <button
                 key={item.id}
@@ -113,7 +123,7 @@ export const ArchitectureCatalogPanel: React.FC = () => {
                 className="group flex items-start gap-4 p-3 rounded-xl transition-all hover:bg-[var(--surface-raised)] border border-[var(--border-default)] hover:border-[var(--accent-primary-default)] text-left active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent-primary-default)]"
               >
                 <div className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-default)]">
-                  <Icon size={20} />
+                  <CatalogIcon icon={item.icon} size={20} />
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[12px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary-default)] transition-colors">

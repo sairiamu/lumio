@@ -1,0 +1,858 @@
+[
+  {
+    "id": "aws:boundary:auto-scaling-group",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Auto Scaling group",
+    "file": "aws/boundary/auto-scaling-group.svg"
+  },
+  {
+    "id": "aws:boundary:aws-account",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "AWS Account",
+    "file": "aws/boundary/aws-account.svg"
+  },
+  {
+    "id": "aws:boundary:aws-cloud",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "AWS Cloud",
+    "file": "aws/boundary/aws-cloud.svg"
+  },
+  {
+    "id": "aws:boundary:aws-cloud-logo",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "AWS Cloud logo",
+    "file": "aws/boundary/aws-cloud-logo.svg"
+  },
+  {
+    "id": "aws:boundary:aws-iot-greengrass-deployment",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "AWS IoT Greengrass Deployment",
+    "file": "aws/boundary/aws-iot-greengrass-deployment.svg"
+  },
+  {
+    "id": "aws:boundary:corporate-data-center",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Corporate data center",
+    "file": "aws/boundary/corporate-data-center.svg"
+  },
+  {
+    "id": "aws:boundary:ec2-instance-contents",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "EC2 instance contents",
+    "file": "aws/boundary/ec2-instance-contents.svg"
+  },
+  {
+    "id": "aws:boundary:private-subnet",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Private subnet",
+    "file": "aws/boundary/private-subnet.svg"
+  },
+  {
+    "id": "aws:boundary:public-subnet",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Public subnet",
+    "file": "aws/boundary/public-subnet.svg"
+  },
+  {
+    "id": "aws:boundary:region",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Region",
+    "file": "aws/boundary/region.svg"
+  },
+  {
+    "id": "aws:boundary:server-contents",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Server contents",
+    "file": "aws/boundary/server-contents.svg"
+  },
+  {
+    "id": "aws:boundary:spot-fleet",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Spot Fleet",
+    "file": "aws/boundary/spot-fleet.svg"
+  },
+  {
+    "id": "aws:boundary:virtual-private-cloud-vpc",
+    "provider": "aws",
+    "kind": "boundary",
+    "group": "Boundaries",
+    "name": "Virtual private cloud VPC",
+    "file": "aws/boundary/virtual-private-cloud-vpc.svg"
+  },
+  {
+    "id": "aws:service:amazon-api-gateway",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Networking Content Delivery",
+    "name": "Amazon API Gateway",
+    "file": "aws/service/amazon-api-gateway.svg"
+  },
+  {
+    "id": "aws:service:amazon-aurora",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Databases",
+    "name": "Amazon Aurora",
+    "file": "aws/service/amazon-aurora.svg"
+  },
+  {
+    "id": "aws:service:amazon-cloudfront",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Networking Content Delivery",
+    "name": "Amazon CloudFront",
+    "file": "aws/service/amazon-cloudfront.svg"
+  },
+  {
+    "id": "aws:service:amazon-cloudwatch",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Management Tools",
+    "name": "Amazon CloudWatch",
+    "file": "aws/service/amazon-cloudwatch.svg"
+  },
+  {
+    "id": "aws:service:amazon-cognito",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Security Identity",
+    "name": "Amazon Cognito",
+    "file": "aws/service/amazon-cognito.svg"
+  },
+  {
+    "id": "aws:service:amazon-dynamodb",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Databases",
+    "name": "Amazon DynamoDB",
+    "file": "aws/service/amazon-dynamodb.svg"
+  },
+  {
+    "id": "aws:service:amazon-ec2",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Compute",
+    "name": "Amazon EC2",
+    "file": "aws/service/amazon-ec2.svg"
+  },
+  {
+    "id": "aws:service:amazon-efs",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Storage",
+    "name": "Amazon EFS",
+    "file": "aws/service/amazon-efs.svg"
+  },
+  {
+    "id": "aws:service:amazon-elastic-block-store",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Storage",
+    "name": "Amazon Elastic Block Store",
+    "file": "aws/service/amazon-elastic-block-store.svg"
+  },
+  {
+    "id": "aws:service:amazon-elastic-container-service",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Containers",
+    "name": "Amazon Elastic Container Service",
+    "file": "aws/service/amazon-elastic-container-service.svg"
+  },
+  {
+    "id": "aws:service:amazon-elastic-kubernetes-service",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Containers",
+    "name": "Amazon Elastic Kubernetes Service",
+    "file": "aws/service/amazon-elastic-kubernetes-service.svg"
+  },
+  {
+    "id": "aws:service:amazon-elasticache",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Databases",
+    "name": "Amazon ElastiCache",
+    "file": "aws/service/amazon-elasticache.svg"
+  },
+  {
+    "id": "aws:service:amazon-eventbridge",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Application Integration",
+    "name": "Amazon EventBridge",
+    "file": "aws/service/amazon-eventbridge.svg"
+  },
+  {
+    "id": "aws:service:amazon-rds",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Databases",
+    "name": "Amazon RDS",
+    "file": "aws/service/amazon-rds.svg"
+  },
+  {
+    "id": "aws:service:amazon-route-53",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Networking Content Delivery",
+    "name": "Amazon Route 53",
+    "file": "aws/service/amazon-route-53.svg"
+  },
+  {
+    "id": "aws:service:amazon-simple-notification-service",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Application Integration",
+    "name": "Amazon Simple Notification Service",
+    "file": "aws/service/amazon-simple-notification-service.svg"
+  },
+  {
+    "id": "aws:service:amazon-simple-queue-service",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Application Integration",
+    "name": "Amazon Simple Queue Service",
+    "file": "aws/service/amazon-simple-queue-service.svg"
+  },
+  {
+    "id": "aws:service:amazon-simple-storage-service",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Storage",
+    "name": "Amazon Simple Storage Service",
+    "file": "aws/service/amazon-simple-storage-service.svg"
+  },
+  {
+    "id": "aws:service:amazon-virtual-private-cloud",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Networking Content Delivery",
+    "name": "Amazon Virtual Private Cloud",
+    "file": "aws/service/amazon-virtual-private-cloud.svg"
+  },
+  {
+    "id": "aws:service:aws-fargate",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Containers",
+    "name": "AWS Fargate",
+    "file": "aws/service/aws-fargate.svg"
+  },
+  {
+    "id": "aws:service:aws-identity-and-access-management",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Security Identity",
+    "name": "AWS Identity and Access Management",
+    "file": "aws/service/aws-identity-and-access-management.svg"
+  },
+  {
+    "id": "aws:service:aws-key-management-service",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Security Identity",
+    "name": "AWS Key Management Service",
+    "file": "aws/service/aws-key-management-service.svg"
+  },
+  {
+    "id": "aws:service:aws-lambda",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Compute",
+    "name": "AWS Lambda",
+    "file": "aws/service/aws-lambda.svg"
+  },
+  {
+    "id": "aws:service:aws-secrets-manager",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Security Identity",
+    "name": "AWS Secrets Manager",
+    "file": "aws/service/aws-secrets-manager.svg"
+  },
+  {
+    "id": "aws:service:aws-step-functions",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Application Integration",
+    "name": "AWS Step Functions",
+    "file": "aws/service/aws-step-functions.svg"
+  },
+  {
+    "id": "aws:service:aws-waf",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Security Identity",
+    "name": "AWS WAF",
+    "file": "aws/service/aws-waf.svg"
+  },
+  {
+    "id": "aws:service:elastic-load-balancing",
+    "provider": "aws",
+    "kind": "service",
+    "group": "Networking Content Delivery",
+    "name": "Elastic Load Balancing",
+    "file": "aws/service/elastic-load-balancing.svg"
+  },
+  {
+    "id": "azure:service:api-management-services",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Devops",
+    "name": "API Management Services",
+    "file": "azure/service/api-management-services.svg"
+  },
+  {
+    "id": "azure:service:app-services",
+    "provider": "azure",
+    "kind": "service",
+    "group": "App Services",
+    "name": "App Services",
+    "file": "azure/service/app-services.svg"
+  },
+  {
+    "id": "azure:service:application-gateways",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Networking",
+    "name": "Application Gateways",
+    "file": "azure/service/application-gateways.svg"
+  },
+  {
+    "id": "azure:service:azure-cosmos-db",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Databases",
+    "name": "Azure Cosmos DB",
+    "file": "azure/service/azure-cosmos-db.svg"
+  },
+  {
+    "id": "azure:service:azure-service-bus",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Integration",
+    "name": "Azure Service Bus",
+    "file": "azure/service/azure-service-bus.svg"
+  },
+  {
+    "id": "azure:service:cache-redis",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Databases",
+    "name": "Cache Redis",
+    "file": "azure/service/cache-redis.svg"
+  },
+  {
+    "id": "azure:service:container-instances",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Compute",
+    "name": "Container Instances",
+    "file": "azure/service/container-instances.svg"
+  },
+  {
+    "id": "azure:service:dns-zones",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Networking",
+    "name": "DNS Zones",
+    "file": "azure/service/dns-zones.svg"
+  },
+  {
+    "id": "azure:service:event-grid-topics",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Integration",
+    "name": "Event Grid Topics",
+    "file": "azure/service/event-grid-topics.svg"
+  },
+  {
+    "id": "azure:service:event-hubs",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Analytics",
+    "name": "Event Hubs",
+    "file": "azure/service/event-hubs.svg"
+  },
+  {
+    "id": "azure:service:firewalls",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Networking",
+    "name": "Firewalls",
+    "file": "azure/service/firewalls.svg"
+  },
+  {
+    "id": "azure:service:front-door-and-cdn-profiles",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Networking",
+    "name": "Front Door and CDN Profiles",
+    "file": "azure/service/front-door-and-cdn-profiles.svg"
+  },
+  {
+    "id": "azure:service:function-apps",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Compute",
+    "name": "Function Apps",
+    "file": "azure/service/function-apps.svg"
+  },
+  {
+    "id": "azure:service:key-vaults",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Security",
+    "name": "Key Vaults",
+    "file": "azure/service/key-vaults.svg"
+  },
+  {
+    "id": "azure:service:kubernetes-services",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Compute",
+    "name": "Kubernetes Services",
+    "file": "azure/service/kubernetes-services.svg"
+  },
+  {
+    "id": "azure:service:load-balancers",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Networking",
+    "name": "Load Balancers",
+    "file": "azure/service/load-balancers.svg"
+  },
+  {
+    "id": "azure:service:logic-apps",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Integration",
+    "name": "Logic Apps",
+    "file": "azure/service/logic-apps.svg"
+  },
+  {
+    "id": "azure:service:monitor",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Management + Governance",
+    "name": "Monitor",
+    "file": "azure/service/monitor.svg"
+  },
+  {
+    "id": "azure:service:sql-database",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Databases",
+    "name": "SQL Database",
+    "file": "azure/service/sql-database.svg"
+  },
+  {
+    "id": "azure:service:storage-accounts",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Storage",
+    "name": "Storage Accounts",
+    "file": "azure/service/storage-accounts.svg"
+  },
+  {
+    "id": "azure:service:virtual-machine",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Compute",
+    "name": "Virtual Machine",
+    "file": "azure/service/virtual-machine.svg"
+  },
+  {
+    "id": "azure:service:virtual-networks",
+    "provider": "azure",
+    "kind": "service",
+    "group": "Networking",
+    "name": "Virtual Networks",
+    "file": "azure/service/virtual-networks.svg"
+  },
+  {
+    "id": "gcp:category:agents",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Agents",
+    "file": "gcp/category/agents.svg"
+  },
+  {
+    "id": "gcp:category:ai-and-machine-learning",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "AI and Machine Learning",
+    "file": "gcp/category/ai-and-machine-learning.svg"
+  },
+  {
+    "id": "gcp:category:business-intelligence",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Business Intelligence",
+    "file": "gcp/category/business-intelligence.svg"
+  },
+  {
+    "id": "gcp:category:collaboration",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Collaboration",
+    "file": "gcp/category/collaboration.svg"
+  },
+  {
+    "id": "gcp:category:compute",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Compute",
+    "file": "gcp/category/compute.svg"
+  },
+  {
+    "id": "gcp:category:containers",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Containers",
+    "file": "gcp/category/containers.svg"
+  },
+  {
+    "id": "gcp:category:data-analytics",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Data Analytics",
+    "file": "gcp/category/data-analytics.svg"
+  },
+  {
+    "id": "gcp:category:databases",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Databases",
+    "file": "gcp/category/databases.svg"
+  },
+  {
+    "id": "gcp:category:developer-tools",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Developer Tools",
+    "file": "gcp/category/developer-tools.svg"
+  },
+  {
+    "id": "gcp:category:devops",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "DevOps",
+    "file": "gcp/category/devops.svg"
+  },
+  {
+    "id": "gcp:category:hybrid-multicloud",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Hybrid & Multicloud",
+    "file": "gcp/category/hybrid-multicloud.svg"
+  },
+  {
+    "id": "gcp:category:integration-services",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Integration Services",
+    "file": "gcp/category/integration-services.svg"
+  },
+  {
+    "id": "gcp:category:management-tools",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Management Tools",
+    "file": "gcp/category/management-tools.svg"
+  },
+  {
+    "id": "gcp:category:maps-geospatial",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Maps & Geospatial",
+    "file": "gcp/category/maps-geospatial.svg"
+  },
+  {
+    "id": "gcp:category:marketplace",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Marketplace",
+    "file": "gcp/category/marketplace.svg"
+  },
+  {
+    "id": "gcp:category:media-services",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Media Services",
+    "file": "gcp/category/media-services.svg"
+  },
+  {
+    "id": "gcp:category:migration",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Migration",
+    "file": "gcp/category/migration.svg"
+  },
+  {
+    "id": "gcp:category:mixed-reality",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Mixed Reality",
+    "file": "gcp/category/mixed-reality.svg"
+  },
+  {
+    "id": "gcp:category:networking",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Networking",
+    "file": "gcp/category/networking.svg"
+  },
+  {
+    "id": "gcp:category:observability",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Observability",
+    "file": "gcp/category/observability.svg"
+  },
+  {
+    "id": "gcp:category:operations",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Operations",
+    "file": "gcp/category/operations.svg"
+  },
+  {
+    "id": "gcp:category:security-identity",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Security Identity",
+    "file": "gcp/category/security-identity.svg"
+  },
+  {
+    "id": "gcp:category:serverless-computing",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Serverless Computing",
+    "file": "gcp/category/serverless-computing.svg"
+  },
+  {
+    "id": "gcp:category:storage",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Storage",
+    "file": "gcp/category/storage.svg"
+  },
+  {
+    "id": "gcp:category:web-mobile",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Web & Mobile",
+    "file": "gcp/category/web-mobile.svg"
+  },
+  {
+    "id": "gcp:category:web3",
+    "provider": "gcp",
+    "kind": "category",
+    "group": "Categories",
+    "name": "Web3",
+    "file": "gcp/category/web3.svg"
+  },
+  {
+    "id": "gcp:service:ai-hypercomputer",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "AI Hypercomputer",
+    "file": "gcp/service/ai-hypercomputer.svg"
+  },
+  {
+    "id": "gcp:service:alloydb",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "AlloyDB",
+    "file": "gcp/service/alloydb.svg"
+  },
+  {
+    "id": "gcp:service:anthos",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Anthos",
+    "file": "gcp/service/anthos.svg"
+  },
+  {
+    "id": "gcp:service:apigee",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Apigee",
+    "file": "gcp/service/apigee.svg"
+  },
+  {
+    "id": "gcp:service:bigquery",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "BigQuery",
+    "file": "gcp/service/bigquery.svg"
+  },
+  {
+    "id": "gcp:service:cloud-run",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Cloud Run",
+    "file": "gcp/service/cloud-run.svg"
+  },
+  {
+    "id": "gcp:service:cloud-spanner",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Cloud Spanner",
+    "file": "gcp/service/cloud-spanner.svg"
+  },
+  {
+    "id": "gcp:service:cloud-sql",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Cloud SQL",
+    "file": "gcp/service/cloud-sql.svg"
+  },
+  {
+    "id": "gcp:service:cloud-storage",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Cloud Storage",
+    "file": "gcp/service/cloud-storage.svg"
+  },
+  {
+    "id": "gcp:service:compute-engine",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Compute Engine",
+    "file": "gcp/service/compute-engine.svg"
+  },
+  {
+    "id": "gcp:service:distributed-cloud",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Distributed Cloud",
+    "file": "gcp/service/distributed-cloud.svg"
+  },
+  {
+    "id": "gcp:service:gke",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "GKE",
+    "file": "gcp/service/gke.svg"
+  },
+  {
+    "id": "gcp:service:hyperdisk",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Hyperdisk",
+    "file": "gcp/service/hyperdisk.svg"
+  },
+  {
+    "id": "gcp:service:looker",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Looker",
+    "file": "gcp/service/looker.svg"
+  },
+  {
+    "id": "gcp:service:mandiant",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Mandiant",
+    "file": "gcp/service/mandiant.svg"
+  },
+  {
+    "id": "gcp:service:security-command-center",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Security Command Center",
+    "file": "gcp/service/security-command-center.svg"
+  },
+  {
+    "id": "gcp:service:security-operations",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Security Operations",
+    "file": "gcp/service/security-operations.svg"
+  },
+  {
+    "id": "gcp:service:threat-intelligence",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Threat Intelligence",
+    "file": "gcp/service/threat-intelligence.svg"
+  },
+  {
+    "id": "gcp:service:vertex-ai",
+    "provider": "gcp",
+    "kind": "service",
+    "group": "Core products",
+    "name": "Vertex AI",
+    "file": "gcp/service/vertex-ai.svg"
+  }
+]
