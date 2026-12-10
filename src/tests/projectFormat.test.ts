@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_TEMPLATES } from '../data/templates';
-import { parseDesign, parseLayout, parseManifest, parseLegacyDesign, serialize, splitModel, joinModel, createManifest, migrateLegacyProject } from '../domains/project';
+import { parseDesign, parseLayout, parseManifest, parseLegacyDesign, parseStackSpec, serialize, splitModel, joinModel, createManifest, migrateLegacyProject } from '../domains/project';
 import { Node } from '@xyflow/react';
 import { NodeData } from '../types';
 
@@ -44,6 +44,13 @@ describe('Lumio project folder domain format', () => {
     expect(parseManifest({ format: 'wrong' })).toMatchObject({ ok: false });
     expect(parseDesign('{')).toMatchObject({ ok: false, errors: [{ code: 'invalid_json' }] });
     expect(parseLayout({ schemaVersion: 'bad' })).toMatchObject({ ok: false });
+  });
+
+  it('validates stack references as node ids and preserves extra fields', () => {
+    const stack = { schemaVersion: '1.0', languages: [{ nodeId: 'api', name: 'TypeScript', runtimeHint: 'node' }], frameworks: [], datastores: [], infrastructure: [], notes: 'Primary service', futureField: true };
+    expect(parseStackSpec(stack)).toMatchObject({ ok: true, value: { languages: [{ nodeId: 'api', runtimeHint: 'node' }], futureField: true } });
+    expect(parseStackSpec(stack, ['db'])).toMatchObject({ ok: false, errors: [{ code: 'unknown_node' }] });
+    expect(parseStackSpec({ ...stack, languages: [{ name: 'TypeScript' }] })).toMatchObject({ ok: false, errors: [{ path: 'languages.0.nodeId' }] });
   });
 
   it('routes legacy data through architecture migration', () => {

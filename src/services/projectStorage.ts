@@ -1,6 +1,7 @@
-import { open as openDialog } from '@tauri-apps/plugin-dialog';
+import { open as openDialog, confirm as confirmDialog } from '@tauri-apps/plugin-dialog';
+import { openPath } from '@tauri-apps/plugin-opener';
 import { copyFile, exists, mkdir, readDir, readTextFile, remove, rename, stat, writeTextFile } from '@tauri-apps/plugin-fs';
-import { splitModel, joinModel, serialize, createManifest, parseManifest, parseDesign, parseLayout, migrateLegacyProject } from '../domains/project';
+import { splitModel, joinModel, serialize, createManifest, parseManifest, parseDesign, parseLayout, migrateLegacyProject, parseStackSpec } from '../domains/project';
 import { ProjectDesign, ProjectLayout, ProjectManifest, ProjectModel } from '../domains/project/types';
 import { CanvasState, EdgeData, NodeData } from '../types';
 import { Edge, Node } from '@xyflow/react';
@@ -25,6 +26,7 @@ export interface CreateProjectOptions { confirmOverwrite?: boolean; about?: stri
 export interface SaveProjectOptions { overwriteConflicts?: boolean }
 
 const OWNED_FILES = ['lumio.json', 'design.json', 'layout.json', 'about.md'] as const;
+export const ABOUT_TEMPLATE = `# Overview\n\nDescribe the project.\n\n# Goals\n\n- \n\n# Non-goals\n\n- \n\n# Users\n\n- \n\n# Constraints\n\n- \n\n# Open questions\n\n- \n`;
 const tmpPath = (path: string) => `${path}.tmp`;
 const joinPath = (base: string, name: string) => `${base.replace(/[\\/]+$/, '')}${base.includes('\\') && !base.includes('/') ? '\\' : '/'}${name}`;
 const basename = (path: string) => { const parts = path.split(/[\\/]/).filter(Boolean); return parts[parts.length - 1] ?? ''; };
@@ -134,7 +136,7 @@ export function createProjectStorage(fs: ProjectFileSystem) {
     const contents = [
       [manifest.files.design, serialize(docs.design)],
       [manifest.files.layout, serialize(docs.layout)],
-      [manifest.files.about, docs.about ?? options.about ?? ''],
+      [manifest.files.about, docs.about ?? options.about ?? ABOUT_TEMPLATE],
     ] as const;
     for (const [file, content] of contents) await writeAtomic(safeReference(projectPath, file), content);
     await writeAtomic(joinPath(projectPath, 'lumio.json'), serialize(manifest));
@@ -212,7 +214,88 @@ export function createProjectStorage(fs: ProjectFileSystem) {
     return target;
   }
 
-  return { createProject, openProject, saveProject, convertLegacy, duplicateProject };
+  function projectChild(projectPath: string, relativePath: string): string {
+    const normalized = relativePath.replace(/\\/g, '/');
+    if (!normalized || normalized.startsWith('/') || normalized.split('/').some((part) => !part || part === '.' || part === '..')) throw new Error('Invalid project file path.');
+    return joinPath(projectPath, normalized);
+  }
+
+  async function readAbout(projectPath: string): Promise<string> {
+    const manifest = await readManifest(projectPath);
+    return fs.readTextFile(safeReference(projectPath, manifest.files.about));
+  }
+
+  async function saveAbout(projectPath: string, contents: string): Promise<void> {
+    const manifest = await readManifest(projectPath);
+    const path = safeReference(projectPath, manifest.files.about);
+    if (await fs.readTextFile(path) !== contents) {
+      await writeAtomic(path, contents);
+      const updatedAt = new Date().toISOString();
+      await writeAtomic(joinPath(projectPath, 'lumio.json'), serialize({ ...manifest, updatedAt }));
+    }
+  }
+
+  async function listProjectFiles(projectPath: string): Promise<Array<{ path: string; name: string; kind: 'docs' | 'specs' | 'assets' }>> {
+    const found: Array<{ path: string; name: string; kind: 'docs' | 'specs' | 'assets' }> = [];
+    for (const kind of ['docs', 'specs', 'assets'] as const) {
+      const folder = joinPath(projectPath, kind);
+      if (!(await fs.exists(folder))) continue;
+      const walk = async (directory: string, prefix: string) => {
+        for (const entry of await fs.readDir(directory)) {
+          if (entry.isSymlink) continue;
+          const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+          const path = joinPath(directory, entry.name);
+          if (entry.isDirectory) await walk(path, relative);
+          else if (entry.isFile) found.push({ path, name: relative, kind });
+        }
+      };
+      await walk(folder, '');
+    }
+    return found.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+  }
+
+  async function attachFile(projectPath: string, sourcePath: string, kind: 'docs' | 'specs' | 'assets'): Promise<string> {
+    const sourceName = basename(sourcePath).replace(/[<>:"/\\|?*]/g, '-').replace(/[. ]+$/g, '');
+    if (!sourceName || sourceName === '.' || sourceName === '..') throw new Error('Selected file has an invalid name.');
+    const folder = joinPath(projectPath, kind);
+    await fs.mkdir(folder, { recursive: true });
+    let target = projectChild(projectPath, `${kind}/${sourceName}`);
+    if (await fs.exists(target)) {
+      const dot = sourceName.lastIndexOf('.');
+      const stem = dot > 0 ? sourceName.slice(0, dot) : sourceName;
+      const extension = dot > 0 ? sourceName.slice(dot) : '';
+      let index = 2;
+      do { target = projectChild(projectPath, `${kind}/${stem} (${index++})${extension}`); } while (await fs.exists(target));
+    }
+    await fs.copyFile(sourcePath, target);
+    return target;
+  }
+
+  async function removeProjectFile(projectPath: string, relativePath: string): Promise<void> {
+    if (!/^(docs|specs|assets)\//.test(relativePath)) throw new Error('Only files in docs/, specs/, and assets/ can be removed here.');
+    const path = projectChild(projectPath, relativePath);
+    const info = await fs.stat(path);
+    if (!info.isFile || info.isSymlink) throw new Error('Selected project item is not a regular file.');
+    await fs.remove(path);
+  }
+
+  async function openProjectFile(path: string): Promise<void> { await openPath(path); }
+  async function validateStackFile(text: string, componentIds?: readonly string[]) {
+    const result = parseStackSpec(text, componentIds);
+    if (!result.ok) throw new Error(`Invalid stack.json: ${result.errors.map((error) => `${error.path}: ${error.message}`).join('; ')}`);
+    return result.value;
+  }
+
+  async function createStackSpec(projectPath: string): Promise<string> {
+    const folder = joinPath(projectPath, 'specs');
+    await fs.mkdir(folder, { recursive: true });
+    const path = projectChild(projectPath, 'specs/stack.json');
+    if (!(await fs.exists(path))) await writeAtomic(path, serialize({ schemaVersion: '1.0', languages: [], frameworks: [], datastores: [], infrastructure: [], notes: '' }));
+    await validateStackFile(await fs.readTextFile(path));
+    return path;
+  }
+
+  return { createProject, openProject, saveProject, convertLegacy, duplicateProject, readAbout, saveAbout, listProjectFiles, attachFile, removeProjectFile, openProjectFile, validateStackFile, createStackSpec };
 }
 
 const defaultStorage = createProjectStorage(tauriFs);
@@ -221,6 +304,14 @@ export const openProject = defaultStorage.openProject;
 export const saveProject = defaultStorage.saveProject;
 export const convertLegacy = defaultStorage.convertLegacy;
 export const duplicateProject = defaultStorage.duplicateProject;
+export const readAbout = defaultStorage.readAbout;
+export const saveAbout = defaultStorage.saveAbout;
+export const listProjectFiles = defaultStorage.listProjectFiles;
+export const attachProjectFile = defaultStorage.attachFile;
+export const removeProjectFile = defaultStorage.removeProjectFile;
+export const openProjectFile = defaultStorage.openProjectFile;
+export const validateStackFile = defaultStorage.validateStackFile;
+export const createStackSpec = defaultStorage.createStackSpec;
 
 /** A folder picked here receives a recursive, runtime-only Tauri fs scope. */
 export async function chooseProjectDirectory(defaultPath?: string): Promise<string | null> {

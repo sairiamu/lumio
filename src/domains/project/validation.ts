@@ -1,4 +1,4 @@
-import { ProjectDesign, ProjectLayout, ProjectManifest, ParseIssue, ParseResult } from './types';
+import { ProjectDesign, ProjectLayout, ProjectManifest, ParseIssue, ParseResult, StackSpec } from './types';
 
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const issue = (path: string, message: string, code = 'invalid_type'): ParseIssue => ({ code, path, message });
@@ -54,4 +54,24 @@ export function parseLayout(input: unknown): ParseResult<ProjectLayout> {
     if (!['lines', 'plain'].includes(String(v.gridStyle))) e.push(issue('gridStyle', 'Expected "lines" or "plain"'));
     return e;
   }, (v) => v as unknown as ProjectLayout);
+}
+
+export function parseStackSpec(input: unknown, componentIds?: readonly string[]): ParseResult<StackSpec> {
+  return parsed(input, (v) => {
+    const e: ParseIssue[] = [];
+    if (v.schemaVersion !== '1.0') e.push(issue('schemaVersion', 'Expected "1.0"'));
+    for (const key of ['languages', 'frameworks', 'datastores', 'infrastructure']) {
+      const items = v[key];
+      if (!isArray(items)) e.push(issue(key, 'Expected an array'));
+      else items.forEach((item, index) => {
+        if (!object(item) || typeof item.nodeId !== 'string' || !item.nodeId.trim()) e.push(issue(`${key}.${index}.nodeId`, 'Expected a non-empty component node id'));
+        else {
+          if (componentIds && !componentIds.includes(item.nodeId)) e.push(issue(`${key}.${index}.nodeId`, `No design component has id "${item.nodeId}"`, 'unknown_node'));
+          for (const field of ['name', 'version', 'notes']) if (item[field] !== undefined && typeof item[field] !== 'string') e.push(issue(`${key}.${index}.${field}`, 'Expected a string'));
+        }
+      });
+    }
+    if (typeof v.notes !== 'string') e.push(issue('notes', 'Expected a string'));
+    return e;
+  }, (v) => v as unknown as StackSpec);
 }

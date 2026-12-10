@@ -2,7 +2,7 @@ import { Edge, Node } from '@xyflow/react';
 import { CanvasState, EdgeData, NodeData } from '../../types';
 import { migrateArchitectureModel } from '../architecture/migration';
 import { ProjectDesign, ProjectLayout, ProjectManifest, ProjectModel, ParseResult, NodeLayout, EdgeLayout } from './types';
-import { parseDesign, parseLayout, parseManifest } from './validation';
+import { parseDesign, parseLayout, parseManifest, parseStackSpec } from './validation';
 
 const nodeLayoutData = new Set(['clayColor', 'strokeColor', 'strokeWidth', 'strokeStyle', 'fontSize', 'fontWeight', 'textColor', 'showFrame', 'cardHeaderColor', 'fontFamily', 'textAlign', 'groupFill', 'groupStroke', 'groupOpacity', 'opacity', 'clayColorOverride', 'viewMode', 'expandedWidth', 'expandedHeight']);
 const edgeLayoutData = new Set(['strokeColor', 'strokeWidth', 'strokeStyle', 'animated', 'lineEnd', 'lineStart', 'pathType', 'animationType', 'animationSpeed', 'animationColor', 'layoutRoute']);
@@ -74,7 +74,7 @@ export function createManifest(input: Partial<ProjectManifest> & { name: string;
   return { ...rest, format: 'lumio-project', formatVersion: '1.0', projectId: projectId ?? globalThis.crypto.randomUUID(), name: input.name, description: input.description ?? '', tags: input.tags ?? [], createdAt: input.createdAt ?? now, updatedAt: input.updatedAt ?? now, createdWith: input.createdWith ?? 'Lumio', files: input.files ?? { design: 'design.json', layout: 'layout.json', about: 'about.md' } };
 }
 
-export { parseManifest, parseDesign, parseLayout };
+export { parseManifest, parseDesign, parseLayout, parseStackSpec };
 
 /** Converts legacy architecture documents through the one canonical migration path. */
 export function parseLegacyDesign(input: unknown): ParseResult<ProjectDesign> {

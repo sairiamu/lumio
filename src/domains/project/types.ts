@@ -66,5 +66,23 @@ export interface ProjectModel extends ProjectDesign {
   defaultPathType: EdgePathType;
 }
 
+export interface StackSpec {
+  schemaVersion: '1.0';
+  languages: StackReference[];
+  frameworks: StackReference[];
+  datastores: StackReference[];
+  infrastructure: StackReference[];
+  notes: string;
+  [key: string]: unknown;
+}
+
+export interface StackReference {
+  nodeId: string;
+  name?: string;
+  version?: string;
+  notes?: string;
+  [key: string]: unknown;
+}
+
 export interface ParseIssue { code: string; path: string; message: string }
 export type ParseResult<T> = { ok: true; value: T; warnings?: string[] } | { ok: false; errors: ParseIssue[] };

@@ -5,7 +5,7 @@ import { join } from '@tauri-apps/api/path';
 import { ensureProjectsDir } from '../utils/projectDir';
 import { useFileIO } from '../hooks/useFileIO';
 import { useCanvasStore } from '../store/canvasStore';
-import { openProject, convertLegacy } from '../services/projectStorage';
+import { openProject, convertLegacy, duplicateProject } from '../services/projectStorage';
 import { useProjectPack } from '../hooks/useProjectPack';
 
 interface ProjectInfo { name: string; path: string; updatedAt: Date; legacy?: boolean }
@@ -53,6 +53,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
       await fetchProjects();
     } catch (error) { addToast(`Legacy conversion failed: ${error instanceof Error ? error.message : String(error)}`, 'error'); }
   };
+  const handleDuplicate = async (project: ProjectInfo) => {
+    const name = window.prompt('Name for the duplicate project', `${project.name} Copy`);
+    if (!name) return;
+    try { await duplicateProject(project.path, name); addToast('Project duplicated', 'success'); await fetchProjects(); }
+    catch (error) { addToast(`Project duplication failed: ${error instanceof Error ? error.message : String(error)}`, 'error'); }
+  };
 
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)] p-8 overflow-y-auto">
@@ -71,7 +77,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
             <h3 className="text-lg font-semibold mb-1 truncate">{project.name}</h3><div className="flex items-center gap-2 text-[var(--text-muted)] text-sm mb-4"><Clock className="w-4 h-4" /><span>{project.legacy ? 'Legacy format' : project.updatedAt.toLocaleDateString()}</span></div>
             <div className="mt-auto flex items-center justify-between text-[var(--accent-primary-default)] text-sm font-medium"><span>{project.legacy ? 'Open project' : 'Open project'}</span><ChevronRight className="w-4 h-4" /></div>
           </button>
-          {project.legacy ? <button onClick={() => void handleConvert(project)} className="mt-3 flex items-center gap-2 self-start text-sm text-[var(--text-primary)] hover:text-[var(--accent-primary-default)]" aria-label={`Convert legacy project ${project.name}`}><RefreshCw className="w-4 h-4" />Legacy: convert</button> : <button onClick={() => void projectPack.exportPack(project.path)} disabled={projectPack.busy} className="mt-3 self-start rounded border border-[var(--border-control)] px-3 py-1.5 text-sm text-[var(--text-primary)] disabled:opacity-50">Export Pack</button>}
+          {project.legacy ? <button onClick={() => void handleConvert(project)} className="mt-3 flex items-center gap-2 self-start text-sm text-[var(--text-primary)] hover:text-[var(--accent-primary-default)]" aria-label={`Convert legacy project ${project.name}`}><RefreshCw className="w-4 h-4" />Legacy: convert</button> : <div className="mt-3 flex gap-2"><button onClick={() => void projectPack.exportPack(project.path)} disabled={projectPack.busy} className="rounded border border-[var(--border-control)] px-3 py-1.5 text-sm text-[var(--text-primary)] disabled:opacity-50">Export Pack</button><button onClick={() => void handleDuplicate(project)} className="rounded border border-[var(--border-control)] px-3 py-1.5 text-sm text-[var(--text-primary)]">Duplicate</button></div>}
         </article>)}
         {projects.length === 0 && <div className="col-span-full py-32 flex flex-col items-center justify-center border border-dashed border-[var(--border-control)] rounded bg-[var(--surface-panel)] text-[var(--text-muted)]"><FileText className="w-12 h-12 mb-4 opacity-40" /><p className="text-lg font-medium text-[var(--text-primary)]">No projects yet</p><p className="text-sm text-[var(--text-secondary)]">Click “New Project” to start building architectures.</p></div>}
       </div>

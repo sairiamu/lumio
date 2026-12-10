@@ -1,5 +1,7 @@
 # Project Folder Structure
 
+Native Lumio projects use `<name>.lumio/` folders. `about.md` is a project brief; optional `docs/`, `specs/`, and `assets/` folders are created when first used. The Project Files panel edits the brief and manages attached files. `specs/stack.json` references architecture components by node id. See [export format](export-format.md) and [ADR 0015](../adr/0015-project-files-and-stack-spec.md).
+
 ```
 lumio/
 ├── CONTEXT/                        # AI context files (this folder)

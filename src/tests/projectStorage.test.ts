@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { splitModel } from '../domains/project';
-import { createProjectStorage, ProjectFileSystem } from '../services/projectStorage';
+import { ABOUT_TEMPLATE, createProjectStorage, ProjectFileSystem } from '../services/projectStorage';
 
 class MemoryFs implements ProjectFileSystem {
   files = new Map<string, string>();
@@ -48,6 +48,14 @@ describe('projectStorage', () => {
     const opened = await storage.openProject(path);
     expect(opened.model.nodes[0].position).toEqual({ x: 10, y: 20 });
     expect(await fs.readTextFile(`${path}/about.md`)).toBe('Description');
+  });
+
+  it('starts a new project with the human and agent project brief template', async () => {
+    const fs = new MemoryFs();
+    const storage = createProjectStorage(fs);
+    const path = await storage.createProject('/work', 'Brief', initial());
+    expect(await fs.readTextFile(`${path}/about.md`)).toBe(ABOUT_TEMPLATE);
+    for (const heading of ['Overview', 'Goals', 'Non-goals', 'Users', 'Constraints', 'Open questions']) expect(ABOUT_TEMPLATE).toContain(`# ${heading}`);
   });
 
   it('keeps design metadata and unknown design fields when saving an opened model', async () => {
@@ -122,6 +130,29 @@ describe('projectStorage', () => {
     expect(fs.files.get(`${duplicate}/README.txt`)).toBe('keep me');
     expect(fs.files.get(`${duplicate}/assets/image.bin`)).toBe('bytes');
     expect(fs.files.get(`${source}/README.txt`)).toBe('keep me');
+  });
+
+  it('attaches files into optional folders and removes only after a caller confirmation', async () => {
+    const fs = new MemoryFs();
+    const storage = createProjectStorage(fs);
+    const project = await storage.createProject('/work', 'Files', initial());
+    fs.files.set('/work/source.pdf', 'pdf bytes');
+    const copied = await storage.attachFile(project, '/work/source.pdf', 'docs');
+    expect(copied).toBe(`${project}/docs/source.pdf`);
+    expect(fs.files.get('/work/source.pdf')).toBe('pdf bytes');
+    expect(await storage.listProjectFiles(project)).toMatchObject([{ kind: 'docs', name: 'source.pdf' }]);
+    await storage.removeProjectFile(project, 'docs/source.pdf');
+    expect(fs.files.has(copied)).toBe(false);
+    await expect(storage.removeProjectFile(project, 'design.json')).rejects.toThrow('Only files');
+  });
+
+  it('creates and validates specs/stack.json on first use', async () => {
+    const fs = new MemoryFs();
+    const storage = createProjectStorage(fs);
+    const project = await storage.createProject('/work', 'Stack', initial());
+    const path = await storage.createStackSpec(project);
+    expect(path).toBe(`${project}/specs/stack.json`);
+    expect(JSON.parse(await fs.readTextFile(path))).toEqual({ schemaVersion: '1.0', languages: [], frameworks: [], datastores: [], infrastructure: [], notes: '' });
   });
 
   it('cleans only Lumio-owned temporary files and refuses newer format versions', async () => {

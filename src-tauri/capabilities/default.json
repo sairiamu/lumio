@@ -17,6 +17,7 @@
     "process:allow-restart",
     "dialog:allow-save",
     "dialog:allow-open",
+    "opener:allow-open-path",
     "core:path:default",
     {
       "identifier": "fs:allow-read-text-file",
@@ -43,18 +44,21 @@
     {
       "identifier": "fs:allow-exists",
       "allow": [
+        { "path": "$HOME/Lumio" },
         { "path": "$HOME/Lumio/**" }
       ]
     },
     {
       "identifier": "fs:allow-mkdir",
       "allow": [
+        { "path": "$HOME/Lumio" },
         { "path": "$HOME/Lumio/**" }
       ]
     },
     {
       "identifier": "fs:allow-read-dir",
       "allow": [
+        { "path": "$HOME/Lumio" },
         { "path": "$HOME/Lumio/**" }
       ]
     },

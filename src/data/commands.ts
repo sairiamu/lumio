@@ -13,6 +13,7 @@ import { useReactFlow } from '@xyflow/react';
 import { useUpdater } from '../hooks/useUpdater';
 import { animateLayoutNodes, autoLayout, autoLayoutSelected, clearLayoutAnimation } from '../utils/layoutUtils';
 import { useProjectPack } from '../hooks/useProjectPack';
+import { duplicateProject } from '../services/projectStorage';
 
 export interface Command {
   id: string;
@@ -67,6 +68,16 @@ export const useCommandList = () => {
       shortcut: 'Ctrl+S',
       category: 'file',
       action: () => { saveProject(store.projectName); }
+    },
+    {
+      id: 'duplicate-project', label: 'Duplicate Project', description: 'Copy this .lumio folder with a new project identity', icon: FilePlus, category: 'file',
+      action: () => {
+        const path = store.projectPath;
+        if (!path) { store.addToast('Save the project before duplicating it', 'info'); return; }
+        const name = window.prompt('Name for the duplicate project', `${store.projectName} Copy`);
+        if (!name) return;
+        void duplicateProject(path, name).then((target) => store.addToast(`Project duplicated to ${target}`, 'success')).catch((error: unknown) => store.addToast(`Could not duplicate project: ${error instanceof Error ? error.message : String(error)}`, 'error'));
+      }
     },
     {
       id: 'export-project-pack', label: 'Export Pack', description: 'Create a portable .lumiopack archive', icon: FileText, category: 'file',
