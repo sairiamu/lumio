@@ -1,8 +1,8 @@
 import React from 'react';
 import { EdgeLabelRenderer, EdgeProps, getBezierPath, getSmoothStepPath, getStraightPath } from '@xyflow/react';
-import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 import { EdgeData } from '../../types';
 import { useCanvasStore } from '../../store/canvasStore';
+import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 
 function routedOrthogonalPath(points: { x: number; y: number }[], rounded: boolean) {
   if (points.length < 2) return '';
@@ -33,8 +33,6 @@ function routedCurvePath(points: { x: number; y: number }[]) {
 
 export const CustomEdge: React.FC<EdgeProps> = ({
   id,
-  source: _source,
-  target: _target,
   sourceX,
   sourceY,
   targetX,
@@ -49,8 +47,9 @@ export const CustomEdge: React.FC<EdgeProps> = ({
   data = {},
   selected,
 }) => {
-  const pulsingNodeId = useCanvasStore((state) => state.pulsingNodeId);
   const defaultPathType = useCanvasStore((state) => state.defaultPathType);
+  const { trackedEdgeIds } = useTrackedRelations();
+  const isTracked = trackedEdgeIds.includes(id);
   const edgeData = data as EdgeData & { presentationOpacity?: number; presentationBackground?: string };
   const presentationOpacity = edgeData.presentationOpacity ?? 1;
   const storedPathType = edgeData?.pathType || 'default';
@@ -89,17 +88,12 @@ export const CustomEdge: React.FC<EdgeProps> = ({
     [edgePath, labelX, labelY] = getBezierPath(pathParams);
   }
 
-  const { glowEdgeIds, edgeColourMap } = useTrackedRelations();
-  const isTrackedGlowing = glowEdgeIds.includes(id);
-  const glowColor = edgeColourMap[id] || 'var(--accent-primary-default)';
-
   const strokeColor: string = (style.stroke as string) || edgeData?.strokeColor || 'var(--text-muted)';
   const strokeWidth: number = (style.strokeWidth as number) || edgeData?.strokeWidth || 2;
 
-  const isPulsing = pulsingNodeId === _source || pulsingNodeId === _target;
-  const animationType = isPulsing ? 'signal' : (edgeData?.animationType || 'none');
+  const animationType = edgeData?.animationType || 'none';
   const animationSpeed = edgeData?.animationSpeed || 'normal';
-  const animationColor = isPulsing ? 'var(--accent-primary-default)' : (edgeData?.animationColor || strokeColor);
+  const animationColor = edgeData?.animationColor || strokeColor;
 
   const speedMs = animationSpeed === 'slow' ? 2000 : animationSpeed === 'fast' ? 400 : 1000;
 
@@ -140,6 +134,9 @@ export const CustomEdge: React.FC<EdgeProps> = ({
         fill="none"
           style={{ pointerEvents: 'none', opacity: presentationOpacity }}
       />
+      {isTracked && (
+        <path d={edgePath} stroke="var(--status-info)" strokeWidth={strokeWidth + 3} strokeDasharray="4 3" fill="none" opacity={presentationOpacity} pointerEvents="none" />
+      )}
       {label != null && labelX != null && labelY != null && (
         <EdgeLabelRenderer>
           <div
@@ -199,16 +196,6 @@ export const CustomEdge: React.FC<EdgeProps> = ({
             />
           </circle>
         </>
-      )}
-      {animationType === 'signal' && (
-        <circle r="6" fill={animationColor || 'var(--accent-primary-default)'} filter="url(#signal-glow)" opacity={presentationOpacity}>
-          <animateMotion
-            dur={`${speedMs * 2}ms`}
-            repeatCount="indefinite"
-            path={edgePath}
-            style={{ animationPlayState: 'var(--animation-state, running)' } as any}
-          />
-        </circle>
       )}
     </>
   );

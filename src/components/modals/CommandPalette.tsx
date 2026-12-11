@@ -118,7 +118,7 @@ export const CommandPalette = () => {
                       onMouseEnter={() => setSelectedIndex(flatIndex)}
                     >
                       {isSelected && (
-                        <span className="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary-default)] shadow-[0_0_6px_var(--accent-secondary-default)]" />
+                        <span className="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary-default)]" />
                       )}
                       <cmd.icon className={`w-4 h-4 mr-3 shrink-0 ${isSelected ? 'text-[var(--accent-primary-default)]' : 'text-[var(--text-muted)]'}`} />
                       <div className="flex-1 min-w-0">

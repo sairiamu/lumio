@@ -144,8 +144,6 @@ interface CanvasStore extends CanvasState {
   setExpandedNodeId: (id: string | null) => void;
   animationsEnabled: boolean;
   toggleAnimations: () => void;
-  pulsingNodeId: string | null;
-  setPulsingNodeId: (id: string | null) => void;
   preferredLayoutDirection: 'LR' | 'TB';
   setPreferredLayoutDirection: (dir: 'LR' | 'TB') => void;
   currentLayoutPreset: 'architecture-flow' | 'top-down' | 'compact';
@@ -206,7 +204,6 @@ export const useCanvasStore = create<CanvasStore>()(
       searchResults: [],
       expandedNodeId: null,
       animationsEnabled: true,
-      pulsingNodeId: null,
       past: [],
       future: [],
       clipboard: null,
@@ -752,8 +749,8 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
       toggleGrid: () => {
-        get().pushHistory();
-        set((state) => ({ isGridEnabled: !state.isGridEnabled }));
+        const currentStyle = get().gridStyle;
+        get().setGridStyle(currentStyle === 'lines' ? 'plain' : 'lines');
       },
 
       setZoomLevel: (zoomLevel) => set({ zoomLevel }),
@@ -775,7 +772,7 @@ export const useCanvasStore = create<CanvasStore>()(
         const isGridEnabled = gridStyle === 'lines';
         if (state.gridStyle === gridStyle && state.isGridEnabled === isGridEnabled) return;
         if (recordHistory) get().pushHistory();
-        set({ gridStyle, isGridEnabled });
+        set({ gridStyle, isGridEnabled, isDirty: true });
       },
 
       setDefaultPathType: (defaultPathType) => {
@@ -823,7 +820,6 @@ export const useCanvasStore = create<CanvasStore>()(
       setIsAppReady: (isAppReady) => set({ isAppReady }),
       setExpandedNodeId: (expandedNodeId) => set({ expandedNodeId }),
       toggleAnimations: () => set((state) => ({ animationsEnabled: !state.animationsEnabled })),
-      setPulsingNodeId: (pulsingNodeId) => set({ pulsingNodeId }),
       groupSelectedNodes: () => {
         const { nodes, selectedNodeIds } = get();
         const grouped = groupNodes(nodes, selectedNodeIds);

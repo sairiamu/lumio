@@ -61,17 +61,3 @@
   border-bottom: 1px solid var(--border-subtle);
   z-index: 150;
 }
-
-.lumio-shell-statusbar {
-  height: 24px;
-  flex-shrink: 0;
-  background-color: var(--surface-panel);
-  border-top: 1px solid var(--border-default);
-  z-index: 40;
-}
-
-.lumio-shell-bottom-dock {
-  display: none;
-  height: 0;
-  flex-shrink: 0;
-}

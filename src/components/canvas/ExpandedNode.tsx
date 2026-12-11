@@ -89,7 +89,7 @@ export const ExpandedNode: React.FC<ExpandedNodeProps> = ({ nodeId }) => {
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-void/30">
           <div className="flex items-center gap-3">
             <div
-              className="w-3 h-3 rounded-full shadow-[0_0_10px_var(--accent-primary-default)]"
+              className="w-3 h-3 rounded-full"
               style={{ backgroundColor: node.data.clayColor || 'var(--accent-primary-default)' }}
             />
             <h3 className="font-sora font-semibold text-text">{node.data.title || 'Untitled Node'}</h3>

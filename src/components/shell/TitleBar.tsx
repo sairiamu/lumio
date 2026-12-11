@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   FolderOpen,
-  Save, Clock, ChevronDown, Layout, Search, Grid3X3, HelpCircle, RefreshCcw,
+  Save, Clock, ChevronDown, Layout, Search, HelpCircle, RefreshCcw,
   Minus, Maximize2, Minimize2, X
 } from 'lucide-react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -9,7 +9,7 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { useUiStore } from '../../store/uiStore';
 import { useFileIO } from '../../hooks/useFileIO';
 import { useUpdater } from '../../hooks/useUpdater';
-import { Key, Led } from '../../design/primitives';
+import { Key } from '../../design/primitives';
 
 const appWindow = getCurrentWindow();
 
@@ -21,8 +21,6 @@ export const TitleBar: React.FC = () => {
     recentProjects,
     setTemplateModalOpen,
     toggleCommandPalette,
-    toggleGrid,
-    isGridEnabled
   } = useCanvasStore();
   const isHelpModalOpen = useUiStore((s) => s.isHelpModalOpen);
   const { saveProject, loadProject, saveAs } = useFileIO();
@@ -104,20 +102,6 @@ export const TitleBar: React.FC = () => {
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const getLedStatus = () => {
-    if (isSaving) return 'blue';
-    if (saveError) return 'error';
-    if (isDirty) return 'warn';
-    return 'ok';
-  };
-
-  const getLedLabel = () => {
-    if (isSaving) return 'Saving...';
-    if (saveError) return 'Error';
-    if (isDirty) return 'Unsaved';
-    return 'Saved';
   };
 
   return (
@@ -228,16 +212,6 @@ export const TitleBar: React.FC = () => {
           <span className="text-[10px] font-mono text-[var(--text-muted)] ml-1 bg-[var(--surface-inset)] px-1 py-0.5 rounded border border-[var(--border-subtle)]">Ctrl+K</span>
         </Key>
 
-        <Key
-          active={isGridEnabled}
-          onClick={toggleGrid}
-          className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium"
-          title="Toggle Grid (G)"
-        >
-          <Grid3X3 className="w-3.5 h-3.5" />
-          Grid
-        </Key>
-
         <div className="flex items-center gap-3 pointer-events-none ml-2">
           <div
             className="bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-[var(--borderRadius-sm)] font-mono text-xs text-[var(--text-primary)] max-w-[180px] truncate shadow-[var(--instrument-key-pressed)]"
@@ -245,7 +219,12 @@ export const TitleBar: React.FC = () => {
           >
             {projectName}
           </div>
-          <Led status={getLedStatus() as any} label={getLedLabel()} />
+          <span
+            aria-live="polite"
+            className={`text-xs font-medium ${saveError ? 'text-[var(--status-danger)]' : isDirty ? 'text-[var(--status-warning)]' : 'text-[var(--status-success)]'}`}
+          >
+            {isSaving ? 'Saving…' : saveError ? 'Save failed' : isDirty ? 'Unsaved' : 'Saved'}
+          </span>
         </div>
       </div>
 

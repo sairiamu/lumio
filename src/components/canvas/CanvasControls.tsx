@@ -210,9 +210,10 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
         <button
           onClick={toggleGrid}
           onContextMenu={handleGridContextMenu}
-          className={`${controlClass} ${isGridEnabled ? 'text-accent shadow-[var(--elevation-1)]' : ''}`}
-          aria-label="Toggle grid"
-          title="Right-click for grid styles"
+          className={`${controlClass} ${isGridEnabled ? 'border-[var(--accent-primary-default)] bg-[var(--accent-primary-default)]/10 text-[var(--accent-primary-default)]' : ''}`}
+          aria-label={isGridEnabled ? 'Grid on' : 'Grid off'}
+          aria-pressed={isGridEnabled}
+          title={`${isGridEnabled ? 'Grid on' : 'Grid off'} · Click to toggle; right-click for grid options`}
         >
           <Grid3X3 className="w-4 h-4" />
         </button>

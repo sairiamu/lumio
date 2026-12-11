@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Key, Lcd, Led, Plate, Bezel } from '../primitives';
+import { Key, Lcd, Plate, Bezel } from '../primitives';
 
 export const MaterialGallery: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -84,12 +84,12 @@ export const MaterialGallery: React.FC = () => {
           </div>
         </section>
 
-        {/* 3. Engineering Primitives (Key, Lcd, Led, Plate, Bezel) */}
+        {/* 3. Engineering Primitives (Key, Lcd, Plate, Bezel) */}
         <section className="space-y-4">
           <h2 className="text-lg font-semibold border-b border-[var(--border-subtle)] pb-2">3. Shell Chrome Primitives</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Raised Keys & Active Lamp</span>
+              <span className="text-xs font-semibold text-[var(--text-muted)]">Raised Keys & Pressed State</span>
               <div className="flex items-center gap-4">
                 <Key active={activeKey} onClick={() => setActiveKey(!activeKey)}>
                   Tool Key
@@ -102,16 +102,7 @@ export const MaterialGallery: React.FC = () => {
               <span className="text-xs font-semibold text-[var(--text-muted)]">LCD Well & Plate</span>
               <div className="flex items-center gap-4">
                 <Lcd value="100%" label="Zoom" />
-                <Plate>Workbench Mode</Plate>
-              </div>
-            </div>
-
-            <div className="p-6 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[var(--borderRadius-lg)] flex flex-col gap-4">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Status LEDs</span>
-              <div className="flex items-center gap-4">
-                <Led status="ok" label="OK" />
-                <Led status="warn" label="Unsaved" />
-                <Led status="error" label="Error" />
+                <Plate>Project name</Plate>
               </div>
             </div>
           </div>
@@ -119,8 +110,8 @@ export const MaterialGallery: React.FC = () => {
           <div className="mt-4">
             <Bezel>
               <span className="text-xs font-mono font-bold">Bezel Container (e3)</span>
-              <Key active>Active Lamp</Key>
-              <Lcd value="7 Elements" label="Count" />
+              <Key active>Pressed Key</Key>
+              <Lcd value="Lumio" label="Display" />
             </Bezel>
           </div>
         </section>

@@ -21,12 +21,6 @@ const splashStyles = `
     from { opacity: 1; transform: translateY(0); }
     to   { opacity: 0; transform: translateY(-8px); }
   }
-  @keyframes pulseGlow {
-    0% { transform: scale(1); opacity: 0.15; }
-    50% { transform: scale(1.15); opacity: 0.2; }
-    100% { transform: scale(1); opacity: 0.15; }
-  }
-
   .splash-container {
     position: fixed;
     inset: 0;
@@ -47,19 +41,6 @@ const splashStyles = `
     position: relative;
     margin-bottom: 24px;
     animation: logoIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  .logo-glow {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 250px;
-    height: 250px;
-    background: radial-gradient(circle, var(--accent-primary-subtle), transparent 70%);
-    border-radius: 50%;
-    z-index: -1;
-    animation: pulseGlow 3s infinite ease-in-out;
   }
 
   .app-name {
@@ -93,7 +74,7 @@ const splashStyles = `
   .progress-bar {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--accent-primary-default), var(--status-success));
+    background: var(--accent-primary-default);
     border-radius: 10px;
     animation: fillBar 0.6s ease-in-out 1s forwards;
   }
@@ -126,11 +107,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onAnimationEnd }) =>
   return (
     <div className={`splash-container ${isExiting ? 'splash-exit' : ''}`}>
       <style>{splashStyles}</style>
-
-      {/* Background glow effects */}
-      <div className="logo-glow" style={{ animationDelay: '0s', width: '300px', height: '300px' }} />
-      <div className="logo-glow" style={{ animationDelay: '-1s', width: '200px', height: '200px', left: '45%', top: '45%' }} />
-      <div className="logo-glow" style={{ animationDelay: '-2s', width: '250px', height: '250px', left: '55%', top: '55%' }} />
 
       <div className="logo-wrapper">
         <img src="/lumio.svg" alt="Lumio Logo" width="80" height="80" />

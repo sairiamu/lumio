@@ -85,7 +85,7 @@ export const DiagramCanvas: React.FC = () => {
     return edges.map((edge) => {
       const issue = validatedIssues.find((i: any) => i.affectedEdgeIds.includes(edge.id));
       let strokeColor = edge.data?.strokeColor || 'var(--text-muted)';
-      if (issue) strokeColor = issue.severity === 'critical' ? '#EF4444' : issue.severity === 'error' ? '#F97316' : issue.severity === 'warning' ? '#EAB308' : '#3B82F6';
+      if (issue) strokeColor = issue.severity === 'critical' || issue.severity === 'error' ? 'var(--status-danger)' : issue.severity === 'warning' ? 'var(--status-warning)' : 'var(--status-info)';
       const sourceGroup = isPresenting ? undefined : collapsedAncestorId(nodes, edge.source);
       const targetGroup = isPresenting ? undefined : collapsedAncestorId(nodes, edge.target);
       const presentationOpacity = isPresenting ? getPresentationOpacity([edge.source, edge.target], presentationLayout?.nodeOrder ?? [], presentationIndex, presentationLayout?.backgroundDesignVisibility ?? 20) : 1;
@@ -136,10 +136,7 @@ export const DiagramCanvas: React.FC = () => {
       const issue = validatedIssues.find((i: any) => i.affectedNodeIds.includes(node.id));
       const presentationStyle = playbackStep ? { opacity: playbackStep.nodeIds.includes(node.id) ? 1 : 0.18, outline: playbackStep.nodeIds.includes(node.id) ? '2px solid var(--accent-primary-default)' : undefined, transition: reducedMotion ? 'none' : 'opacity 300ms ease-in-out, outline 300ms ease-in-out' } : {};
       if (issue) {
-        let shadowColor = 'rgba(59, 130, 246, 0.5)';
-        if (issue.severity === 'critical') shadowColor = 'rgba(239, 68, 68, 0.6)';
-        if (issue.severity === 'error') shadowColor = 'rgba(249, 115, 22, 0.6)';
-        if (issue.severity === 'warning') shadowColor = 'rgba(234, 179, 8, 0.5)';
+        const issueColor = issue.severity === 'critical' || issue.severity === 'error' ? 'var(--status-danger)' : issue.severity === 'warning' ? 'var(--status-warning)' : 'var(--status-info)';
 
         return {
           ...node,
@@ -149,7 +146,8 @@ export const DiagramCanvas: React.FC = () => {
             ...node.style,
             ...style,
             ...presentationStyle,
-            boxShadow: `0 0 0 3px ${shadowColor}, 0 0 20px ${shadowColor}`,
+            outline: `2px solid ${issueColor}`,
+            outlineOffset: 2,
           },
         };
       }

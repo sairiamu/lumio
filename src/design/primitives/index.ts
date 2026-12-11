@@ -15,6 +15,5 @@ export * from './Divider';
 export * from './ScrollArea';
 export * from './Key';
 export * from './Lcd';
-export * from './Led';
 export * from './Plate';
 export * from './Bezel';

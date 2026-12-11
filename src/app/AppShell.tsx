@@ -1,7 +1,6 @@
 import React from 'react';
 import './shell.css';
 import { TitleBar } from '../components/shell/TitleBar';
-import { StatusBar } from '../components/shell/StatusBar';
 import { ToolBar } from '../components/toolbar/ToolBar';
 import { PropertiesPanel } from '../components/panels/PropertiesPanel';
 import { ShapeLibrary } from '../components/panels/ShapeLibrary';
@@ -50,13 +49,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         )}
       </div>
 
-      {/* Status Bar */}
-      <div className="lumio-shell-statusbar">
-        <StatusBar />
-      </div>
-
-      {/* Reserved Bottom Dock */}
-      <div className="lumio-shell-bottom-dock" />
     </div>
   );
 };
