@@ -59,6 +59,7 @@ export const useKeyboardShortcuts = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (useCanvasStore.getState().isPresenting) return;
       // Escape cancels an armed canvas tool even when focus moved to another control.
       if (e.key === 'Escape' && currentTool !== 'select') {
         cancelPendingPlacement();

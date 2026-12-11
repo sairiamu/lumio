@@ -1,0 +1,10 @@
+.flow-presentation-stage .react-flow {
+  background: transparent;
+}
+.flow-presentation-stage .react-flow__node .node-connection-handle,
+.flow-presentation-stage .react-flow__node .react-flow__handle,
+.flow-presentation-stage .react-flow__resize-control,
+.flow-presentation-stage .react-flow__selection,
+.flow-presentation-stage .react-flow__edgeupdater {
+  display: none !important;
+}

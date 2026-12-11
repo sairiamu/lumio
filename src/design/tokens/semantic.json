@@ -1,5 +1,21 @@
 {
   "surface": {
+    "presentation-background-white": {
+      "light": { "$value": "#FFFFFF", "$type": "color" },
+      "dark": { "$value": "#FFFFFF", "$type": "color" }
+    },
+    "presentation-background-grey": {
+      "light": { "$value": "#F6F8FA", "$type": "color" },
+      "dark": { "$value": "#F6F8FA", "$type": "color" }
+    },
+    "presentation-background-dark": {
+      "light": { "$value": "#0D1117", "$type": "color" },
+      "dark": { "$value": "#0D1117", "$type": "color" }
+    },
+    "presentation-background-blue": {
+      "light": { "$value": "#1F6FEB", "$type": "color" },
+      "dark": { "$value": "#1F6FEB", "$type": "color" }
+    },
     "canvas": {
       "light": { "$value": "#FFFFFF", "$type": "color" },
       "dark": { "$value": "#0D1117", "$type": "color" }

@@ -7,27 +7,31 @@ import { NodeSearch } from './NodeSearch';
 import { ExportModal } from '../modals/ExportModal';
 import { ArchitectureValidationPanel } from '../panels/ArchitectureValidationPanel';
 import { useCanvasStore } from '../../store/canvasStore';
+import { FlowPresentation, getPresentationBackground } from '../presentation/FlowPresentation';
+import '../presentation/presentation.css';
 
 export const CanvasWrapper: React.FC = () => {
-  const { canvasMode } = useCanvasStore();
+  const { canvasMode, isPresenting } = useCanvasStore();
 
   return (
-    <div className="w-full h-full relative bg-canvas">
+    <div className="w-full h-full relative bg-canvas" style={isPresenting ? { backgroundColor: getPresentationBackground((useCanvasStore.getState().presentationLayout?.background.preset ?? 'white'), useCanvasStore.getState().presentationLayout?.background.customColor) } : undefined}>
       {/* The diagram canvas is always present */}
       <DiagramCanvas />
 
       {/* The freehand canvas sits on top */}
-      <FreehandCanvas active={canvasMode === 'freehand'} />
+      {!isPresenting && <FreehandCanvas active={canvasMode === 'freehand'} />}
 
-      <AlignmentGuides />
+      <FlowPresentation />
 
-      <NodeSearch />
+      {!isPresenting && <AlignmentGuides />}
 
-      <CanvasControls />
+      {!isPresenting && <NodeSearch />}
 
-      <ArchitectureValidationPanel />
+      {!isPresenting && <CanvasControls />}
 
-      <ExportModal />
+      {!isPresenting && <ArchitectureValidationPanel />}
+
+      {!isPresenting && <ExportModal />}
     </div>
   );
 };

@@ -43,9 +43,13 @@ interface HistorySnapshot {
   gridStyle: 'lines' | 'plain';
   isGridEnabled: boolean;
   defaultPathType: EdgePathType;
+  presentationLayout?: CanvasState['presentationLayout'];
 }
 
 interface CanvasStore extends CanvasState {
+  setPresentationOrder: (nodeOrder: string[]) => void;
+  togglePresentationNodes: (nodeIds: string[]) => void;
+  setPresentationBackground: (background: NonNullable<CanvasState['presentationLayout']>['background']) => void;
   recentProjects: string[];
   addRecentProject: (path: string) => void;
   setNodes: (nodes: Node<NodeData>[]) => void;
@@ -159,6 +163,9 @@ export const useCanvasStore = create<CanvasStore>()(
       },
       nodes: [],
       edges: [],
+      presentationLayout: { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' } },
+      isPresenting: false,
+      presentationIndex: 0,
       selectedNodeIds: [],
       selectedEdgeIds: [],
       canvasMode: 'diagram',
@@ -234,6 +241,22 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
       setProjectName: (projectName) => set({ projectName }),
+      setPresentationOrder: (nodeOrder) => {
+        get().pushHistory();
+        set((state) => ({ presentationLayout: { ...(state.presentationLayout ?? { schemaVersion: '1.0' as const, nodeOrder: [], background: { preset: 'white' as const } }), nodeOrder }, isDirty: true }));
+      },
+      togglePresentationNodes: (nodeIds) => {
+        const current = get().presentationLayout ?? { schemaVersion: '1.0' as const, nodeOrder: [], background: { preset: 'white' as const } };
+        const included = nodeIds.every((id) => current.nodeOrder.includes(id));
+        const order = included ? current.nodeOrder.filter((id) => !nodeIds.includes(id)) : [...current.nodeOrder, ...nodeIds.filter((id) => !current.nodeOrder.includes(id))];
+        get().setPresentationOrder(order);
+      },
+      setPresentationBackground: (background) => {
+        const state = get();
+        if (JSON.stringify(state.presentationLayout?.background) === JSON.stringify(background)) return;
+        get().pushHistory();
+        set({ presentationLayout: { ...(state.presentationLayout ?? { schemaVersion: '1.0', nodeOrder: [] }), background }, isDirty: true });
+      },
       setProjectPath: (projectPath) => set({ projectPath }),
       setProjectMetadata: (metadata) => set((state) => ({
         projectMetadata: { ...state.projectMetadata, ...metadata }
@@ -259,7 +282,7 @@ export const useCanvasStore = create<CanvasStore>()(
       setSelectedEdgeIds: (selectedEdgeIds) => set({ selectedEdgeIds }),
 
       pushHistory: () => {
-        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, past } = get();
+        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, presentationLayout, past } = get();
         const snapshot: HistorySnapshot = {
           nodes: JSON.parse(JSON.stringify(nodes)),
           edges: JSON.parse(JSON.stringify(edges)),
@@ -267,6 +290,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle,
           isGridEnabled,
           defaultPathType,
+          presentationLayout: JSON.parse(JSON.stringify(presentationLayout)),
         };
         const newPast = [...past, snapshot].slice(-50);
         set({ past: newPast, future: [] });
@@ -284,6 +308,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle,
           isGridEnabled,
           defaultPathType,
+          presentationLayout: JSON.parse(JSON.stringify(get().presentationLayout)),
         };
 
         set({
@@ -293,6 +318,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle: snapshot.gridStyle,
           isGridEnabled: snapshot.isGridEnabled,
           defaultPathType: snapshot.defaultPathType,
+          presentationLayout: snapshot.presentationLayout,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           past: past.slice(0, past.length - 1),
@@ -313,6 +339,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle,
           isGridEnabled,
           defaultPathType,
+          presentationLayout: JSON.parse(JSON.stringify(get().presentationLayout)),
         };
 
         set({
@@ -322,6 +349,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle: snapshot.gridStyle,
           isGridEnabled: snapshot.isGridEnabled,
           defaultPathType: snapshot.defaultPathType,
+          presentationLayout: snapshot.presentationLayout,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           future: future.slice(0, future.length - 1),
@@ -332,6 +360,8 @@ export const useCanvasStore = create<CanvasStore>()(
 
       onNodesChange: (changes: NodeChange<Node<NodeData>>[]) => {
         const currentNodes = get().nodes;
+        const removedIds = changes.filter((change) => change.type === 'remove').map((change) => change.id);
+        if (removedIds.length) get().pushHistory();
         const nextNodes = applyNodeChanges<Node<NodeData>>(changes, currentNodes);
 
         const isActuallyMutating = changes.some(c => c.type !== 'select');
@@ -364,6 +394,7 @@ export const useCanvasStore = create<CanvasStore>()(
           ...(movedNodeIds.size ? { edges: get().edges.map((edge) => movedNodeIds.has(edge.source) || movedNodeIds.has(edge.target) ? { ...edge, data: { ...edge.data, layoutRoute: undefined } } : edge) as Edge<EdgeData>[] } : {}),
           selectedNodeIds,
           isPanelOpen: selectedNodeIds.length > 0,
+          ...(removedIds.length ? { presentationLayout: { ...(get().presentationLayout ?? { schemaVersion: '1.0' as const, nodeOrder: [], background: { preset: 'white' as const } }), nodeOrder: (get().presentationLayout?.nodeOrder ?? []).filter((id) => !removedIds.includes(id)) } } : {}),
           ...(isActuallyMutating ? { isDirty: true } : {})
         });
       },
@@ -549,6 +580,7 @@ export const useCanvasStore = create<CanvasStore>()(
             !deletedIds.has(edge.source) &&
             !deletedIds.has(edge.target)
           ),
+          presentationLayout: { ...(get().presentationLayout ?? { schemaVersion: '1.0' as const, nodeOrder: [], background: { preset: 'white' as const } }), nodeOrder: (get().presentationLayout?.nodeOrder ?? []).filter((id) => !deletedIds.has(id)) },
           selectedNodeIds: [],
           selectedEdgeIds: [],
           isPanelOpen: false,

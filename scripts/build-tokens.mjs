@@ -103,6 +103,10 @@ const vellumCss = `/* GENERATED, do not edit */
   --surface-raised: ${resolvedSemanticLight['surface-raised']};
   --surface-inset: ${resolvedSemanticLight['surface-inset']};
   --surface-overlay: ${resolvedSemanticLight['surface-overlay']};
+  --presentation-background-white: ${resolvedSemanticLight['surface-presentation-background-white']};
+  --presentation-background-grey: ${resolvedSemanticLight['surface-presentation-background-grey']};
+  --presentation-background-dark: ${resolvedSemanticLight['surface-presentation-background-dark']};
+  --presentation-background-blue: ${resolvedSemanticLight['surface-presentation-background-blue']};
 
   --border-subtle: ${resolvedSemanticLight['border-subtle']};
   --border-default: ${resolvedSemanticLight['border-default']};
@@ -197,6 +201,10 @@ const blueprintCss = `/* GENERATED, do not edit */
   --surface-raised: ${resolvedSemanticDark['surface-raised']};
   --surface-inset: ${resolvedSemanticDark['surface-inset']};
   --surface-overlay: ${resolvedSemanticDark['surface-overlay']};
+  --presentation-background-white: ${resolvedSemanticDark['surface-presentation-background-white']};
+  --presentation-background-grey: ${resolvedSemanticDark['surface-presentation-background-grey']};
+  --presentation-background-dark: ${resolvedSemanticDark['surface-presentation-background-dark']};
+  --presentation-background-blue: ${resolvedSemanticDark['surface-presentation-background-blue']};
 
   --border-subtle: ${resolvedSemanticDark['border-subtle']};
   --border-default: ${resolvedSemanticDark['border-default']};

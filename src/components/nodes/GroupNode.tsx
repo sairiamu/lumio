@@ -40,6 +40,7 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
       }}
       onDoubleClick={handleDoubleClick}
     >
+      {typeof data.presentationOrderBadge === 'number' && <span className="absolute -right-2 -top-2 z-30 flex h-6 min-w-6 items-center justify-center rounded-full border border-[var(--border-control)] bg-[var(--accent-primary-default)] px-1 text-[11px] font-bold text-[var(--text-on-accent)] shadow-[var(--elevation-2)]">{data.presentationOrderBadge}</span>}
       <div className="absolute top-2 left-3 right-9 flex items-center gap-2 z-10">
         {isEditing ? (
           <input

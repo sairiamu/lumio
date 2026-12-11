@@ -28,10 +28,11 @@ export function splitModel(canvasState: Partial<CanvasState> & { nodes: Node<Nod
     const designData = omit(data as Record<string, unknown>, edgeLayoutData);
     return { ...omit(fields as Record<string, unknown>, new Set([...volatileEdge, ...edgeLayoutData])), ...(edge.data !== undefined || Object.keys(designData).length ? { data: designData } : {}) } as Edge<EdgeData>;
   });
-  const { nodes: _nodes, edges: _edges, components: _components, connections: _connections, schemaVersion: _schemaVersion, metadata: modelMetadata, freehandStrokes = [], shapeStyle, gridStyle = 'lines', defaultPathType = 'bezier', projectMetadata, selectedNodeIds: _sn, selectedEdgeIds: _se, canvasMode: _mode, penColor: _pc, penWidth: _pw, isGridEnabled: _grid, preferredDefaultPathType: _pdt, zoomLevel: _zoom, trackedNodeId: _tracked, projectName: _name, projectPath: _path, isDirty: _dirty, alignmentGuides: _guides, searchQuery: _query, searchResults: _results, expandedNodeId: _expanded, animationsEnabled: _animations, pulsingNodeId: _pulse, ...stateExtras } = canvasState;
+  const { nodes: _nodes, edges: _edges, components: _components, connections: _connections, schemaVersion: _schemaVersion, metadata: modelMetadata, freehandStrokes = [], shapeStyle, gridStyle = 'lines', defaultPathType = 'bezier', projectMetadata, selectedNodeIds: _sn, selectedEdgeIds: _se, canvasMode: _mode, penColor: _pc, penWidth: _pw, isGridEnabled: _grid, preferredDefaultPathType: _pdt, zoomLevel: _zoom, trackedNodeId: _tracked, projectName: _name, projectPath: _path, isDirty: _dirty, alignmentGuides: _guides, searchQuery: _query, searchResults: _results, expandedNodeId: _expanded, animationsEnabled: _animations, pulsingNodeId: _pulse, presentationLayout, isPresenting: _isPresenting, presentationIndex: _presentationIndex, ...stateExtras } = canvasState;
   const { cloudExtensions, simulationConfig, ...designExtras } = stateExtras as Record<string, unknown>;
   const design: ProjectDesign = { ...designExtras, schemaVersion: '3.0', metadata: projectMetadata ?? modelMetadata ?? {}, components, connections, ...(cloudExtensions !== undefined ? { cloudExtensions: cloudExtensions as ProjectDesign['cloudExtensions'] } : {}), ...(simulationConfig !== undefined ? { simulationConfig: simulationConfig as ProjectDesign['simulationConfig'] } : {}) };
-  const layout = { schemaVersion: '1.0' as const, nodes, edges, freehandStrokes, shapeStyle: shapeStyle ?? { fill: 'var(--surface-raised)', stroke: 'var(--border-control)', strokeWidth: 2, fontSize: 13, fontFamily: 'JetBrains Mono', opacity: 1 }, gridStyle, defaultPathType } as ProjectLayout;
+  const livePresentation = presentationLayout ? { ...presentationLayout, nodeOrder: presentationLayout.nodeOrder.filter((id) => canvasState.nodes.some((node) => node.id === id)) } : undefined;
+  const layout = { schemaVersion: '1.0' as const, nodes, edges, freehandStrokes, shapeStyle: shapeStyle ?? { fill: 'var(--surface-raised)', stroke: 'var(--border-control)', strokeWidth: 2, fontSize: 13, fontFamily: 'JetBrains Mono', opacity: 1 }, gridStyle, defaultPathType, ...(livePresentation ? { presentation: livePresentation } : {}) } as ProjectLayout;
   return { design, layout };
 }
 
@@ -59,7 +60,8 @@ export function joinModel(design: ProjectDesign, layout: ProjectLayout): { model
     const data = { ...edge.data, ...visual };
     return { ...edge, ...root, ...Object.fromEntries(Object.entries(entryFields).filter(([key]) => ['sourceHandle', 'targetHandle'].includes(key))), ...(edge.data || Object.keys(visual).length ? { data } : {}) } as Edge<EdgeData>;
   });
-  return { model: { ...design, nodes, edges, freehandStrokes: layout.freehandStrokes, shapeStyle: layout.shapeStyle, gridStyle: layout.gridStyle, defaultPathType: layout.defaultPathType }, warnings };
+  const presentationLayout = layout.presentation ? { ...layout.presentation, nodeOrder: layout.presentation.nodeOrder.filter((id) => nodeIds.has(id)) } : undefined;
+  return { model: { ...design, nodes, edges, freehandStrokes: layout.freehandStrokes, shapeStyle: layout.shapeStyle, gridStyle: layout.gridStyle, defaultPathType: layout.defaultPathType, ...(presentationLayout ? { presentationLayout } : {}) }, warnings };
 }
 
 export function serialize(value: unknown): string {

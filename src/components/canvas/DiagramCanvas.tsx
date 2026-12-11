@@ -27,6 +27,7 @@ import { useCanvasEvents } from '../../hooks/useCanvasEvents';
 import { useDiagramCanvasState } from './useDiagramCanvasState';
 import './diagramCanvas.css';
 import { absolutePosition, collapsedAncestorId, descendantIds } from '../../domains/architecture/groups';
+import { getPresentationNodeText } from '../presentation/FlowPresentation';
 
 const SelectionToolbar: React.FC<{ nodes: any[]; selectedIds: string[] }> = ({ nodes, selectedIds }) => {
   const viewport = useViewport();
@@ -66,6 +67,12 @@ export const DiagramCanvas: React.FC = () => {
     canvasMode, setSelectedNodeIds, isGridEnabled, gridStyle, pushHistory,
     setAlignmentGuides, currentTool, isMinimapOpen,
   } = useDiagramCanvasState();
+  const presentationLayout = useCanvasStore((state) => state.presentationLayout);
+  const isPresenting = useCanvasStore((state) => state.isPresenting === true);
+  const presentationIndex = useCanvasStore((state) => state.presentationIndex ?? 0);
+  const presentationBackground = presentationLayout?.background;
+  const stageLineColor = isPresenting ? getPresentationNodeText(presentationBackground?.preset ?? 'white', presentationBackground?.customColor) : undefined;
+  const visibleNodeIds = useMemo(() => new Set(isPresenting ? (presentationLayout?.nodeOrder ?? []).slice(0, presentationIndex + 1) : nodes.map((node) => node.id)), [isPresenting, presentationLayout?.nodeOrder, presentationIndex, nodes]);
 
   const [isMoving, setIsMoving] = useState(false);
   const isLiteMode = nodes.length > 250 || isMoving;
@@ -74,7 +81,7 @@ export const DiagramCanvas: React.FC = () => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
     const validatedIssues = isArchitectureValidationModalOpen && activeValidationResult ? activeValidationResult.issues : [];
 
-    return edges.map((edge) => {
+    return edges.filter((edge) => !isPresenting || (visibleNodeIds.has(edge.source) && visibleNodeIds.has(edge.target))).map((edge) => {
       const issue = validatedIssues.find((i: any) => i.affectedEdgeIds.includes(edge.id));
       let strokeColor = edge.data?.strokeColor || 'var(--text-muted)';
       if (issue) {
@@ -95,7 +102,7 @@ export const DiagramCanvas: React.FC = () => {
         hidden: !!sourceGroup && sourceGroup === targetGroup,
         type: 'lumio',
         style: {
-          stroke: strokeColor,
+          stroke: stageLineColor || strokeColor,
           strokeWidth: issue ? (edge.data?.strokeWidth || 2) + 1 : (edge.data?.strokeWidth || 2),
           strokeDasharray:
             edge.data?.strokeStyle === 'dashed' ? '8 4' :
@@ -104,20 +111,22 @@ export const DiagramCanvas: React.FC = () => {
           opacity: 1,
           transition: 'stroke 300ms ease-in-out, stroke-width 300ms ease-in-out',
         },
-        markerStart: edge.data?.lineStart === 'arrow' ? { type: MarkerType.ArrowClosed, color: strokeColor } :
-                    edge.data?.lineStart === 'circle' ? { type: MarkerType.ArrowClosed, color: strokeColor } : undefined,
-        markerEnd: edge.data?.lineEnd === 'arrow' ? { type: MarkerType.ArrowClosed, color: strokeColor } :
-                  edge.data?.lineEnd === 'circle' ? { type: MarkerType.ArrowClosed, color: strokeColor } : undefined,
+        markerStart: edge.data?.lineStart === 'arrow' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } :
+                    edge.data?.lineStart === 'circle' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } : undefined,
+        markerEnd: edge.data?.lineEnd === 'arrow' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } :
+                  edge.data?.lineEnd === 'circle' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } : undefined,
         animated: edge.data?.animated || (issue && ['critical', 'error'].includes(issue.severity)),
       };
     });
-  }, [edges, nodes]);
+  }, [edges, nodes, isPresenting, visibleNodeIds, stageLineColor]);
 
   const styledNodes = useMemo(() => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
     const validatedIssues = isArchitectureValidationModalOpen && activeValidationResult ? activeValidationResult.issues : [];
 
-    return nodes.map((node) => {
+    return nodes.filter((node) => visibleNodeIds.has(node.id)).map((node) => {
+      const orderPosition = presentationLayout?.nodeOrder.indexOf(node.id) ?? -1;
+      const nodeData = { ...node.data, ...(isPresenting && (node.type === 'text' || node.data.fill === 'transparent') ? { textColor: stageLineColor } : {}), presentationOrderBadge: !isPresenting && orderPosition >= 0 ? orderPosition + 1 : undefined };
       let parentId = node.parentId;
       let hiddenByCollapsedParent = false;
       while (parentId) {
@@ -135,6 +144,7 @@ export const DiagramCanvas: React.FC = () => {
 
         return {
           ...node,
+          data: nodeData,
           ...(hiddenByCollapsedParent ? { hidden: true } : {}),
           style: {
             ...node.style,
@@ -142,9 +152,9 @@ export const DiagramCanvas: React.FC = () => {
           },
         };
       }
-      return hiddenByCollapsedParent ? { ...node, hidden: true } : node;
+      return { ...node, data: nodeData, ...(hiddenByCollapsedParent ? { hidden: true } : {}) };
     });
-  }, [nodes]);
+  }, [nodes, visibleNodeIds, presentationLayout, isPresenting]);
 
   const { handleCanvasClick } = useCanvasEvents();
 
@@ -184,6 +194,7 @@ export const DiagramCanvas: React.FC = () => {
   }, []);
 
   const handlePaneClick = useCallback((e: React.MouseEvent) => {
+    if (useCanvasStore.getState().isPresenting) { useCanvasStore.setState((state) => ({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) })); return; }
     closeContextMenu();
     const isShapeTool = ['rect', 'circle', 'diamond', 'text', 'card'].includes(currentTool);
     if (isShapeTool || currentTool === 'place' || currentTool === 'basic-shape') {
@@ -287,6 +298,8 @@ export const DiagramCanvas: React.FC = () => {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onPaneClick={handlePaneClick}
+        onNodeClick={() => { if (useCanvasStore.getState().isPresenting) useCanvasStore.setState((state) => ({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) })); }}
+        onEdgeClick={() => { if (useCanvasStore.getState().isPresenting) useCanvasStore.setState((state) => ({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) })); }}
         onNodeContextMenu={onNodeContextMenu}
         onPaneContextMenu={onPaneContextMenu}
         onNodeDragStart={handleNodeDragStart}
@@ -294,22 +307,22 @@ export const DiagramCanvas: React.FC = () => {
         onNodeDragStop={handleNodeDragStop}
         fitView
         fitViewOptions={{ maxZoom: 1 }}
-        panOnDrag={canvasMode === 'diagram' ? [1] : false}
-        selectionOnDrag={canvasMode === 'diagram'}
+        panOnDrag={!isPresenting && canvasMode === 'diagram' ? [1] : false}
+        selectionOnDrag={!isPresenting && canvasMode === 'diagram'}
         selectionMode={SelectionMode.Partial}
         multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
-        elementsSelectable={canvasMode === 'diagram'}
-        nodesConnectable={canvasMode === 'diagram'}
-        nodesDraggable={canvasMode === 'diagram'}
-        zoomOnScroll={true}
-        zoomOnPinch={true}
+        elementsSelectable={!isPresenting && canvasMode === 'diagram'}
+        nodesConnectable={!isPresenting && canvasMode === 'diagram'}
+        nodesDraggable={!isPresenting && canvasMode === 'diagram'}
+        zoomOnScroll={!isPresenting}
+        zoomOnPinch={!isPresenting}
         minZoom={0.1}
         maxZoom={4}
         snapToGrid={isGridEnabled && gridStyle === 'lines'}
         snapGrid={[24, 24]}
         proOptions={{ hideAttribution: true }}
       >
-        {isGridEnabled && gridStyle === 'lines' && (
+        {!isPresenting && isGridEnabled && gridStyle === 'lines' && (
           <>
           <Background
             variant={'lines' as any}
@@ -321,7 +334,7 @@ export const DiagramCanvas: React.FC = () => {
           </>
         )}
 
-        {isMinimapOpen && (
+        {!isPresenting && isMinimapOpen && (
           <MiniMap
             className="rounded-[var(--borderRadius-lg)] border border-[var(--border-control)] shadow-[var(--elevation-3)] overflow-hidden"
             style={{ backgroundColor: 'var(--surface-panel)' }}
@@ -329,16 +342,16 @@ export const DiagramCanvas: React.FC = () => {
             pannable
           />
         )}
-        <SelectionToolbar nodes={nodes} selectedIds={useCanvasStore.getState().selectedNodeIds} />
+        {!isPresenting && <SelectionToolbar nodes={nodes} selectedIds={useCanvasStore.getState().selectedNodeIds} />}
       </ReactFlow>
 
-      <ContextMenu
+      {!isPresenting && <ContextMenu
         visible={ctxVisible}
         x={ctxX}
         y={ctxY}
         targetNodeId={ctxTargetNodeId}
         onClose={closeContextMenu}
-      />
+      />}
     </div>
   );
 };

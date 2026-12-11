@@ -7,13 +7,18 @@ import { PropertiesPanel } from '../components/panels/PropertiesPanel';
 import { ShapeLibrary } from '../components/panels/ShapeLibrary';
 import { ArchitectureCatalogPanel } from '../components/panels/ArchitectureCatalogPanel';
 import { useCanvasStore } from '../store/canvasStore';
+import { getPresentationBackground } from '../components/presentation/FlowPresentation';
 
 export interface AppShellProps {
   children: React.ReactNode;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
-  const { isPanelOpen } = useCanvasStore();
+  const { isPanelOpen, isPresenting, presentationLayout } = useCanvasStore();
+  if (isPresenting) {
+    const background = presentationLayout?.background ?? { preset: 'white' as const };
+    return <div className="fixed inset-0 z-[9999] overflow-hidden flow-presentation-stage" style={{ backgroundColor: getPresentationBackground(background.preset, background.customColor) }}>{children}</div>;
+  }
 
   return (
     <div className="lumio-shell">

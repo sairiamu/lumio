@@ -121,6 +121,18 @@ describe('canvas placement actions', () => {
     expect(useCanvasStore.getState().isGridEnabled).toBe(false);
   });
 
+  it('adds selected nodes in order, toggles them out, and includes order edits in undo', () => {
+    useCanvasStore.setState({ nodes: [{ id: 'a', type: 'rect', position: { x: 0, y: 0 }, data: { title: 'A', description: '', parameters: [] } }, { id: 'b', type: 'rect', position: { x: 0, y: 0 }, data: { title: 'B', description: '', parameters: [] } }], presentationLayout: { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' } }, past: [], future: [], isDirty: false });
+    useCanvasStore.getState().togglePresentationNodes(['b', 'a']);
+    expect(useCanvasStore.getState().presentationLayout?.nodeOrder).toEqual(['b', 'a']);
+    useCanvasStore.getState().undo();
+    expect(useCanvasStore.getState().presentationLayout?.nodeOrder).toEqual([]);
+    useCanvasStore.getState().redo();
+    expect(useCanvasStore.getState().presentationLayout?.nodeOrder).toEqual(['b', 'a']);
+    useCanvasStore.getState().togglePresentationNodes(['b']);
+    expect(useCanvasStore.getState().presentationLayout?.nodeOrder).toEqual(['a']);
+  });
+
   it('toggling a modal does not re-render the diagram canvas subscription', async () => {
     const container = document.createElement('div');
     const root = createRoot(container);

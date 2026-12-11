@@ -52,6 +52,15 @@ export function parseLayout(input: unknown): ParseResult<ProjectLayout> {
     if (!isArray(v.freehandStrokes)) e.push(issue('freehandStrokes', 'Expected an array'));
     if (!object(v.shapeStyle)) e.push(issue('shapeStyle', 'Expected an object'));
     if (!['lines', 'plain'].includes(String(v.gridStyle))) e.push(issue('gridStyle', 'Expected "lines" or "plain"'));
+    if (v.presentation !== undefined) {
+      if (!object(v.presentation) || v.presentation.schemaVersion !== '1.0' || !isArray(v.presentation.nodeOrder) || !object(v.presentation.background)) e.push(issue('presentation', 'Expected presentation order and background schema 1.0'));
+      else {
+        if (!v.presentation.nodeOrder.every((id) => typeof id === 'string')) e.push(issue('presentation.nodeOrder', 'Expected an array of node ids'));
+        const background = v.presentation.background as Record<string, unknown>;
+        if (!['white', 'light-grey', 'dark', 'brand-blue', 'custom'].includes(String(background.preset))) e.push(issue('presentation.background.preset', 'Unknown presentation background'));
+        if (background.customColor !== undefined && (typeof background.customColor !== 'string' || !/^#[\da-f]{6}$/i.test(background.customColor))) e.push(issue('presentation.background.customColor', 'Expected a six-digit hex colour'));
+      }
+    }
     return e;
   }, (v) => v as unknown as ProjectLayout);
 }

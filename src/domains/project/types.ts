@@ -1,5 +1,5 @@
 import { Edge, Node } from '@xyflow/react';
-import { EdgeData, EdgePathType, NodeData, ProjectMetadata, ShapeStyle, Stroke } from '../../types';
+import { EdgeData, EdgePathType, NodeData, PresentationLayout, ProjectMetadata, ShapeStyle, Stroke } from '../../types';
 import { CloudExtension, SimulationConfig } from '../architecture/types';
 
 export interface ProjectManifest {
@@ -54,6 +54,7 @@ export interface ProjectLayout {
   gridStyle: 'lines' | 'plain';
   defaultPathType: EdgePathType;
   viewport?: { x: number; y: number; zoom: number };
+  presentation?: PresentationLayout;
   [key: string]: unknown;
 }
 
@@ -64,6 +65,7 @@ export interface ProjectModel extends ProjectDesign {
   shapeStyle: ShapeStyle;
   gridStyle: 'lines' | 'plain';
   defaultPathType: EdgePathType;
+  presentationLayout?: PresentationLayout;
 }
 
 export interface StackSpec {

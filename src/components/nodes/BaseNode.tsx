@@ -127,6 +127,7 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         ...style,
       }}
     >
+      {typeof typedData.presentationOrderBadge === 'number' && <span className="absolute -right-2 -top-2 z-30 flex h-6 min-w-6 items-center justify-center rounded-full border border-[var(--border-control)] bg-[var(--accent-primary-default)] px-1 text-[11px] font-bold text-[var(--text-on-accent)] shadow-[var(--elevation-2)]">{typedData.presentationOrderBadge}</span>}
       <Handle type="target" position={Position.Top} className={`${appearance.framed ? '' : 'node-connection-handle'} w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]`} />
       <Handle type="target" position={Position.Left} className={`${appearance.framed ? '' : 'node-connection-handle'} w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]`} />
 

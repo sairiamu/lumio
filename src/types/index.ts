@@ -77,6 +77,7 @@ export interface NodeData extends Record<string, unknown> {
   clayColorOverride?: string
   semantic?: NodeSemantic
   catalogId?: string
+  presentationOrderBadge?: number;
 }
 
 export const defaultNodeData: NodeData = {
@@ -117,7 +118,17 @@ export interface ProjectMetadata {
   [key: string]: unknown;
 }
 
+export type PresentationBackgroundPreset = 'white' | 'light-grey' | 'dark' | 'brand-blue' | 'custom';
+export interface PresentationLayout {
+  schemaVersion: '1.0';
+  nodeOrder: string[];
+  background: { preset: PresentationBackgroundPreset; customColor?: string };
+}
+
 export interface CanvasState {
+  presentationLayout?: PresentationLayout;
+  isPresenting?: boolean;
+  presentationIndex?: number;
   nodes: Node<NodeData>[];
   edges: Edge<EdgeData>[];
   selectedNodeIds: string[];

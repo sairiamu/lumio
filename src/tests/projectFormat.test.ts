@@ -31,6 +31,18 @@ describe('Lumio project folder domain format', () => {
     expect(serialize({ b: 1, a: 2 })).toBe(serialize({ a: 2, b: 1 }));
   });
 
+  it('round-trips presentation order and background in layout and filters deleted nodes', () => {
+    const nodes = ['a', 'b'].map((id) => ({ id, type: 'rect', position: { x: 0, y: 0 }, data: { title: id, description: '', parameters: [] } }));
+    const presentationLayout = { schemaVersion: '1.0' as const, nodeOrder: ['b', 'a', 'deleted'], background: { preset: 'custom' as const, customColor: '#234567' } };
+    const documents = splitModel({ nodes, edges: [], presentationLayout } as never);
+    expect(documents.design).not.toHaveProperty('presentation');
+    expect(documents.layout.presentation).toEqual({ ...presentationLayout, nodeOrder: ['b', 'a'] });
+    const opened = joinModel(documents.design, documents.layout).model;
+    expect(opened.presentationLayout).toEqual({ ...presentationLayout, nodeOrder: ['b', 'a'] });
+    const oldLayout = { ...documents.layout, presentation: undefined };
+    expect(joinModel(documents.design, oldLayout).model.presentationLayout).toBeUndefined();
+  });
+
   it('warns for orphan layout and missing node layout', () => {
     const design = { schemaVersion: '3.0', metadata: {}, components: [{ id: 'missing', data: {} }], connections: [] } as never;
     const layout = { schemaVersion: '1.0', nodes: { orphan: { position: { x: 0, y: 0 } } }, edges: {}, freehandStrokes: [], shapeStyle: {}, gridStyle: 'lines', defaultPathType: 'bezier' } as never;

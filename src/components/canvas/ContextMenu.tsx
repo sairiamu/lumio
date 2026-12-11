@@ -23,6 +23,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
     trackedNodeId,
     setTrackedNodeId,
     selectedNodeIds,
+    presentationLayout,
+    togglePresentationNodes,
     groupSelectedNodes,
     ungroupSelectedNodes
   } = useCanvasStore();
@@ -220,6 +222,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
   const targetNode = nodes.find(n => n.id === targetNodeId);
   const isGroupNode = targetNode?.type === 'group';
   const canGroup = selectedNodeIds.length >= 2;
+  const presentationTargets = targetNodeId && selectedNodeIds.includes(targetNodeId) ? selectedNodeIds : targetNodeId ? [targetNodeId] : [];
+  const isInPresentation = presentationTargets.length > 0 && presentationTargets.every((id) => presentationLayout?.nodeOrder.includes(id));
 
   return (
     <div
@@ -252,6 +256,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ visible, x, y, targetN
           ) : null}
 
           <div className="my-1 border-t border-white/5" />
+
+          <button className="text-left px-3 py-2 hover:bg-white/10 rounded transition-colors" onClick={() => { togglePresentationNodes(presentationTargets); close(); }}>{isInPresentation ? 'Remove from presentation' : 'Add to presentation'}</button>
 
           <button className="text-left px-3 py-2 hover:bg-white/10 rounded transition-colors" onClick={handleDuplicate}>Duplicate Node</button>
           <button

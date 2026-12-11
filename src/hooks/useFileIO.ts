@@ -26,7 +26,7 @@ export const useFileIO = () => {
   const applyOpened = async (path: string) => {
     const opened = await openProject(path);
     const model = opened.model;
-    retainedDesignFields = Object.fromEntries(Object.entries(model).filter(([key]) => !['schemaVersion', 'metadata', 'components', 'connections', 'nodes', 'edges', 'freehandStrokes', 'shapeStyle', 'gridStyle', 'defaultPathType'].includes(key)));
+    retainedDesignFields = Object.fromEntries(Object.entries(model).filter(([key]) => !['schemaVersion', 'metadata', 'components', 'connections', 'nodes', 'edges', 'freehandStrokes', 'shapeStyle', 'gridStyle', 'defaultPathType', 'presentationLayout', 'isPresenting', 'presentationIndex'].includes(key)));
     const { validateProject } = await import('../utils/semanticValidation');
     useCanvasStore.getState().setActiveValidationResult(validateProject(model.nodes ?? [], model.edges ?? []));
     useCanvasStore.getState().setNodes(model.nodes ?? []);
@@ -36,6 +36,7 @@ export const useFileIO = () => {
     useCanvasStore.getState().setShapeStyle(model.shapeStyle);
     useCanvasStore.getState().setGridStyle(model.gridStyle, false);
     useCanvasStore.getState().setProjectMetadata(model.metadata ?? {});
+    useCanvasStore.setState({ presentationLayout: model.presentationLayout ?? { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' } }, isPresenting: false, presentationIndex: 0 });
     useCanvasStore.getState().setProjectName(opened.manifest.name);
     useCanvasStore.getState().setProjectPath(path);
     useCanvasStore.getState().setIsDirty(false);

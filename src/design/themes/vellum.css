@@ -5,6 +5,10 @@
   --surface-raised: #FFFFFF;
   --surface-inset: #F6F8FA;
   --surface-overlay: rgba(246, 248, 250, 0.9);
+  --presentation-background-white: #FFFFFF;
+  --presentation-background-grey: #F6F8FA;
+  --presentation-background-dark: #0D1117;
+  --presentation-background-blue: #1F6FEB;
 
   --border-subtle: #D0D7DE;
   --border-default: #D0D7DE;
