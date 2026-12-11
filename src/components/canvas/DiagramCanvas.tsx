@@ -73,6 +73,8 @@ export const DiagramCanvas: React.FC = () => {
   const presentationIndex = useCanvasStore((state) => state.presentationIndex ?? 0);
   const presentationBackground = presentationLayout?.background;
   const stageLineColor = isPresenting ? getPresentationNodeText(presentationBackground?.preset ?? 'white', presentationBackground?.customColor) : undefined;
+  const playbackStep = useCanvasStore((state) => state.playbackStep);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const [isMoving, setIsMoving] = useState(false);
   const isLiteMode = nodes.length > 250 || isMoving;
@@ -80,22 +82,19 @@ export const DiagramCanvas: React.FC = () => {
   const styledEdges = useMemo(() => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
     const validatedIssues = isArchitectureValidationModalOpen && activeValidationResult ? activeValidationResult.issues : [];
-
     return edges.map((edge) => {
       const issue = validatedIssues.find((i: any) => i.affectedEdgeIds.includes(edge.id));
       let strokeColor = edge.data?.strokeColor || 'var(--text-muted)';
-      if (issue) {
-        if (issue.severity === 'critical') strokeColor = '#EF4444';
-        else if (issue.severity === 'error') strokeColor = '#F97316';
-        else if (issue.severity === 'warning') strokeColor = '#EAB308';
-        else strokeColor = '#3B82F6';
-      }
-
+      if (issue) strokeColor = issue.severity === 'critical' ? '#EF4444' : issue.severity === 'error' ? '#F97316' : issue.severity === 'warning' ? '#EAB308' : '#3B82F6';
       const sourceGroup = isPresenting ? undefined : collapsedAncestorId(nodes, edge.source);
       const targetGroup = isPresenting ? undefined : collapsedAncestorId(nodes, edge.target);
       const presentationOpacity = isPresenting ? getPresentationOpacity([edge.source, edge.target], presentationLayout?.nodeOrder ?? [], presentationIndex, presentationLayout?.backgroundDesignVisibility ?? 20) : 1;
+      const playbackOpacity = !playbackStep || playbackStep.edgeIds.includes(edge.id) ? 1 : 0.12;
+      const stageStroke = stageLineColor || strokeColor;
       return {
         ...edge,
+        data: { ...edge.data, ...(playbackStep ? { animationType: playbackStep.edgeIds.includes(edge.id) && !reducedMotion ? 'flow' : 'none', animationSpeed: 'normal' } : {}), presentationOpacity, presentationBackground: isPresenting ? getPresentationBackground(presentationBackground?.preset ?? 'white', presentationBackground?.customColor) : undefined } as NonNullable<typeof edge.data>,
+        animated: playbackStep ? false : edge.data?.animated || (issue && ['critical', 'error'].includes(issue.severity)),
         source: sourceGroup || edge.source,
         target: targetGroup || edge.target,
         sourceHandle: sourceGroup ? undefined : edge.sourceHandle,
@@ -103,24 +102,17 @@ export const DiagramCanvas: React.FC = () => {
         hidden: !!sourceGroup && sourceGroup === targetGroup,
         type: 'lumio',
         style: {
-          stroke: stageLineColor || strokeColor,
+          stroke: stageStroke,
           strokeWidth: issue ? (edge.data?.strokeWidth || 2) + 1 : (edge.data?.strokeWidth || 2),
-          opacity: presentationOpacity,
-          strokeDasharray:
-            edge.data?.strokeStyle === 'dashed' ? '8 4' :
-            edge.data?.strokeStyle === 'dotted' ? '2 4' :
-            undefined,
-          transition: 'stroke 300ms ease-in-out, stroke-width 300ms ease-in-out',
+          opacity: presentationOpacity * playbackOpacity,
+          strokeDasharray: playbackStep?.edgeIds.includes(edge.id) && !reducedMotion ? '2 5' : edge.data?.strokeStyle === 'dashed' ? '8 4' : edge.data?.strokeStyle === 'dotted' ? '2 4' : undefined,
+          transition: reducedMotion ? 'none' : 'stroke 300ms ease-in-out, stroke-width 300ms ease-in-out, opacity 300ms ease-in-out',
         },
-        markerStart: edge.data?.lineStart === 'arrow' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } :
-                    edge.data?.lineStart === 'circle' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } : undefined,
-        markerEnd: edge.data?.lineEnd === 'arrow' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } :
-                  edge.data?.lineEnd === 'circle' ? { type: MarkerType.ArrowClosed, color: stageLineColor || strokeColor } : undefined,
-        animated: edge.data?.animated || (issue && ['critical', 'error'].includes(issue.severity)),
-        data: { ...edge.data, presentationOpacity, presentationBackground: isPresenting ? getPresentationBackground(presentationBackground?.preset ?? 'white', presentationBackground?.customColor) : undefined } as NonNullable<typeof edge.data>,
+        markerStart: edge.data?.lineStart === 'arrow' || edge.data?.lineStart === 'circle' ? { type: MarkerType.ArrowClosed, color: stageStroke } : undefined,
+        markerEnd: edge.data?.lineEnd === 'arrow' || edge.data?.lineEnd === 'circle' ? { type: MarkerType.ArrowClosed, color: stageStroke } : undefined,
       };
     });
-  }, [edges, nodes, isPresenting, presentationLayout, presentationIndex, stageLineColor]);
+  }, [edges, nodes, isPresenting, presentationLayout, presentationIndex, stageLineColor, presentationBackground, playbackStep, reducedMotion]);
 
   const styledNodes = useMemo(() => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
@@ -142,6 +134,7 @@ export const DiagramCanvas: React.FC = () => {
         parentId = parent.parentId;
       }
       const issue = validatedIssues.find((i: any) => i.affectedNodeIds.includes(node.id));
+      const presentationStyle = playbackStep ? { opacity: playbackStep.nodeIds.includes(node.id) ? 1 : 0.18, outline: playbackStep.nodeIds.includes(node.id) ? '2px solid var(--accent-primary-default)' : undefined, transition: reducedMotion ? 'none' : 'opacity 300ms ease-in-out, outline 300ms ease-in-out' } : {};
       if (issue) {
         let shadowColor = 'rgba(59, 130, 246, 0.5)';
         if (issue.severity === 'critical') shadowColor = 'rgba(239, 68, 68, 0.6)';
@@ -155,13 +148,14 @@ export const DiagramCanvas: React.FC = () => {
           style: {
             ...node.style,
             ...style,
+            ...presentationStyle,
             boxShadow: `0 0 0 3px ${shadowColor}, 0 0 20px ${shadowColor}`,
           },
         };
       }
-      return { ...node, style, data: nodeData, ...(!isPresenting && hiddenByCollapsedParent ? { hidden: true } : {}) };
+      return { ...node, style: { ...style, ...presentationStyle }, data: nodeData, ...(!isPresenting && hiddenByCollapsedParent ? { hidden: true } : {}) };
     });
-  }, [nodes, presentationLayout, isPresenting, presentationIndex, stageLineColor]);
+  }, [nodes, presentationLayout, isPresenting, presentationIndex, stageLineColor, playbackStep, reducedMotion]);
 
   const { handleCanvasClick } = useCanvasEvents();
 
@@ -305,8 +299,15 @@ export const DiagramCanvas: React.FC = () => {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onPaneClick={handlePaneClick}
-        onNodeClick={() => { if (useCanvasStore.getState().isPresenting) useCanvasStore.setState((state) => ({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) })); }}
-        onEdgeClick={() => { if (useCanvasStore.getState().isPresenting) useCanvasStore.setState((state) => ({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) })); }}
+        onNodeClick={(_event, node) => {
+          const state = useCanvasStore.getState();
+          if (state.isPresenting) useCanvasStore.setState({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) });
+          if (state.playbackStep) useCanvasStore.setState({ playbackDescription: `${node.data.title}${node.data.description ? ` — ${node.data.description}` : ''}` });
+        }}
+        onEdgeClick={() => {
+          const state = useCanvasStore.getState();
+          if (state.isPresenting) useCanvasStore.setState({ presentationIndex: Math.min((state.presentationIndex ?? 0) + 1, Math.max(0, (state.presentationLayout?.nodeOrder.length ?? 1) - 1)) });
+        }}
         onNodeContextMenu={onNodeContextMenu}
         onPaneContextMenu={onPaneContextMenu}
         onNodeDragStart={handleNodeDragStart}
@@ -314,16 +315,16 @@ export const DiagramCanvas: React.FC = () => {
         onNodeDragStop={handleNodeDragStop}
         fitView={!isPresenting}
         fitViewOptions={{ maxZoom: 1 }}
-        panOnDrag={!isPresenting && canvasMode === 'diagram' ? [1] : false}
-        selectionOnDrag={!isPresenting && canvasMode === 'diagram'}
+        panOnDrag={!isPresenting && !playbackStep && canvasMode === 'diagram' ? [1] : false}
+        selectionOnDrag={!isPresenting && !playbackStep && canvasMode === 'diagram'}
         selectionMode={SelectionMode.Partial}
         multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
-        elementsSelectable={!isPresenting && canvasMode === 'diagram'}
-        nodesConnectable={!isPresenting && canvasMode === 'diagram'}
-        nodesDraggable={!isPresenting && canvasMode === 'diagram'}
-        zoomOnScroll={!isPresenting}
-        zoomOnPinch={!isPresenting}
-        zoomOnDoubleClick={!isPresenting}
+        elementsSelectable={!isPresenting && !playbackStep && canvasMode === 'diagram'}
+        nodesConnectable={!isPresenting && !playbackStep && canvasMode === 'diagram'}
+        nodesDraggable={!isPresenting && !playbackStep && canvasMode === 'diagram'}
+        zoomOnScroll={!isPresenting && !playbackStep}
+        zoomOnPinch={!isPresenting && !playbackStep}
+        zoomOnDoubleClick={!isPresenting && !playbackStep}
         minZoom={0.1}
         maxZoom={4}
         snapToGrid={isGridEnabled && gridStyle === 'lines'}

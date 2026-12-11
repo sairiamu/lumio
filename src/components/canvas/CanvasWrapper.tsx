@@ -6,6 +6,7 @@ import { AlignmentGuides } from './AlignmentGuides';
 import { NodeSearch } from './NodeSearch';
 import { ExportModal } from '../modals/ExportModal';
 import { ArchitectureValidationPanel } from '../panels/ArchitectureValidationPanel';
+import { FlowPlayback } from '../presentation/FlowPlayback';
 import { useCanvasStore } from '../../store/canvasStore';
 import { FlowPresentation, getPresentationBackground } from '../presentation/FlowPresentation';
 import '../presentation/presentation.css';
@@ -28,6 +29,7 @@ export const CanvasWrapper: React.FC = () => {
       {!isPresenting && <NodeSearch />}
 
       {!isPresenting && <CanvasControls />}
+      <FlowPlayback />
 
       {!isPresenting && <ArchitectureValidationPanel />}
 

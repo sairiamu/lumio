@@ -1,6 +1,7 @@
 import { Edge, Node } from '@xyflow/react';
-import { EdgeData, EdgePathType, NodeData, PresentationLayout, ProjectMetadata, ShapeStyle, Stroke } from '../../types';
+import { EdgeData, EdgePathType, NodeData, PresentationLayout, PresentationStep, ProjectMetadata, ShapeStyle, Stroke } from '../../types';
 import { CloudExtension, SimulationConfig } from '../architecture/types';
+export type { PresentationStep } from '../../types';
 
 export interface ProjectManifest {
   format: 'lumio-project';
@@ -23,8 +24,10 @@ export interface ProjectDesign {
   connections: Edge<EdgeData>[];
   cloudExtensions?: Record<string, CloudExtension>;
   simulationConfig?: SimulationConfig;
+  presentation?: { schemaVersion: '1.0'; steps: PresentationStep[] };
   [key: string]: unknown;
 }
+
 
 export interface NodeLayout {
   position: { x: number; y: number };
@@ -66,6 +69,7 @@ export interface ProjectModel extends ProjectDesign {
   gridStyle: 'lines' | 'plain';
   defaultPathType: EdgePathType;
   presentationLayout?: PresentationLayout;
+  presentation?: { schemaVersion: '1.0'; steps: PresentationStep[] };
 }
 
 export interface StackSpec {

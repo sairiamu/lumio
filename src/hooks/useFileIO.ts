@@ -36,7 +36,7 @@ export const useFileIO = () => {
     useCanvasStore.getState().setShapeStyle(model.shapeStyle);
     useCanvasStore.getState().setGridStyle(model.gridStyle, false);
     useCanvasStore.getState().setProjectMetadata(model.metadata ?? {});
-    useCanvasStore.setState({ presentationLayout: model.presentationLayout ?? { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' } }, isPresenting: false, presentationIndex: 0 });
+    useCanvasStore.setState({ presentationLayout: model.presentationLayout ?? { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' } }, isPresenting: false, presentationIndex: 0, presentation: model.presentation ?? { schemaVersion: '1.0', steps: [] }, playbackStep: null, playbackDescription: '' });
     useCanvasStore.getState().setProjectName(opened.manifest.name);
     useCanvasStore.getState().setProjectPath(path);
     useCanvasStore.getState().setIsDirty(false);

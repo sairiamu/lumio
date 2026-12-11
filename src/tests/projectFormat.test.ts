@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_TEMPLATES } from '../data/templates';
-import { parseDesign, parseLayout, parseManifest, parseLegacyDesign, parseStackSpec, serialize, splitModel, joinModel, createManifest, migrateLegacyProject } from '../domains/project';
+import { parseDesign, parseLayout, parseManifest, parseLegacyDesign, parseStackSpec, serialize, splitModel, joinModel, createManifest, migrateLegacyProject, liveStepReferences, suggestPresentationOrder } from '../domains/project';
 import { Node } from '@xyflow/react';
 import { NodeData } from '../types';
 
@@ -19,6 +19,29 @@ describe('Lumio project folder domain format', () => {
     const { design } = splitModel({ nodes: [], edges: [], simulationConfig: { enabled: true, trafficLoadRPS: 42 }, cloudExtensions: { n: { provider: 'aws' } } } as never);
     expect(design.simulationConfig?.trafficLoadRPS).toBe(42);
     expect(design.cloudExtensions?.n.provider).toBe('aws');
+  });
+
+  it('stores presentation in versioned design data and opens older projects without it', () => {
+    const presentation = { schemaVersion: '1.0' as const, steps: [{ id: 's1', nodeIds: ['api'], edgeIds: [], title: 'Request', durationSeconds: 5 }] };
+    const docs = splitModel({ nodes: [{ id: 'api', type: 'rect', position: { x: 0, y: 0 }, data: { title: 'API', description: '', parameters: [] } }], edges: [], presentation } as never);
+    expect(docs.design.presentation).toEqual(presentation);
+    expect(joinModel(docs.design, docs.layout).model.presentation).toEqual(presentation);
+    expect(joinModel({ ...docs.design, presentation: undefined }, docs.layout).model.presentation).toBeUndefined();
+    expect(parseDesign({ ...docs.design, presentation }).ok).toBe(true);
+  });
+
+  it('suggests a deterministic direction order and retains cyclic steps', () => {
+    const steps = ['c', 'a', 'b'].map((nodeId) => ({ id: nodeId, nodeIds: [nodeId], edgeIds: [], title: nodeId, durationSeconds: 5 }));
+    const edges = [{ id: 'ab', source: 'a', target: 'b' }, { id: 'bc', source: 'b', target: 'c' }];
+    expect(suggestPresentationOrder(steps, edges).map((step) => step.id)).toEqual(['a', 'b', 'c']);
+    expect(suggestPresentationOrder(steps, [...edges, { id: 'ca', source: 'c', target: 'a' }]).map((step) => step.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('filters deleted references for display without changing saved references', () => {
+    const step = { id: 's', nodeIds: ['kept', 'deleted'], edgeIds: ['lost-edge'], title: 'Step', durationSeconds: 4 };
+    expect(liveStepReferences(step, new Set(['kept']), new Set())).toMatchObject({ nodeIds: ['kept'], edgeIds: [] });
+    expect(step.nodeIds).toEqual(['kept', 'deleted']);
+    expect(step.edgeIds).toEqual(['lost-edge']);
   });
 
   it('keeps visual edits confined to layout and serializes deterministically', () => {

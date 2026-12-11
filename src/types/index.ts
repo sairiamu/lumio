@@ -126,10 +126,22 @@ export interface PresentationLayout {
   backgroundDesignVisibility?: number;
 }
 
+export interface PresentationStep {
+  id: string;
+  nodeIds: string[];
+  edgeIds: string[];
+  title: string;
+  note?: string;
+  durationSeconds: number;
+}
+
 export interface CanvasState {
   presentationLayout?: PresentationLayout;
   isPresenting?: boolean;
   presentationIndex?: number;
+  presentation?: { schemaVersion: '1.0'; steps: PresentationStep[] };
+  playbackStep?: PresentationStep | null;
+  playbackDescription?: string;
   nodes: Node<NodeData>[];
   edges: Edge<EdgeData>[];
   selectedNodeIds: string[];
