@@ -66,6 +66,8 @@ export const DiagramCanvas: React.FC = () => {
     canvasMode, setSelectedNodeIds, isGridEnabled, gridStyle, pushHistory,
     setAlignmentGuides, currentTool, isMinimapOpen,
   } = useDiagramCanvasState();
+  const playbackStep = useCanvasStore((state) => state.playbackStep);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const [isMoving, setIsMoving] = useState(false);
   const isLiteMode = nodes.length > 250 || isMoving;
@@ -88,6 +90,8 @@ export const DiagramCanvas: React.FC = () => {
       const targetGroup = collapsedAncestorId(nodes, edge.target);
       return {
         ...edge,
+        data: playbackStep ? { ...edge.data, animationType: playbackStep.edgeIds.includes(edge.id) && !reducedMotion ? 'flow' : 'none', animationSpeed: 'normal' } as NonNullable<typeof edge.data> : edge.data,
+        animated: playbackStep ? false : edge.data?.animated || (issue && ['critical', 'error'].includes(issue.severity)),
         source: sourceGroup || edge.source,
         target: targetGroup || edge.target,
         sourceHandle: sourceGroup ? undefined : edge.sourceHandle,
@@ -97,21 +101,17 @@ export const DiagramCanvas: React.FC = () => {
         style: {
           stroke: strokeColor,
           strokeWidth: issue ? (edge.data?.strokeWidth || 2) + 1 : (edge.data?.strokeWidth || 2),
-          strokeDasharray:
-            edge.data?.strokeStyle === 'dashed' ? '8 4' :
-            edge.data?.strokeStyle === 'dotted' ? '2 4' :
-            undefined,
-          opacity: 1,
-          transition: 'stroke 300ms ease-in-out, stroke-width 300ms ease-in-out',
+          opacity: !playbackStep || playbackStep.edgeIds.includes(edge.id) ? 1 : 0.12,
+          strokeDasharray: playbackStep?.edgeIds.includes(edge.id) && !reducedMotion ? '2 5' : (edge.data?.strokeStyle === 'dashed' ? '8 4' : edge.data?.strokeStyle === 'dotted' ? '2 4' : undefined),
+          transition: reducedMotion ? 'none' : 'stroke 300ms ease-in-out, stroke-width 300ms ease-in-out, opacity 300ms ease-in-out',
         },
         markerStart: edge.data?.lineStart === 'arrow' ? { type: MarkerType.ArrowClosed, color: strokeColor } :
                     edge.data?.lineStart === 'circle' ? { type: MarkerType.ArrowClosed, color: strokeColor } : undefined,
         markerEnd: edge.data?.lineEnd === 'arrow' ? { type: MarkerType.ArrowClosed, color: strokeColor } :
                   edge.data?.lineEnd === 'circle' ? { type: MarkerType.ArrowClosed, color: strokeColor } : undefined,
-        animated: edge.data?.animated || (issue && ['critical', 'error'].includes(issue.severity)),
       };
     });
-  }, [edges, nodes]);
+  }, [edges, nodes, playbackStep, reducedMotion]);
 
   const styledNodes = useMemo(() => {
     const { activeValidationResult, isArchitectureValidationModalOpen } = useUiStore.getState();
@@ -127,6 +127,7 @@ export const DiagramCanvas: React.FC = () => {
         parentId = parent.parentId;
       }
       const issue = validatedIssues.find((i: any) => i.affectedNodeIds.includes(node.id));
+      const presentationStyle = playbackStep ? { opacity: playbackStep.nodeIds.includes(node.id) ? 1 : 0.18, outline: playbackStep.nodeIds.includes(node.id) ? '2px solid var(--accent-primary-default)' : undefined, transition: reducedMotion ? 'none' : 'opacity 300ms ease-in-out, outline 300ms ease-in-out' } : {};
       if (issue) {
         let shadowColor = 'rgba(59, 130, 246, 0.5)';
         if (issue.severity === 'critical') shadowColor = 'rgba(239, 68, 68, 0.6)';
@@ -138,13 +139,14 @@ export const DiagramCanvas: React.FC = () => {
           ...(hiddenByCollapsedParent ? { hidden: true } : {}),
           style: {
             ...node.style,
+            ...presentationStyle,
             boxShadow: `0 0 0 3px ${shadowColor}, 0 0 20px ${shadowColor}`,
           },
         };
       }
-      return hiddenByCollapsedParent ? { ...node, hidden: true } : node;
+      return { ...node, ...(hiddenByCollapsedParent ? { hidden: true } : {}), ...(playbackStep ? { style: { ...node.style, ...presentationStyle } } : {}) };
     });
-  }, [nodes]);
+  }, [nodes, playbackStep, reducedMotion]);
 
   const { handleCanvasClick } = useCanvasEvents();
 
@@ -288,21 +290,22 @@ export const DiagramCanvas: React.FC = () => {
         edgeTypes={edgeTypes}
         onPaneClick={handlePaneClick}
         onNodeContextMenu={onNodeContextMenu}
+        onNodeClick={(_event, node) => { if (useCanvasStore.getState().playbackStep) useCanvasStore.setState({ playbackDescription: `${node.data.title}${node.data.description ? ` — ${node.data.description}` : ''}` }); }}
         onPaneContextMenu={onPaneContextMenu}
         onNodeDragStart={handleNodeDragStart}
         onNodeDrag={handleNodeDrag}
         onNodeDragStop={handleNodeDragStop}
         fitView
         fitViewOptions={{ maxZoom: 1 }}
-        panOnDrag={canvasMode === 'diagram' ? [1] : false}
+        panOnDrag={playbackStep ? false : canvasMode === 'diagram' ? [1] : false}
         selectionOnDrag={canvasMode === 'diagram'}
         selectionMode={SelectionMode.Partial}
         multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
-        elementsSelectable={canvasMode === 'diagram'}
-        nodesConnectable={canvasMode === 'diagram'}
-        nodesDraggable={canvasMode === 'diagram'}
-        zoomOnScroll={true}
-        zoomOnPinch={true}
+        elementsSelectable={canvasMode === 'diagram' && !playbackStep}
+        nodesConnectable={canvasMode === 'diagram' && !playbackStep}
+        nodesDraggable={canvasMode === 'diagram' && !playbackStep}
+        zoomOnScroll={!playbackStep}
+        zoomOnPinch={!playbackStep}
         minZoom={0.1}
         maxZoom={4}
         snapToGrid={isGridEnabled && gridStyle === 'lines'}

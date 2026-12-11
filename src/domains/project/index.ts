@@ -28,9 +28,9 @@ export function splitModel(canvasState: Partial<CanvasState> & { nodes: Node<Nod
     const designData = omit(data as Record<string, unknown>, edgeLayoutData);
     return { ...omit(fields as Record<string, unknown>, new Set([...volatileEdge, ...edgeLayoutData])), ...(edge.data !== undefined || Object.keys(designData).length ? { data: designData } : {}) } as Edge<EdgeData>;
   });
-  const { nodes: _nodes, edges: _edges, components: _components, connections: _connections, schemaVersion: _schemaVersion, metadata: modelMetadata, freehandStrokes = [], shapeStyle, gridStyle = 'lines', defaultPathType = 'bezier', projectMetadata, selectedNodeIds: _sn, selectedEdgeIds: _se, canvasMode: _mode, penColor: _pc, penWidth: _pw, isGridEnabled: _grid, preferredDefaultPathType: _pdt, zoomLevel: _zoom, trackedNodeId: _tracked, projectName: _name, projectPath: _path, isDirty: _dirty, alignmentGuides: _guides, searchQuery: _query, searchResults: _results, expandedNodeId: _expanded, animationsEnabled: _animations, pulsingNodeId: _pulse, ...stateExtras } = canvasState;
-  const { cloudExtensions, simulationConfig, ...designExtras } = stateExtras as Record<string, unknown>;
-  const design: ProjectDesign = { ...designExtras, schemaVersion: '3.0', metadata: projectMetadata ?? modelMetadata ?? {}, components, connections, ...(cloudExtensions !== undefined ? { cloudExtensions: cloudExtensions as ProjectDesign['cloudExtensions'] } : {}), ...(simulationConfig !== undefined ? { simulationConfig: simulationConfig as ProjectDesign['simulationConfig'] } : {}) };
+  const { nodes: _nodes, edges: _edges, components: _components, connections: _connections, schemaVersion: _schemaVersion, metadata: modelMetadata, freehandStrokes = [], shapeStyle, gridStyle = 'lines', defaultPathType = 'bezier', projectMetadata, selectedNodeIds: _sn, selectedEdgeIds: _se, canvasMode: _mode, penColor: _pc, penWidth: _pw, isGridEnabled: _grid, preferredDefaultPathType: _pdt, zoomLevel: _zoom, trackedNodeId: _tracked, projectName: _name, projectPath: _path, isDirty: _dirty, alignmentGuides: _guides, searchQuery: _query, searchResults: _results, expandedNodeId: _expanded, animationsEnabled: _animations, pulsingNodeId: _pulse, playbackStep: _playbackStep, playbackDescription: _playbackDescription, ...stateExtras } = canvasState;
+  const { cloudExtensions, simulationConfig, presentation, ...designExtras } = stateExtras as Record<string, unknown>;
+  const design: ProjectDesign = { ...designExtras, schemaVersion: '3.0', metadata: projectMetadata ?? modelMetadata ?? {}, components, connections, ...(cloudExtensions !== undefined ? { cloudExtensions: cloudExtensions as ProjectDesign['cloudExtensions'] } : {}), ...(simulationConfig !== undefined ? { simulationConfig: simulationConfig as ProjectDesign['simulationConfig'] } : {}), ...(presentation !== undefined ? { presentation: presentation as ProjectDesign['presentation'] } : {}) };
   const layout = { schemaVersion: '1.0' as const, nodes, edges, freehandStrokes, shapeStyle: shapeStyle ?? { fill: 'var(--surface-raised)', stroke: 'var(--border-control)', strokeWidth: 2, fontSize: 13, fontFamily: 'JetBrains Mono', opacity: 1 }, gridStyle, defaultPathType } as ProjectLayout;
   return { design, layout };
 }
@@ -75,6 +75,7 @@ export function createManifest(input: Partial<ProjectManifest> & { name: string;
 }
 
 export { parseManifest, parseDesign, parseLayout, parseStackSpec };
+export { liveStepReferences, suggestPresentationOrder } from './presentation';
 
 /** Converts legacy architecture documents through the one canonical migration path. */
 export function parseLegacyDesign(input: unknown): ParseResult<ProjectDesign> {

@@ -36,6 +36,7 @@ export const useFileIO = () => {
     useCanvasStore.getState().setShapeStyle(model.shapeStyle);
     useCanvasStore.getState().setGridStyle(model.gridStyle, false);
     useCanvasStore.getState().setProjectMetadata(model.metadata ?? {});
+    useCanvasStore.setState({ presentation: model.presentation ?? { schemaVersion: '1.0', steps: [] } });
     useCanvasStore.getState().setProjectName(opened.manifest.name);
     useCanvasStore.getState().setProjectPath(path);
     useCanvasStore.getState().setIsDirty(false);

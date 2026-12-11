@@ -42,6 +42,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onProjectSelected }) => {
   useEffect(() => { void fetchProjects(); }, [fetchProjects]);
 
   const handleNewProject = () => {
+    useCanvasStore.setState({ presentation: { schemaVersion: '1.0', steps: [] }, playbackStep: null, playbackDescription: '' });
     setProjectName('Untitled Project'); setNodes([]); setEdges([]); setFreehandStrokes([]); setProjectPath(null); setIsDirty(false); setTemplateModalOpen(true); onProjectSelected();
   };
   const handleOpenProject = async (path: string) => { if (await loadProject(path)) onProjectSelected(); };

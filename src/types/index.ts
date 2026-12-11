@@ -117,7 +117,19 @@ export interface ProjectMetadata {
   [key: string]: unknown;
 }
 
+export interface PresentationStep {
+  id: string;
+  nodeIds: string[];
+  edgeIds: string[];
+  title: string;
+  note?: string;
+  durationSeconds: number;
+}
+
 export interface CanvasState {
+  presentation?: { schemaVersion: '1.0'; steps: PresentationStep[] };
+  playbackStep?: PresentationStep | null;
+  playbackDescription?: string;
   nodes: Node<NodeData>[];
   edges: Edge<EdgeData>[];
   selectedNodeIds: string[];

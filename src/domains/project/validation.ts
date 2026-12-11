@@ -37,6 +37,7 @@ export function parseDesign(input: unknown): ParseResult<ProjectDesign> {
     if (!isArray(v.components)) e.push(issue('components', 'Expected an array'));
     if (!isArray(v.connections)) e.push(issue('connections', 'Expected an array'));
     if (!object(v.metadata)) e.push(issue('metadata', 'Expected an object'));
+    if (v.presentation !== undefined && (!object(v.presentation) || v.presentation.schemaVersion !== '1.0' || !isArray(v.presentation.steps))) e.push(issue('presentation', 'Expected presentation schema 1.0 with steps'));
     if (isArray(v.components)) v.components.forEach((n, i) => { if (!object(n) || typeof n.id !== 'string' || !object(n.data)) e.push(issue(`components.${i}`, 'Expected a component with id and data')); });
     if (isArray(v.connections)) v.connections.forEach((n, i) => { if (!object(n) || typeof n.id !== 'string' || typeof n.source !== 'string' || typeof n.target !== 'string') e.push(issue(`connections.${i}`, 'Expected a connection with id, source, and target')); });
     return e;

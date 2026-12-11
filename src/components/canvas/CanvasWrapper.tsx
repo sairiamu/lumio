@@ -6,6 +6,7 @@ import { AlignmentGuides } from './AlignmentGuides';
 import { NodeSearch } from './NodeSearch';
 import { ExportModal } from '../modals/ExportModal';
 import { ArchitectureValidationPanel } from '../panels/ArchitectureValidationPanel';
+import { FlowPlayback } from '../presentation/FlowPlayback';
 import { useCanvasStore } from '../../store/canvasStore';
 
 export const CanvasWrapper: React.FC = () => {
@@ -26,6 +27,7 @@ export const CanvasWrapper: React.FC = () => {
       <CanvasControls />
 
       <ArchitectureValidationPanel />
+      <FlowPlayback />
 
       <ExportModal />
     </div>

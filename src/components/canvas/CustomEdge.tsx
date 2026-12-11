@@ -99,6 +99,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
   const animationType = isPulsing ? 'signal' : (edgeData?.animationType || 'none');
   const animationSpeed = edgeData?.animationSpeed || 'normal';
   const animationColor = isPulsing ? 'var(--accent-primary-default)' : (edgeData?.animationColor || strokeColor);
+  const isPlaybackFlow = useCanvasStore((state) => Boolean(state.playbackStep?.edgeIds.includes(id)));
 
   const speedMs = animationSpeed === 'slow' ? 2000 : animationSpeed === 'fast' ? 400 : 1000;
 
@@ -170,6 +171,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
       />
       {animationType === 'flow' && (
         <>
+          {isPlaybackFlow ? <circle r="4" fill={animationColor}><animateMotion dur={`${speedMs}ms`} repeatCount="indefinite" path={edgePath} style={{ animationPlayState: 'var(--animation-state, running)' } as any} /></circle> : <>
           <circle r="4" fill={animationColor}>
             <animateMotion
               dur={`${speedMs}ms`}
@@ -196,6 +198,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
               style={{ animationPlayState: 'var(--animation-state, running)' } as any}
             />
           </circle>
+          </>}
         </>
       )}
       {animationType === 'signal' && (

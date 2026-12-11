@@ -72,6 +72,15 @@ describe('projectStorage', () => {
     expect(persisted.futureDesignField).toEqual({ retained: true });
   });
 
+  it('saves and reopens the Flow playback timeline in design.json', async () => {
+    const fs = new MemoryFs(); const storage = createProjectStorage(fs);
+    const docs = { ...initial(), design: { ...initial().design, presentation: { schemaVersion: '1.0' as const, steps: [{ id: 'one', nodeIds: ['api', 'deleted'], edgeIds: [], title: 'Ingress', note: 'Start here', durationSeconds: 8 }] } } };
+    const path = await storage.createProject('/work', 'Flow', docs);
+    const opened = await storage.openProject(path);
+    expect(opened.model.presentation?.steps[0]).toMatchObject({ id: 'one', nodeIds: ['api', 'deleted'], title: 'Ingress' });
+    expect(JSON.parse(await fs.readTextFile(`${path}/design.json`)).presentation.schemaVersion).toBe('1.0');
+  });
+
   it('writes only changed documents and reports external design/layout changes as conflicts', async () => {
     const fs = new MemoryFs();
     const storage = createProjectStorage(fs);
@@ -119,7 +128,9 @@ describe('projectStorage', () => {
   it('duplicates unknown files while assigning a fresh project id', async () => {
     const fs = new MemoryFs();
     const storage = createProjectStorage(fs);
-    const source = await storage.createProject('/work', 'Source', initial());
+    const sourceDocs = initial();
+    sourceDocs.design.presentation = { schemaVersion: '1.0', steps: [{ id: 'flow-1', nodeIds: ['api'], edgeIds: [], title: 'Ingress', durationSeconds: 5 }] };
+    const source = await storage.createProject('/work', 'Source', sourceDocs);
     fs.files.set(`${source}/README.txt`, 'keep me');
     fs.dirs.add(`${source}/assets`);
     fs.files.set(`${source}/assets/image.bin`, 'bytes');
@@ -129,6 +140,7 @@ describe('projectStorage', () => {
     expect(duplicateManifest.projectId).not.toBe(sourceId);
     expect(fs.files.get(`${duplicate}/README.txt`)).toBe('keep me');
     expect(fs.files.get(`${duplicate}/assets/image.bin`)).toBe('bytes');
+    expect(JSON.parse(await fs.readTextFile(`${duplicate}/design.json`)).presentation.steps[0].title).toBe('Ingress');
     expect(fs.files.get(`${source}/README.txt`)).toBe('keep me');
   });
 

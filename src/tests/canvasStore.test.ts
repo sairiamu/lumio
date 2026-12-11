@@ -121,6 +121,17 @@ describe('canvas placement actions', () => {
     expect(useCanvasStore.getState().isGridEnabled).toBe(false);
   });
 
+  it('undoes and redoes timeline edits and marks them unsaved', () => {
+    const step = { id: 's1', nodeIds: ['n1'], edgeIds: [], title: 'Request', durationSeconds: 5 };
+    useCanvasStore.getState().setPresentation({ schemaVersion: '1.0', steps: [step] });
+    expect(useCanvasStore.getState().isDirty).toBe(true);
+    expect(useCanvasStore.getState().presentation?.steps).toEqual([step]);
+    useCanvasStore.getState().undo();
+    expect(useCanvasStore.getState().presentation?.steps).toEqual([]);
+    useCanvasStore.getState().redo();
+    expect(useCanvasStore.getState().presentation?.steps).toEqual([step]);
+  });
+
   it('toggling a modal does not re-render the diagram canvas subscription', async () => {
     const container = document.createElement('div');
     const root = createRoot(container);

@@ -422,7 +422,7 @@ const HelpModal: React.FC = () => {
                 {[
                   "Use Ctrl+P to open the Command Palette — fastest way to do anything",
                   "Ctrl+G groups selected nodes — great for organising complex sketches",
-                  "F11 enters Presentation Mode — clean fullscreen for meetings",
+                  "Use Flow playback to guide an audience through your system design",
                   "Right-click empty canvas → Apply Template to start from a preset",
                   "Use Track Relations to trace data flow through your architecture",
                   "Auto Layout (toolbar button) instantly tidies a messy sketch",

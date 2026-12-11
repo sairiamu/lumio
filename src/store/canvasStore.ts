@@ -43,9 +43,11 @@ interface HistorySnapshot {
   gridStyle: 'lines' | 'plain';
   isGridEnabled: boolean;
   defaultPathType: EdgePathType;
+  presentation?: CanvasState['presentation'];
 }
 
 interface CanvasStore extends CanvasState {
+  setPresentation: (presentation: NonNullable<CanvasState['presentation']>) => void;
   recentProjects: string[];
   addRecentProject: (path: string) => void;
   setNodes: (nodes: Node<NodeData>[]) => void;
@@ -159,6 +161,7 @@ export const useCanvasStore = create<CanvasStore>()(
       },
       nodes: [],
       edges: [],
+      presentation: { schemaVersion: '1.0', steps: [] },
       selectedNodeIds: [],
       selectedEdgeIds: [],
       canvasMode: 'diagram',
@@ -234,6 +237,7 @@ export const useCanvasStore = create<CanvasStore>()(
       },
 
       setProjectName: (projectName) => set({ projectName }),
+      setPresentation: (presentation) => { get().pushHistory(); set({ presentation, isDirty: true }); },
       setProjectPath: (projectPath) => set({ projectPath }),
       setProjectMetadata: (metadata) => set((state) => ({
         projectMetadata: { ...state.projectMetadata, ...metadata }
@@ -259,7 +263,7 @@ export const useCanvasStore = create<CanvasStore>()(
       setSelectedEdgeIds: (selectedEdgeIds) => set({ selectedEdgeIds }),
 
       pushHistory: () => {
-        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, past } = get();
+        const { nodes, edges, freehandStrokes, gridStyle, isGridEnabled, defaultPathType, presentation, past } = get();
         const snapshot: HistorySnapshot = {
           nodes: JSON.parse(JSON.stringify(nodes)),
           edges: JSON.parse(JSON.stringify(edges)),
@@ -267,6 +271,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle,
           isGridEnabled,
           defaultPathType,
+          presentation: JSON.parse(JSON.stringify(presentation ?? { schemaVersion: '1.0', steps: [] })),
         };
         const newPast = [...past, snapshot].slice(-50);
         set({ past: newPast, future: [] });
@@ -284,6 +289,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle,
           isGridEnabled,
           defaultPathType,
+          presentation: get().presentation,
         };
 
         set({
@@ -293,6 +299,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle: snapshot.gridStyle,
           isGridEnabled: snapshot.isGridEnabled,
           defaultPathType: snapshot.defaultPathType,
+          presentation: snapshot.presentation,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           past: past.slice(0, past.length - 1),
@@ -313,6 +320,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle,
           isGridEnabled,
           defaultPathType,
+          presentation: get().presentation,
         };
 
         set({
@@ -322,6 +330,7 @@ export const useCanvasStore = create<CanvasStore>()(
           gridStyle: snapshot.gridStyle,
           isGridEnabled: snapshot.isGridEnabled,
           defaultPathType: snapshot.defaultPathType,
+          presentation: snapshot.presentation,
           selectedNodeIds: snapshot.nodes.filter((node) => node.selected).map((node) => node.id),
           isPanelOpen: snapshot.nodes.some((node) => node.selected),
           future: future.slice(0, future.length - 1),
