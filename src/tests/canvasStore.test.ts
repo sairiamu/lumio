@@ -52,6 +52,21 @@ describe('canvas placement actions', () => {
     expect(node?.data.semantic).toEqual({ category: 'storage', metadata: { technology: 'postgresql' } });
   });
 
+  it.each(['rounded-rectangle', 'triangle', 'hexagon', 'cylinder', 'parallelogram', 'actor'])('places the %s basic shape with a centered label and resize dimensions', (shape) => {
+    useUiStore.setState({ currentTool: 'select', pendingNodeType: shape, pendingNodeTitle: shape, pendingNodeSemantic: null, pendingCatalogItemId: null });
+    useCanvasStore.getState().setCurrentTool('basic-shape');
+    const center = { x: 300, y: 220 };
+    const id = useCanvasStore.getState().placeNodeAt(center);
+    const node = useCanvasStore.getState().nodes.find((candidate) => candidate.id === id);
+
+    expect(node?.type).toBe('basic-shape');
+    expect(node?.data.shapeType).toBe(shape);
+    expect(node?.data.title).toBe(shape);
+    expect(node?.width).toBeGreaterThan(0);
+    expect(node?.height).toBeGreaterThan(0);
+    expect(node?.position).toEqual({ x: center.x - (node?.width ?? 0) / 2, y: center.y - (node?.height ?? 0) / 2 });
+  });
+
   it('places a catalog item as a universal node with its catalog icon and semantic data', () => {
     useUiStore.setState({
       currentTool: 'place', pendingCatalogItemId: 'tech_postgresql',

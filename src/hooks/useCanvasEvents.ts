@@ -9,7 +9,7 @@ export const useCanvasEvents = () => {
   const { screenToFlowPosition } = useReactFlow();
 
   const handleCanvasClick = useCallback((event: React.MouseEvent) => {
-    if (!['rect', 'circle', 'diamond', 'text', 'card', 'place'].includes(currentTool)) return;
+    if (!['rect', 'circle', 'diamond', 'text', 'card', 'place', 'basic-shape'].includes(currentTool)) return;
     const center = screenToFlowPosition({ x: event.clientX, y: event.clientY });
     placeNodeAt(center);
   }, [currentTool, placeNodeAt, screenToFlowPosition]);

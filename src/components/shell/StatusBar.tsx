@@ -23,7 +23,7 @@ export const StatusBar: React.FC = () => {
 
         <Plate>Elements {nodes.length}</Plate>
         <Plate>{projectName.replace(/\.lumio(?:\.json)?$/i, '')}</Plate>
-        {currentTool !== 'select' && <Plate>{currentTool === 'place' ? `Place ${pendingNodeTitle || 'item'}` : `${currentTool[0].toUpperCase()}${currentTool.slice(1)} tool`}</Plate>}
+        {currentTool !== 'select' && <Plate>{currentTool === 'place' || currentTool === 'basic-shape' ? `Place ${pendingNodeTitle || 'shape'}` : `${currentTool[0].toUpperCase()}${currentTool.slice(1)} tool`}</Plate>}
         <Plate>{isDirty ? 'Unsaved changes' : 'Saved'}</Plate>
       </div>
 

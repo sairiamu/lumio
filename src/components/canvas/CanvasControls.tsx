@@ -51,6 +51,8 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
   const layoutButtonRef = useRef<HTMLDivElement>(null);
 
   const displayZoom = Math.round((zoom ?? 1) * 100);
+  const controlClass = 'glass-panel h-10 w-10 shrink-0 flex items-center justify-center rounded-[var(--borderRadius-xs)] transition-colors text-text-muted hover:text-text disabled:opacity-40 disabled:cursor-not-allowed';
+  const dropdownClass = 'glass-panel h-10 flex items-center gap-2 rounded-[var(--borderRadius-xs)] px-2 text-text-muted';
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -138,12 +140,12 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
   };
 
   return (
-    <div className="absolute bottom-6 left-6 flex items-center gap-2 z-30">
-      <div className="glass-panel p-1 flex items-center gap-1">
+    <div className="absolute bottom-6 left-6 flex items-center gap-1 z-30">
+      <div className="flex items-center gap-1">
         <button
           onClick={undo}
           disabled={past.length === 0}
-          className={`p-1.5 rounded-md transition-colors ${past.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-white/10 text-text-muted hover:text-text'}`}
+          className={controlClass}
           aria-label="Undo"
         >
           <Undo2 className="w-4 h-4" />
@@ -151,27 +153,27 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
         <button
           onClick={redo}
           disabled={future.length === 0}
-          className={`p-1.5 rounded-md transition-colors ${future.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-white/10 text-text-muted hover:text-text'}`}
+          className={controlClass}
           aria-label="Redo"
         >
           <Redo2 className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="glass-panel p-1 flex items-center gap-1">
+      <div className="flex items-center gap-1">
         <button
           onClick={() => zoomOut({ duration: 200 })}
-          className="p-1.5 hover:bg-white/10 rounded-md transition-colors text-text-muted hover:text-text"
+          className={controlClass}
           aria-label="Zoom out"
         >
           <Minus className="w-4 h-4" />
         </button>
-        <div className="w-10 text-center text-[11px] font-mono font-medium text-text">
+        <div className="h-10 min-w-10 flex items-center justify-center text-[11px] font-mono font-medium text-text">
           {displayZoom}%
         </div>
         <button
           onClick={() => zoomIn({ duration: 200 })}
-          className="p-1.5 hover:bg-white/10 rounded-md transition-colors text-text-muted hover:text-text"
+          className={controlClass}
           aria-label="Zoom in"
         >
           <Plus className="w-4 h-4" />
@@ -182,7 +184,7 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
         <button
           onClick={() => setShowLayoutOptions((visible) => !visible)}
           onContextMenu={handleLayoutContextMenu}
-          className="glass-panel p-2.5 text-text-muted hover:text-text"
+          className={controlClass}
           aria-label="Smart layout options"
           title="Smart layout"
         >
@@ -208,7 +210,7 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
         <button
           onClick={toggleGrid}
           onContextMenu={handleGridContextMenu}
-          className={`glass-panel p-2.5 transition-all ${isGridEnabled ? 'text-accent shadow-lg' : 'text-text-muted'}`}
+          className={`${controlClass} ${isGridEnabled ? 'text-accent shadow-[var(--elevation-1)]' : ''}`}
           aria-label="Toggle grid"
           title="Right-click for grid styles"
         >
@@ -239,13 +241,13 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
         )}
       </div>
 
-      <label className="glass-panel flex items-center gap-1.5 px-2 py-1.5 text-text-muted" title="Default line type for new connections">
+      <label className={dropdownClass} title="Default line type for new connections">
         <Spline className="w-4 h-4 shrink-0" />
         <select
           aria-label="Default connection line type"
           value={defaultPathType === 'default' ? 'bezier' : defaultPathType}
           onChange={(event) => setDefaultPathType(event.target.value as import('../../types').EdgePathType)}
-          className="max-w-28 bg-transparent text-[10px] text-[var(--text-primary)] outline-none"
+          className="max-w-28 h-full bg-transparent text-[10px] text-[var(--text-primary)] outline-none"
         >
           <option value="bezier">Curved</option>
           <option value="smoothstep">Rounded step</option>
@@ -256,7 +258,7 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
 
       <button
         onClick={handleFitView}
-        className="glass-panel p-2.5 text-text-muted hover:text-text"
+        className={controlClass}
         aria-label="Fit view"
       >
         <Maximize className="w-4 h-4" />
@@ -264,7 +266,7 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
 
       <button
         onClick={toggleMinimap}
-        className={`glass-panel p-2.5 transition-all ${isMinimapOpen ? 'bg-accent text-white shadow-lg border-accent' : 'text-text-muted hover:text-text'}`}
+        className={`${controlClass} ${isMinimapOpen ? 'bg-[var(--accent-primary-default)] text-[var(--text-on-accent)]' : ''}`}
         title="Toggle Minimap"
         aria-label="Toggle Minimap"
       >
@@ -273,7 +275,7 @@ export const CanvasControls: React.FC<CanvasControlsProps> = () => {
 
       <button
         onClick={toggleAnimations}
-        className={`glass-panel p-2.5 transition-all ${animationsEnabled ? 'text-accent shadow-lg ring-1 ring-accent/20' : 'text-text-muted hover:text-text'}`}
+        className={`${controlClass} ${animationsEnabled ? 'text-accent shadow-[var(--elevation-1)] ring-1 ring-accent/20' : ''}`}
         title="Toggle Animations"
         aria-label="Toggle Animations"
       >

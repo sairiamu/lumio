@@ -36,9 +36,10 @@ export const DiamondNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
           overflowWrap: 'break-word',
           lineHeight: 1.2,
           display: '-webkit-box',
-          WebkitLineClamp: 3,
+          WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
-          overflow: 'hidden'
+          overflow: 'hidden',
+          textOverflow: 'ellipsis'
         }} title={data.title || 'Untitled'}>
           {data.title || 'Untitled'}
         </div>

@@ -485,7 +485,7 @@ export const useCanvasStore = create<CanvasStore>()(
       setCurrentTool: (currentTool) => {
         const canvasMode = (currentTool === 'draw' || currentTool === 'eraser') ? 'freehand' : 'diagram';
         useUiStore.getState().setCurrentTool(currentTool);
-        if (currentTool !== 'place') useUiStore.setState({ pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
+        if (currentTool !== 'place' && currentTool !== 'basic-shape') useUiStore.setState({ pendingNodeType: null, pendingNodeTitle: null, pendingNodeSemantic: null, pendingCatalogItemId: null });
         set({ canvasMode });
       },
 
@@ -497,8 +497,11 @@ export const useCanvasStore = create<CanvasStore>()(
         const type = getNodeTypeForTool(tool);
         if (!type) return null;
         const isLibraryIcon = type === 'universal' && !catalogItem && Boolean(ui.pendingNodeType);
-        const width = type === 'circle' ? 96 : type === 'diamond' ? 180 : type === 'card' ? 280 : isLibraryIcon ? 120 : type === 'universal' ? 100 : type === 'text' ? 120 : 180;
-        const height = type === 'circle' ? 96 : type === 'diamond' ? 180 : type === 'card' ? 160 : isLibraryIcon ? 84 : type === 'universal' ? 100 : type === 'text' ? 32 : 100;
+        const title = catalogItem?.displayName || ui.pendingNodeTitle || 'New Node';
+        const isActor = type === 'basic-shape' && ui.pendingNodeType === 'actor';
+        const labelWidth = title.length > 26 ? 200 : title.length > 15 ? 168 : 136;
+        const width = type === 'circle' ? 96 : type === 'diamond' ? 180 : type === 'card' ? 280 : type === 'basic-shape' ? (isActor ? 120 : 160) : isLibraryIcon ? 120 : type === 'universal' ? labelWidth : type === 'text' ? 120 : 180;
+        const height = type === 'circle' ? 96 : type === 'diamond' ? 180 : type === 'card' ? 160 : type === 'basic-shape' ? (isActor ? 160 : title.length > 26 ? 120 : 104) : isLibraryIcon ? 84 : type === 'universal' ? 112 : type === 'text' ? 32 : 100;
         const id = `node_${Date.now()}_${state.nodes.length}`;
         const defaultTitles: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', diamond: 'Decision', text: 'Text', card: 'Card' };
         const data: NodeData = {
@@ -506,7 +509,7 @@ export const useCanvasStore = create<CanvasStore>()(
           description: catalogItem?.description || '',
           parameters: [], width, height,
           fill: type === 'text' ? 'transparent' : 'var(--surface-raised)',
-          ...(type === 'universal' ? { shapeType: catalogItem?.icon || ui.pendingNodeType || 'Box' } : {}),
+          ...(type === 'universal' || type === 'basic-shape' ? { shapeType: catalogItem?.icon || ui.pendingNodeType || 'Box' } : {}),
           ...(isLibraryIcon ? { showFrame: false, shapeLibraryIcon: true } : {}),
           ...(catalogItem ? { catalogId: catalogItem.id } : {}),
           semantic: catalogItem?.defaultSemantic || ui.pendingNodeSemantic || { category: 'generic', metadata: {} },

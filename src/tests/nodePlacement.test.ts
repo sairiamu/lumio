@@ -9,6 +9,7 @@ describe('tool to node type mapping', () => {
     ['text', 'text'],
     ['card', 'card'],
     ['place', 'universal'],
+    ['basic-shape', 'basic-shape'],
   ] as const)('%s maps to %s', (tool, expectedType) => {
     expect(getNodeTypeForTool(tool)).toBe(expectedType);
   });

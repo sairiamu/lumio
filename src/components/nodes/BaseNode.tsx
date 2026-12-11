@@ -166,15 +166,15 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
             </div>
           )}
           <div
-            className="font-sora font-bold tracking-tight truncate w-full px-1"
-            style={{ fontSize: `${titleSize}px`, color: labelColor }}
+            className="font-sora font-bold tracking-tight line-clamp-2 w-full px-1"
+            style={{ fontSize: `${titleSize}px`, color: labelColor, overflowWrap: 'anywhere' }}
             title={typedData.title}
           >
             {typedData.title || 'Untitled Node'}
           </div>
           {typedData.description && (
             <div
-              className="font-inter truncate w-full px-1 mt-0.5"
+              className="font-inter line-clamp-2 w-full px-1 mt-0.5"
               style={{ fontSize: `${bodySize}px`, color: labelColor }}
               title={typedData.description}
             >

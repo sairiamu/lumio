@@ -33,9 +33,10 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
       style={{
         borderColor: data.strokeColor || visuals?.accentColor || 'var(--border-subtle)',
         borderWidth: data.strokeWidth || 1.5,
+        containerType: 'inline-size',
       }}
     >
-      <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--node-label-color)' }}>
+      <div className="w-full h-full flex flex-col py-2 px-1" style={{ color: 'var(--node-label-color)' }} title={displayName}>
         {/* Technology Icon */}
         <div className="flex-none flex items-center justify-center pt-1 pb-0.5">
           <IconComponent
@@ -50,13 +51,14 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
         <div className="flex-1 flex flex-col items-center justify-center gap-0.5 overflow-hidden">
           <p
             className="m-0 text-center w-full px-2"
+            title={displayName}
             style={{
-              fontSize: 'clamp(9px, 3.5%, 12px)',
+              fontSize: 'clamp(9px, 3.5cqw, 12px)',
               fontWeight: 700,
               fontFamily: "'Sora', sans-serif",
               lineHeight: 1.1,
               wordBreak: 'break-word',
-              overflowWrap: 'break-word',
+              overflowWrap: 'anywhere',
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
@@ -66,24 +68,6 @@ export const UniversalNode: React.FC<NodeProps<Node<NodeData>>> = (props) => {
             {displayName}
           </p>
 
-          {techLabel && (
-            <p
-              title={displayName}
-              className="m-0 text-center w-full opacity-60 px-2 italic"
-              style={{
-                fontSize: '8.5px',
-                fontWeight: 500,
-                fontFamily: "'JetBrains Mono', monospace",
-                lineHeight: 1,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                textTransform: 'lowercase'
-              }}
-            >
-              {techLabel}
-            </p>
-          )}
         </div>
       </div>
 
