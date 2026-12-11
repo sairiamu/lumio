@@ -55,11 +55,12 @@ export const ShapeLibrary: React.FC = () => {
   if (!isShapeLibraryOpen) return null;
 
   const handleShapeSelect = (shape: ShapeLibraryItem) => {
-    setPendingNodeType(shape.lucideIcon);
+    const isBasicShape = shape.shapeType === 'basic-shape';
+    setPendingNodeType(isBasicShape ? shape.id : shape.lucideIcon);
     setPendingNodeTitle(shape.label);
     setPendingNodeSemantic(shape.defaultSemantic || { category: 'generic', metadata: {} });
     setPendingCatalogItemId(null);
-    setCurrentTool('place');
+    setCurrentTool(isBasicShape ? 'basic-shape' : 'place');
     setIsShapeLibraryOpen(false);
     setIsArchitectureCatalogOpen(false);
   };

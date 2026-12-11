@@ -3,7 +3,7 @@ import { NodeSemantic, EdgeSemantic } from './semantic';
 
 export type CanvasMode = 'diagram' | 'freehand';
 
-export type ToolType = 'select' | 'rect' | 'circle' | 'diamond' | 'text' | 'card' | 'draw' | 'eraser' | 'place';
+export type ToolType = 'select' | 'rect' | 'circle' | 'diamond' | 'text' | 'card' | 'draw' | 'eraser' | 'place' | 'basic-shape';
 
 export interface ShapeStyle {
   fill: string;

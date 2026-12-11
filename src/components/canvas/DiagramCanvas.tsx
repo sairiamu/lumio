@@ -20,6 +20,7 @@ import { TextNode } from '../nodes/TextNode';
 import { CardNode } from '../nodes/CardNode';
 import { GroupNode } from '../nodes/GroupNode';
 import { UniversalNode } from '../nodes/UniversalNode';
+import { BasicShapeNode } from '../nodes/BasicShapeNode';
 import { CustomEdge } from './CustomEdge';
 import ContextMenu from './ContextMenu';
 import { useCanvasEvents } from '../../hooks/useCanvasEvents';
@@ -54,6 +55,7 @@ const nodeTypes = {
   card: CardNode,
   group: GroupNode,
   universal: UniversalNode,
+  'basic-shape': BasicShapeNode,
 };
 
 const edgeTypes = { lumio: CustomEdge };
@@ -184,7 +186,7 @@ export const DiagramCanvas: React.FC = () => {
   const handlePaneClick = useCallback((e: React.MouseEvent) => {
     closeContextMenu();
     const isShapeTool = ['rect', 'circle', 'diamond', 'text', 'card'].includes(currentTool);
-    if (isShapeTool || currentTool === 'place') {
+    if (isShapeTool || currentTool === 'place' || currentTool === 'basic-shape') {
       handleCanvasClick(e);
     } else if (currentTool === 'select') {
       useCanvasStore.getState().deselectAll();
@@ -274,9 +276,9 @@ export const DiagramCanvas: React.FC = () => {
   }, [setAlignmentGuides]);
 
   return (
-    <div className={`w-full h-full relative ${['rect', 'circle', 'diamond', 'text', 'card', 'place'].includes(currentTool) ? 'cursor-crosshair' : ''}`} onClick={closeContextMenu}>
+    <div className={`w-full h-full relative ${['rect', 'circle', 'diamond', 'text', 'card', 'place', 'basic-shape'].includes(currentTool) ? 'cursor-crosshair' : ''}`} onClick={closeContextMenu}>
       <ReactFlow
-        className={['rect', 'circle', 'diamond', 'text', 'card', 'place'].includes(currentTool) ? 'diagram-placement-active' : ''}
+        className={['rect', 'circle', 'diamond', 'text', 'card', 'place', 'basic-shape'].includes(currentTool) ? 'diagram-placement-active' : ''}
         nodes={styledNodes}
         edges={styledEdges}
         onNodesChange={onNodesChange}

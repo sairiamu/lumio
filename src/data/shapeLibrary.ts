@@ -2,6 +2,19 @@ import { ShapeCategory } from '../types';
 
 export const SHAPE_LIBRARY: ShapeCategory[] = [
   {
+    id: 'basic-shapes',
+    label: 'Basic Shapes',
+    icon: 'Shapes',
+    shapes: [
+      { id: 'rounded-rectangle', label: 'Rounded Rectangle', lucideIcon: 'RectangleHorizontal', shapeType: 'basic-shape' },
+      { id: 'triangle', label: 'Triangle', lucideIcon: 'Triangle', shapeType: 'basic-shape' },
+      { id: 'hexagon', label: 'Hexagon', lucideIcon: 'Hexagon', shapeType: 'basic-shape' },
+      { id: 'cylinder', label: 'Cylinder', lucideIcon: 'Cylinder', shapeType: 'basic-shape' },
+      { id: 'parallelogram', label: 'Parallelogram', lucideIcon: 'Parallelogram', shapeType: 'basic-shape' },
+      { id: 'actor', label: 'Actor', lucideIcon: 'UserRound', shapeType: 'basic-shape' },
+    ],
+  },
+  {
     id: 'networking',
     label: 'Networking & Infrastructure',
     icon: 'Network',

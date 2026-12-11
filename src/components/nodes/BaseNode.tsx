@@ -160,15 +160,15 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         <div className="flex flex-col items-center justify-center text-center w-full h-full overflow-hidden" style={contentStyle}>
           {typedData.cardIcon && <div className="mb-1 text-[var(--accent-primary-default)]"><CatalogIcon icon={typedData.cardIcon} size={Math.max(16, Math.min(28, 20 * scale))} /></div>}
           <div
-            className="font-sora font-bold tracking-tight truncate w-full px-1"
-            style={{ fontSize: `${titleSize}px`, color: labelColor }}
+            className="font-sora font-bold tracking-tight line-clamp-2 w-full px-1"
+            style={{ fontSize: `${titleSize}px`, color: labelColor, overflowWrap: 'anywhere' }}
             title={typedData.title}
           >
             {typedData.title || 'Untitled Node'}
           </div>
           {typedData.description && (
             <div
-              className="font-inter truncate w-full px-1 mt-0.5"
+              className="font-inter line-clamp-2 w-full px-1 mt-0.5"
               style={{ fontSize: `${bodySize}px`, color: labelColor }}
               title={typedData.description}
             >

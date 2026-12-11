@@ -7,6 +7,7 @@ const NODE_TYPE_BY_TOOL: Partial<Record<ToolType, string>> = {
   text: 'text',
   card: 'card',
   place: 'universal',
+  'basic-shape': 'basic-shape',
 };
 
 export function getNodeTypeForTool(tool: ToolType): string | null {
