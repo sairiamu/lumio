@@ -51,7 +51,8 @@ export const CustomEdge: React.FC<EdgeProps> = ({
 }) => {
   const pulsingNodeId = useCanvasStore((state) => state.pulsingNodeId);
   const defaultPathType = useCanvasStore((state) => state.defaultPathType);
-  const edgeData = data as EdgeData;
+  const edgeData = data as EdgeData & { presentationOpacity?: number; presentationBackground?: string };
+  const presentationOpacity = edgeData.presentationOpacity ?? 1;
   const storedPathType = edgeData?.pathType || 'default';
   const pathType = storedPathType === 'default' ? defaultPathType : storedPathType;
 
@@ -134,10 +135,10 @@ export const CustomEdge: React.FC<EdgeProps> = ({
       )}
       <path
         d={edgePath}
-        stroke="var(--surface-canvas)"
+          stroke={edgeData.presentationBackground || 'var(--surface-canvas)'}
         strokeWidth={(strokeWidth as number) + 3}
         fill="none"
-        style={{ pointerEvents: 'none' }}
+          style={{ pointerEvents: 'none', opacity: presentationOpacity }}
       />
       {label != null && labelX != null && labelY != null && (
         <EdgeLabelRenderer>
@@ -146,9 +147,10 @@ export const CustomEdge: React.FC<EdgeProps> = ({
             style={{
               position: 'absolute',
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-              pointerEvents: 'all',
               color: 'var(--text-primary)',
               background: 'var(--surface-panel)',
+              opacity: presentationOpacity,
+              pointerEvents: 'none',
               ...labelStyle,
             }}
           >
@@ -170,7 +172,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
       />
       {animationType === 'flow' && (
         <>
-          <circle r="4" fill={animationColor}>
+          <circle r="4" fill={animationColor} opacity={presentationOpacity}>
             <animateMotion
               dur={`${speedMs}ms`}
               repeatCount="indefinite"
@@ -178,7 +180,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
               style={{ animationPlayState: 'var(--animation-state, running)' } as any}
             />
           </circle>
-          <circle r="4" fill={animationColor} opacity="0.6">
+          <circle r="4" fill={animationColor} opacity={0.6 * presentationOpacity}>
             <animateMotion
               dur={`${speedMs}ms`}
               repeatCount="indefinite"
@@ -187,7 +189,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
               style={{ animationPlayState: 'var(--animation-state, running)' } as any}
             />
           </circle>
-          <circle r="4" fill={animationColor} opacity="0.3">
+          <circle r="4" fill={animationColor} opacity={0.3 * presentationOpacity}>
             <animateMotion
               dur={`${speedMs}ms`}
               repeatCount="indefinite"
@@ -199,7 +201,7 @@ export const CustomEdge: React.FC<EdgeProps> = ({
         </>
       )}
       {animationType === 'signal' && (
-        <circle r="6" fill={animationColor || 'var(--accent-primary-default)'} filter="url(#signal-glow)">
+        <circle r="6" fill={animationColor || 'var(--accent-primary-default)'} filter="url(#signal-glow)" opacity={presentationOpacity}>
           <animateMotion
             dur={`${speedMs * 2}ms`}
             repeatCount="indefinite"

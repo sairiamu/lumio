@@ -123,6 +123,7 @@ export interface PresentationLayout {
   schemaVersion: '1.0';
   nodeOrder: string[];
   background: { preset: PresentationBackgroundPreset; customColor?: string };
+  backgroundDesignVisibility?: number;
 }
 
 export interface CanvasState {

@@ -6,5 +6,18 @@
 .flow-presentation-stage .react-flow__resize-control,
 .flow-presentation-stage .react-flow__selection,
 .flow-presentation-stage .react-flow__edgeupdater {
-  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
+.flow-presentation-stage .react-flow__node .line-clamp-2,
+.flow-presentation-stage .react-flow__node .truncate,
+.flow-presentation-stage .react-flow__node [style*="WebkitLineClamp"] {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+.flow-presentation-stage .react-flow__node { overflow: visible !important; }
+.flow-presentation-stage .react-flow__node button { display: none !important; }
+.flow-presentation-stage .react-flow__edge-label { color: var(--text-primary); }

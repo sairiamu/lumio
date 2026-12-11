@@ -33,7 +33,7 @@ describe('Lumio project folder domain format', () => {
 
   it('round-trips presentation order and background in layout and filters deleted nodes', () => {
     const nodes = ['a', 'b'].map((id) => ({ id, type: 'rect', position: { x: 0, y: 0 }, data: { title: id, description: '', parameters: [] } }));
-    const presentationLayout = { schemaVersion: '1.0' as const, nodeOrder: ['b', 'a', 'deleted'], background: { preset: 'custom' as const, customColor: '#234567' } };
+    const presentationLayout = { schemaVersion: '1.0' as const, nodeOrder: ['b', 'a', 'deleted'], background: { preset: 'custom' as const, customColor: '#234567' }, backgroundDesignVisibility: 46 };
     const documents = splitModel({ nodes, edges: [], presentationLayout } as never);
     expect(documents.design).not.toHaveProperty('presentation');
     expect(documents.layout.presentation).toEqual({ ...presentationLayout, nodeOrder: ['b', 'a'] });
@@ -56,6 +56,8 @@ describe('Lumio project folder domain format', () => {
     expect(parseManifest({ format: 'wrong' })).toMatchObject({ ok: false });
     expect(parseDesign('{')).toMatchObject({ ok: false, errors: [{ code: 'invalid_json' }] });
     expect(parseLayout({ schemaVersion: 'bad' })).toMatchObject({ ok: false });
+    const layout = { schemaVersion: '1.0', nodes: {}, edges: {}, freehandStrokes: [], shapeStyle: {}, gridStyle: 'lines', presentation: { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' }, backgroundDesignVisibility: 101 } };
+    expect(parseLayout(layout)).toMatchObject({ ok: false, errors: [{ path: 'presentation.backgroundDesignVisibility' }] });
   });
 
   it('validates stack references as node ids and preserves extra fields', () => {

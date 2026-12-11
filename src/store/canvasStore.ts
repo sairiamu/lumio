@@ -50,6 +50,7 @@ interface CanvasStore extends CanvasState {
   setPresentationOrder: (nodeOrder: string[]) => void;
   togglePresentationNodes: (nodeIds: string[]) => void;
   setPresentationBackground: (background: NonNullable<CanvasState['presentationLayout']>['background']) => void;
+  setPresentationVisibility: (visibility: number) => void;
   recentProjects: string[];
   addRecentProject: (path: string) => void;
   setNodes: (nodes: Node<NodeData>[]) => void;
@@ -256,6 +257,13 @@ export const useCanvasStore = create<CanvasStore>()(
         if (JSON.stringify(state.presentationLayout?.background) === JSON.stringify(background)) return;
         get().pushHistory();
         set({ presentationLayout: { ...(state.presentationLayout ?? { schemaVersion: '1.0', nodeOrder: [] }), background }, isDirty: true });
+      },
+      setPresentationVisibility: (visibility) => {
+        const state = get();
+        const backgroundDesignVisibility = Math.max(0, Math.min(100, Math.round(visibility)));
+        if ((state.presentationLayout?.backgroundDesignVisibility ?? 20) === backgroundDesignVisibility) return;
+        get().pushHistory();
+        set({ presentationLayout: { ...(state.presentationLayout ?? { schemaVersion: '1.0', nodeOrder: [], background: { preset: 'white' } }), backgroundDesignVisibility }, isDirty: true });
       },
       setProjectPath: (projectPath) => set({ projectPath }),
       setProjectMetadata: (metadata) => set((state) => ({

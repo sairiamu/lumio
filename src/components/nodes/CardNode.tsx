@@ -9,7 +9,7 @@ import { useTrackedRelations } from '../../hooks/useTrackedRelations';
 export const CardNode: React.FC<NodeProps> = memo((props) => {
   const { id, data, selected } = props;
   const typedData = data as NodeData;
-  const { updateNodeData, expandedNodeId, setExpandedNodeId, searchQuery, searchResults } = useCanvasStore();
+  const { updateNodeData, expandedNodeId, setExpandedNodeId, searchQuery, searchResults, isPresenting } = useCanvasStore();
   const { glowNodeIds, trackedNodeId } = useTrackedRelations();
   const [editing, setEditing] = useState<'title' | 'body' | null>(null);
   const [draft, setDraft] = useState('');
@@ -32,6 +32,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
   const appearance = resolveNodeAppearance(typedData, 'card');
 
   const beginEdit = (field: 'title' | 'body') => {
+    if (isPresenting) return;
     setDraft(field === 'title' ? typedData.title : typedData.description || '');
     setEditing(field);
   };
@@ -42,7 +43,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
   };
 
   const outline = selected || (isTracked && isOrigin) ? '2px solid var(--accent-primary-default)' : isTracked ? '2px solid var(--status-success)' : undefined;
-  return <div className="clay-shape relative flex h-full w-full flex-col overflow-hidden rounded-[var(--borderRadius-lg)]" style={{ backgroundColor: appearance.fill, border: `${typedData.strokeWidth || 1}px solid ${appearance.stroke}`, opacity: isSearchActive && !isMatch ? 0.25 : (typeof typedData.opacity === 'number' ? typedData.opacity : 1), outline, boxShadow: 'var(--elevation-2)' }}>
+  return <div className="clay-shape relative flex h-full w-full flex-col overflow-hidden rounded-[var(--borderRadius-lg)]" style={{ backgroundColor: appearance.fill, border: `${typedData.strokeWidth || 1}px solid ${appearance.stroke}`, opacity: (isSearchActive && !isMatch ? 0.25 : (typeof typedData.opacity === 'number' ? typedData.opacity : 1)) * (isPresenting ? Number(typedData.presentationOpacity ?? 1) : 1), transition: 'opacity 350ms ease', outline, boxShadow: 'var(--elevation-2)' }}>
     <Handle type="target" position={Position.Top} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
     <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
     <header className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] p-3" style={{ backgroundColor: typedData.cardHeaderColor || 'var(--accent-primary-default)', color: resolveTextColor(typedData.cardHeaderColor || 'var(--accent-primary-default)') }}>

@@ -59,6 +59,7 @@ export function parseLayout(input: unknown): ParseResult<ProjectLayout> {
         const background = v.presentation.background as Record<string, unknown>;
         if (!['white', 'light-grey', 'dark', 'brand-blue', 'custom'].includes(String(background.preset))) e.push(issue('presentation.background.preset', 'Unknown presentation background'));
         if (background.customColor !== undefined && (typeof background.customColor !== 'string' || !/^#[\da-f]{6}$/i.test(background.customColor))) e.push(issue('presentation.background.customColor', 'Expected a six-digit hex colour'));
+        if (v.presentation.backgroundDesignVisibility !== undefined && (typeof v.presentation.backgroundDesignVisibility !== 'number' || v.presentation.backgroundDesignVisibility < 0 || v.presentation.backgroundDesignVisibility > 100)) e.push(issue('presentation.backgroundDesignVisibility', 'Expected a percentage from 0 to 100'));
       }
     }
     return e;

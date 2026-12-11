@@ -9,13 +9,14 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
   const data = props.data as NodeData;
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState<string>(data.title || 'Group');
-  const { nodes, updateNodeData, toggleGroupCollapsed, selectGroupContents, searchQuery, searchResults } = useCanvasStore();
+  const { nodes, updateNodeData, toggleGroupCollapsed, selectGroupContents, searchQuery, searchResults, isPresenting } = useCanvasStore();
 
   const isSearchActive = searchQuery.length > 0;
   const isMatch = isSearchActive && searchResults.includes(id);
 
   const handleDoubleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isPresenting) return;
     setTitle(data.title || 'Group');
     setIsEditing(true);
   };
@@ -36,7 +37,8 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
       style={{
         backgroundColor: data.groupFill || 'var(--accent-primary-subtle)',
         border: isMatch ? '2px solid var(--status-success)' : `2px dashed ${data.groupStroke || 'var(--accent-primary-default)'}`,
-        opacity: typeof data.groupOpacity === 'number' ? data.groupOpacity : undefined,
+        opacity: (typeof data.groupOpacity === 'number' ? data.groupOpacity : 1) * (isPresenting ? Number(data.presentationOpacity ?? 1) : 1),
+        transition: 'opacity 350ms ease',
       }}
       onDoubleClick={handleDoubleClick}
     >

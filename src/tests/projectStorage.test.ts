@@ -92,10 +92,10 @@ describe('projectStorage', () => {
 
   it('saves and reopens presentation order and background in layout.json', async () => {
     const fs = new MemoryFs(); const storage = createProjectStorage(fs);
-    const docs = splitModel({ nodes: [{ id: 'api', type: 'rect', position: { x: 10, y: 20 }, data: { title: 'API', description: '', parameters: [] } }], edges: [], presentationLayout: { schemaVersion: '1.0', nodeOrder: ['api'], background: { preset: 'brand-blue' } } } as never);
+    const docs = splitModel({ nodes: [{ id: 'api', type: 'rect', position: { x: 10, y: 20 }, data: { title: 'API', description: '', parameters: [] } }], edges: [], presentationLayout: { schemaVersion: '1.0', nodeOrder: ['api'], background: { preset: 'brand-blue' }, backgroundDesignVisibility: 37 } } as never);
     const path = await storage.createProject('/work', 'Presented', docs);
     const diskLayout = JSON.parse(await fs.readTextFile(`${path}/layout.json`));
-    expect(diskLayout.presentation).toMatchObject({ nodeOrder: ['api'], background: { preset: 'brand-blue' } });
+    expect(diskLayout.presentation).toMatchObject({ nodeOrder: ['api'], background: { preset: 'brand-blue' }, backgroundDesignVisibility: 37 });
     expect(JSON.parse(await fs.readTextFile(`${path}/design.json`))).not.toHaveProperty('presentation');
     expect((await storage.openProject(path)).model.presentationLayout).toMatchObject(diskLayout.presentation);
   });

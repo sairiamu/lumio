@@ -27,6 +27,7 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
     setNodes,
     searchQuery,
     searchResults,
+    isPresenting,
   } = useCanvasStore();
   const editRef = useRef<HTMLDivElement>(null);
   const { glowNodeIds, trackedNodeId } = useTrackedRelations();
@@ -50,9 +51,10 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
 
   const handleDoubleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isPresenting) return;
     setIsEditing(true);
     setEditData(typedData);
-  }, [typedData]);
+  }, [typedData, isPresenting]);
 
   const handleSave = useCallback(() => {
     setIsEditing(false);
@@ -115,8 +117,8 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         border: appearance.framed ? `2px solid ${selected ? 'var(--accent-primary-default)' : appearance.stroke}` : 'none',
         outline: !appearance.framed && selected ? '1px solid var(--accent-primary-default)' : undefined,
         boxShadow: appearance.framed ? boxShadow : 'none',
-        opacity: opacity * (typeof typedData.opacity === 'number' ? typedData.opacity : 1),
-        transition: 'box-shadow 200s ease, border-color 200s ease, opacity 200s ease',
+        opacity: opacity * (typeof typedData.opacity === 'number' ? typedData.opacity : 1) * (isPresenting ? Number(typedData.presentationOpacity ?? 1) : 1),
+        transition: 'box-shadow 200ms ease, border-color 200ms ease, opacity 350ms ease',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
