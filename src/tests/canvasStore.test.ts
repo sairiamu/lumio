@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { useCanvasStore } from '../store/canvasStore';
 import { useUiStore } from '../store/uiStore';
 import { useDiagramCanvasState } from '../components/canvas/useDiagramCanvasState';
+import { splitModel } from '../domains/project';
 
 describe('canvas placement actions', () => {
   beforeEach(() => {
@@ -119,6 +120,19 @@ describe('canvas placement actions', () => {
     useCanvasStore.getState().redo();
     expect(useCanvasStore.getState().gridStyle).toBe('plain');
     expect(useCanvasStore.getState().isGridEnabled).toBe(false);
+  });
+
+  it('keeps grid toggle state in the saved grid style', () => {
+    useCanvasStore.setState({ isDirty: false });
+    useCanvasStore.getState().toggleGrid();
+    expect(useCanvasStore.getState().isGridEnabled).toBe(false);
+    expect(useCanvasStore.getState().gridStyle).toBe('plain');
+    expect(useCanvasStore.getState().isDirty).toBe(true);
+    expect(splitModel({ nodes: [], edges: [], gridStyle: useCanvasStore.getState().gridStyle }).layout.gridStyle).toBe('plain');
+    useCanvasStore.getState().toggleGrid();
+    expect(useCanvasStore.getState().isGridEnabled).toBe(true);
+    expect(useCanvasStore.getState().gridStyle).toBe('lines');
+    expect(splitModel({ nodes: [], edges: [], gridStyle: useCanvasStore.getState().gridStyle }).layout.gridStyle).toBe('lines');
   });
 
   it('adds selected nodes in order, toggles them out, and includes order edits in undo', () => {

@@ -30,9 +30,9 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
     isPresenting,
   } = useCanvasStore();
   const editRef = useRef<HTMLDivElement>(null);
-  const { glowNodeIds, trackedNodeId } = useTrackedRelations();
+  const { trackedNodeIds, trackedNodeId } = useTrackedRelations();
 
-  const isTracked = glowNodeIds.includes(id);
+  const isTracked = trackedNodeIds.includes(id);
   const isOrigin = trackedNodeId === id;
 
   const isSearchActive = searchQuery.length > 0;
@@ -93,13 +93,7 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
   const fillColor = appearance.fill;
   const labelColor = appearance.labelColor;
 
-  const boxShadow = selected
-    ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
-    : isTracked
-      ? isOrigin
-        ? '0 0 0 3px var(--accent-primary-default), 0 0 24px 6px var(--accent-primary-subtle)'
-        : '0 0 0 2px var(--status-success), 0 0 16px 4px rgba(16,185,129,0.3)'
-      : 'var(--elevation-2)';
+  const highlightColor = selected || isOrigin ? 'var(--accent-primary-default)' : 'var(--status-info)';
 
   const handleClick = useCallback((e: React.MouseEvent) => {}, []);
 
@@ -114,11 +108,12 @@ export const BaseNode: React.FC<BaseNodeProps> = memo((props) => {
         width: '100%',
         height: '100%',
         backgroundColor: fillColor,
-        border: appearance.framed ? `2px solid ${selected ? 'var(--accent-primary-default)' : appearance.stroke}` : 'none',
-        outline: !appearance.framed && selected ? '1px solid var(--accent-primary-default)' : undefined,
-        boxShadow: appearance.framed ? boxShadow : 'none',
+        border: appearance.framed ? `2px solid ${selected || isTracked ? highlightColor : appearance.stroke}` : 'none',
+        outline: !appearance.framed && (selected || isTracked) ? `2px solid ${highlightColor}` : undefined,
+        outlineOffset: !appearance.framed && (selected || isTracked) ? 2 : undefined,
+        boxShadow: appearance.framed ? 'var(--elevation-2)' : 'none',
         opacity: opacity * (typeof typedData.opacity === 'number' ? typedData.opacity : 1) * (isPresenting ? Number(typedData.presentationOpacity ?? 1) : 1),
-        transition: 'box-shadow 200ms ease, border-color 200ms ease, opacity 350ms ease',
+        transition: 'border-color 200ms ease, outline-color 200ms ease, opacity 350ms ease',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

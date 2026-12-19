@@ -39,7 +39,7 @@ describe('Design Token Layer & Material v2 Verification', () => {
     validateSolidity(semantic);
   });
 
-  it('contains full elevation stack (0-4) and instrument tokens', () => {
+  it('contains full elevation stack (0-4) and instrument tokens without status LEDs', () => {
     expect(material.elevation).toHaveProperty('0');
     expect(material.elevation).toHaveProperty('1');
     expect(material.elevation).toHaveProperty('2');
@@ -48,7 +48,7 @@ describe('Design Token Layer & Material v2 Verification', () => {
     expect(material.instrument).toHaveProperty('bezel');
     expect(material.instrument).toHaveProperty('key');
     expect(material.instrument).toHaveProperty('lcd');
-    expect(material.instrument).toHaveProperty('led');
+    expect(material.instrument).not.toHaveProperty('led');
   });
 
   it('keeps Blueprint defaults from overriding Vellum on a light document root', () => {

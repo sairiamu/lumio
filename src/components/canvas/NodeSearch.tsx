@@ -65,7 +65,7 @@ export const NodeSearch: React.FC = () => {
                 {searchResults.length} {searchResults.length === 1 ? 'node' : 'nodes'} found
               </span>
               {searchResults.length > 0 && (
-                <span className="text-[10px] text-[var(--accent-primary-default)]/70 animate-pulse">
+                <span className="text-[10px] text-[var(--accent-primary-default)]">
                   Enter to cycle • {currentIndex + 1}/{searchResults.length}
                 </span>
               )}

@@ -151,7 +151,7 @@ export const RelationshipSelector: React.FC = () => {
                     <Sparkles size={8} className="text-accent" />
                   </div>
                 )}
-                <Icon size={14} className={isSelected ? 'animate-pulse' : 'group-hover:scale-110 transition-transform'} />
+                <Icon size={14} className="group-hover:scale-110 transition-transform" />
                 <span className="text-[8px] font-bold mt-1 uppercase tracking-tighter truncate w-full text-center">
                   {RELATIONSHIP_DISPLAY_NAMES[type]}
                 </span>

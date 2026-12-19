@@ -101,7 +101,7 @@ export interface EdgeData extends Record<string, unknown> {
   lineEnd: 'none' | 'arrow' | 'circle'; // Arrowheads/Jointers
   lineStart: 'none' | 'arrow' | 'circle';
   pathType: EdgePathType;
-  animationType?: 'none' | 'flow' | 'pulse' | 'dash-march' | 'signal';
+  animationType?: 'none' | 'flow' | 'pulse' | 'dash-march';
   animationSpeed?: 'slow' | 'normal' | 'fast';
   animationColor?: string;
   semantic?: EdgeSemantic;
@@ -166,5 +166,4 @@ export interface CanvasState {
   searchResults: string[];
   expandedNodeId: string | null;
   animationsEnabled: boolean;
-  pulsingNodeId: string | null;
 }

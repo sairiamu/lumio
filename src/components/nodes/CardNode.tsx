@@ -10,7 +10,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
   const { id, data, selected } = props;
   const typedData = data as NodeData;
   const { updateNodeData, expandedNodeId, setExpandedNodeId, searchQuery, searchResults, isPresenting } = useCanvasStore();
-  const { glowNodeIds, trackedNodeId } = useTrackedRelations();
+  const { trackedNodeIds, trackedNodeId } = useTrackedRelations();
   const [editing, setEditing] = useState<'title' | 'body' | null>(null);
   const [draft, setDraft] = useState('');
   const isExpanded = typedData.viewMode === 'expanded' || expandedNodeId === id;
@@ -25,7 +25,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [id, isExpanded, setExpandedNodeId, updateNodeData]);
-  const isTracked = glowNodeIds.includes(id);
+  const isTracked = trackedNodeIds.includes(id);
   const isOrigin = trackedNodeId === id;
   const isSearchActive = searchQuery.length > 0;
   const isMatch = searchResults.includes(id);
@@ -42,7 +42,7 @@ export const CardNode: React.FC<NodeProps> = memo((props) => {
     setEditing(null);
   };
 
-  const outline = selected || (isTracked && isOrigin) ? '2px solid var(--accent-primary-default)' : isTracked ? '2px solid var(--status-success)' : undefined;
+  const outline = selected || (isTracked && isOrigin) ? '2px solid var(--accent-primary-default)' : isTracked ? '2px solid var(--status-info)' : undefined;
   return <div className="clay-shape relative flex h-full w-full flex-col overflow-hidden rounded-[var(--borderRadius-lg)]" style={{ backgroundColor: appearance.fill, border: `${typedData.strokeWidth || 1}px solid ${appearance.stroke}`, opacity: (isSearchActive && !isMatch ? 0.25 : (typeof typedData.opacity === 'number' ? typedData.opacity : 1)) * (isPresenting ? Number(typedData.presentationOpacity ?? 1) : 1), transition: 'opacity 350ms ease', outline, boxShadow: 'var(--elevation-2)' }}>
     <Handle type="target" position={Position.Top} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />
     <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)] border-2 border-[var(--surface-raised)]" />

@@ -96,32 +96,6 @@
         "dark": { "$value": "inset 0 2px 5px rgba(0, 0, 0, 0.9)", "$type": "shadow" }
       }
     },
-    "led": {
-      "off": {
-        "light": { "$value": "#656D76", "$type": "color" },
-        "dark": { "$value": "#8B949E", "$type": "color" }
-      },
-      "blue": {
-        "light": { "$value": "#0969DA", "$type": "color" },
-        "dark": { "$value": "#2F81F6", "$type": "color" }
-      },
-      "orange": {
-        "light": { "$value": "#BC4C00", "$type": "color" },
-        "dark": { "$value": "#F0883E", "$type": "color" }
-      },
-      "ok": {
-        "light": { "$value": "#1A7F37", "$type": "color" },
-        "dark": { "$value": "#238636", "$type": "color" }
-      },
-      "warn": {
-        "light": { "$value": "#BC4C00", "$type": "color" },
-        "dark": { "$value": "#F0883E", "$type": "color" }
-      },
-      "error": {
-        "light": { "$value": "#CF222E", "$type": "color" },
-        "dark": { "$value": "#F85149", "$type": "color" }
-      }
-    },
     "jack": {
       "ring": {
         "light": { "$value": "#8B949E", "$type": "color" },

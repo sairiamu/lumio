@@ -32,11 +32,11 @@ export const GroupNode: React.FC<NodeProps> = (props) => {
   return (
     <div
       className={`group-node rounded-[var(--borderRadius-lg)] border-2 border-dashed h-full w-full relative transition-all duration-300 ${
-        selected ? 'ring-2 ring-[var(--accent-primary-default)]/20' : ''
+        selected ? 'ring-2 ring-[var(--accent-primary-default)]' : ''
       }`}
       style={{
         backgroundColor: data.groupFill || 'var(--accent-primary-subtle)',
-        border: isMatch ? '2px solid var(--status-success)' : `2px dashed ${data.groupStroke || 'var(--accent-primary-default)'}`,
+        border: selected ? '2px solid var(--accent-primary-default)' : isMatch ? '2px solid var(--status-info)' : `2px dashed ${data.groupStroke || 'var(--accent-primary-default)'}`,
         opacity: (typeof data.groupOpacity === 'number' ? data.groupOpacity : 1) * (isPresenting ? Number(data.presentationOpacity ?? 1) : 1),
         transition: 'opacity 350ms ease',
       }}

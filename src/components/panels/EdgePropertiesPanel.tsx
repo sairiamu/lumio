@@ -15,8 +15,7 @@ import {
   Ban,
   Waves,
   HeartPulse,
-  Repeat,
-  Radio
+  Repeat
 } from 'lucide-react';
 
 export const EdgePropertiesPanel: React.FC = () => {
@@ -104,13 +103,12 @@ export const EdgePropertiesPanel: React.FC = () => {
         <Plate className="w-full">Animation</Plate>
 
         {/* TYPE ROW */}
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-4 gap-1">
           {[
             { label: 'None', value: 'none', icon: <Ban className="w-3.5 h-3.5" /> },
             { label: 'Flow', value: 'flow', icon: <Waves className="w-3.5 h-3.5" /> },
             { label: 'Pulse', value: 'pulse', icon: <HeartPulse className="w-3.5 h-3.5" /> },
             { label: 'March', value: 'dash-march', icon: <Repeat className="w-3.5 h-3.5" /> },
-            { label: 'Signal', value: 'signal', icon: <Radio className="w-3.5 h-3.5" /> },
           ].map((a) => (
             <button
               key={a.value}
@@ -150,8 +148,8 @@ export const EdgePropertiesPanel: React.FC = () => {
               </div>
             </div>
 
-            {/* COLOUR ROW (Flow/Signal only) */}
-            {(animationType === 'flow' || animationType === 'signal') && (
+            {/* COLOUR ROW (Flow only) */}
+            {animationType === 'flow' && (
               <div className="flex flex-col gap-2">
                 <span className="text-[9px] text-[var(--text-muted)] uppercase font-mono">Animation Colour</span>
                 <div className="flex flex-wrap gap-1.5">
