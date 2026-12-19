@@ -1,82 +1,111 @@
 import React, { useEffect, useState } from 'react';
 
+const SPLASH_EXIT_DELAY_MS = 1_800;
+const SPLASH_EXIT_DURATION_MS = 350;
+
 const splashStyles = `
-  @keyframes logoIn {
-    from { opacity: 0; transform: scale(0.7); filter: blur(8px); }
-    to   { opacity: 1; transform: scale(1);   filter: blur(0);   }
+  @keyframes splash-mark-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0);    }
+
+  @keyframes splash-copy-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-  @keyframes taglineFade {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+
+  @keyframes splash-exit {
+    to { opacity: 0; transform: translateY(-6px); }
   }
-  @keyframes fillBar {
-    from { width: 0%; }
-    to   { width: 100%; }
+
+  @keyframes splash-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(220%); }
   }
-  @keyframes fadeOut {
-    from { opacity: 1; transform: translateY(0); }
-    to   { opacity: 0; transform: translateY(-8px); }
-  }
+
   .splash-container {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: var(--surface-canvas);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    background: var(--surface-canvas);
   }
 
-  .splash-exit {
-    animation: fadeOut 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  .splash-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 56px 36px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--borderRadius-xl);
+    background: var(--surface-panel);
+    box-shadow: var(--elevation-2);
+    animation: splash-mark-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  .logo-wrapper {
-    position: relative;
-    margin-bottom: 24px;
-    animation: logoIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  .splash-exit { animation: splash-exit ${SPLASH_EXIT_DURATION_MS}ms ease-in both; }
+
+  .splash-logo {
+    display: block;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 20px;
   }
 
-  .app-name {
-    font-family: 'Sora', sans-serif;
-    font-size: 32px;
-    font-weight: 700;
+  .splash-name {
+    margin: 0;
     color: var(--text-primary);
-    margin-bottom: 8px;
-    opacity: 0;
-    animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
+    font-family: var(--font-sora);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    animation: splash-copy-in 400ms 100ms ease-out both;
   }
 
-  .tagline {
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
+  .splash-tagline {
+    margin: 6px 0 24px;
     color: var(--text-muted);
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: taglineFade 0.4s ease-out 0.7s forwards;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    animation: splash-copy-in 400ms 160ms ease-out both;
   }
 
-  .progress-container {
-    width: 200px;
+  .splash-loading {
+    display: flex;
+    width: 168px;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+  }
+
+  .splash-track {
+    position: relative;
+    width: 48px;
     height: 3px;
-    background: var(--surface-raised);
-    border-radius: 10px;
     overflow: hidden;
-    border: 1px solid var(--border-control);
+    border-radius: var(--borderRadius-pill);
+    background: var(--surface-raised);
   }
 
-  .progress-bar {
-    height: 100%;
-    width: 0%;
+  .splash-track::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 42%;
+    border-radius: inherit;
     background: var(--accent-primary-default);
-    border-radius: 10px;
-    animation: fillBar 0.6s ease-in-out 1s forwards;
+    content: '';
+    animation: splash-progress 1.2s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .splash-content, .splash-name, .splash-tagline, .splash-exit,
+    .splash-track::after { animation-duration: 1ms; animation-iteration-count: 1; }
   }
 `;
 
@@ -88,15 +117,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onAnimationEnd }) =>
   const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
-    // Phase 5 starts at 1800ms
-    const exitTimer = setTimeout(() => {
-      setIsExiting(true);
-    }, 1800);
-
-    // Fade out duration is 400ms (1800 + 400 = 2200)
-    const completeTimer = setTimeout(() => {
-      if (onAnimationEnd) onAnimationEnd();
-    }, 2200);
+    const exitTimer = setTimeout(() => setIsExiting(true), SPLASH_EXIT_DELAY_MS);
+    const completeTimer = setTimeout(
+      () => onAnimationEnd?.(),
+      SPLASH_EXIT_DELAY_MS + SPLASH_EXIT_DURATION_MS,
+    );
 
     return () => {
       clearTimeout(exitTimer);
@@ -105,18 +130,16 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onAnimationEnd }) =>
   }, [onAnimationEnd]);
 
   return (
-    <div className={`splash-container ${isExiting ? 'splash-exit' : ''}`}>
+    <div className={`splash-container${isExiting ? ' splash-exit' : ''}`} role="status" aria-label="Loading Lumio">
       <style>{splashStyles}</style>
-
-      <div className="logo-wrapper">
-        <img src="/lumio.svg" alt="Lumio Logo" width="80" height="80" />
-      </div>
-
-      <h1 className="app-name">Lumio</h1>
-      <p className="tagline">Illuminate Your Ideas</p>
-
-      <div className="progress-container">
-        <div className="progress-bar" />
+      <div className="splash-content">
+        <img className="splash-logo" src="/lumio.svg" alt="" width="68" height="68" />
+        <h1 className="splash-name">Lumio</h1>
+        <p className="splash-tagline">Illuminate Your Ideas</p>
+        <div className="splash-loading" aria-hidden="true">
+          <span className="splash-track" />
+          <span>Preparing your workspace</span>
+        </div>
       </div>
     </div>
   );

@@ -3,51 +3,45 @@ name: Release Lumio
 on:
   push:
     tags:
-      - 'v*'  # triggers on v1.0.0, v1.2.3 etc
+      - 'v*'
 
 permissions:
   contents: write
 
 jobs:
-
-  # ─── DESKTOP BUILDS ──────────────────────────────────────────
   build-desktop:
+    name: Build ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: windows-latest
+          - name: Windows
+            platform: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: lumio_windows
-
-          - platform: macos-latest
-            target: x86_64-apple-darwin
-            artifact: lumio_macos_intel
-
-          - platform: macos-latest
-            target: aarch64-apple-darwin
-            artifact: lumio_macos_arm
-
-          - platform: ubuntu-22.04
+            rust-targets: ''
+          - name: macOS universal
+            platform: macos-latest
+            target: universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Linux
+            platform: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            artifact: lumio_linux
-
+            rust-targets: ''
     runs-on: ${{ matrix.platform }}
-
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+          cache: npm
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.rust-targets }}
 
       - name: Install Linux dependencies
         if: matrix.platform == 'ubuntu-22.04'
@@ -55,23 +49,50 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev \
-            libappindicator3-dev \
+            libayatana-appindicator3-dev \
             librsvg2-dev \
             patchelf \
             libssl-dev \
-            pkg-config
+            pkg-config \
+            xdg-utils
 
-      - name: Install frontend deps
+      - name: Install frontend dependencies
         run: npm ci
 
-      - name: Check updater pubkey
+      - name: Validate release version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          if grep -q "REPLACE_WITH_NEW_PUBKEY" src-tauri/tauri.conf.json; then
-            echo "Error: TAURI_SIGNING_PUBLIC_KEY is still set to placeholder REPLACE_WITH_NEW_PUBKEY. Please configure the real public key in src-tauri/tauri.conf.json before releasing."
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
+            const tauriVersion = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).version;
+            const cargo = readFileSync("src-tauri/Cargo.toml", "utf8");
+            const cargoVersion = cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+            const tagVersion = process.env.RELEASE_TAG.replace(/^v/, "");
+            if ([packageVersion, tauriVersion, cargoVersion].some((version) => version !== tagVersion)) {
+              console.error(`Release tag ${tagVersion} must match package (${packageVersion}), Tauri (${tauriVersion}), and Cargo (${cargoVersion}) versions.`);
+              process.exit(1);
+            }
+          '
+
+      - name: Validate updater signing secrets
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$TAURI_SIGNING_KEY_PASSWORD" ]; then
+            echo "Missing TAURI_SIGNING_PRIVATE_KEY or TAURI_SIGNING_KEY_PASSWORD repository secret."
+            exit 1
+          fi
+          if grep -q 'REPLACE_WITH_NEW_PUBKEY' src-tauri/tauri.conf.json; then
+            echo "The updater public key in src-tauri/tauri.conf.json is still a placeholder."
             exit 1
           fi
 
-      - name: Build Tauri app
+      - name: Build and publish platform assets
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -82,65 +103,11 @@ jobs:
           releaseName: 'Lumio ${{ github.ref_name }}'
           releaseBody: |
             ## Lumio ${{ github.ref_name }}
-            
-            ### Download
-            | Platform | Installer |
-            |----------|-----------|
-            | Windows  | lumio_x64.msi |
-            | macOS Intel | lumio_x64.dmg |
-            | macOS Apple Silicon | lumio_aarch64.dmg |
-            | Linux | lumio_amd64.deb |
+
+            Download the installer for your operating system from the assets below.
+            The macOS build supports both Intel and Apple Silicon Macs.
           releaseDraft: false
           prerelease: false
+          retryAttempts: 3
+          uploadUpdaterJson: true
           args: --target ${{ matrix.target }}
-
-  # ─── UPDATE MANIFEST ─────────────────────────────────────────
-  publish-update-manifest:
-    needs: build-desktop
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Create latest.json update manifest
-        run: |
-          VERSION="${{ github.ref_name }}"
-          cat > latest.json << EOF
-          {
-            "version": "${VERSION}",
-            "notes": "See release notes on GitHub",
-            "pub_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "platforms": {
-              "windows-x86_64": {
-                "url": "https://github.com/${{ github.repository }}/releases/download/${VERSION}/lumio_x64.msi.zip",
-                "signature": ""
-              },
-              "darwin-x86_64": {
-                "url": "https://github.com/${{ github.repository }}/releases/download/${VERSION}/lumio_x64.dmg",
-                "signature": ""
-              },
-              "darwin-aarch64": {
-                "url": "https://github.com/${{ github.repository }}/releases/download/${VERSION}/lumio_aarch64.dmg",
-                "signature": ""
-              },
-              "linux-x86_64": {
-                "url": "https://github.com/${{ github.repository }}/releases/download/${VERSION}/lumio_amd64.AppImage.tar.gz",
-                "signature": ""
-              }
-            }
-          }
-          EOF
-
-      - name: Upload update manifest to release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: latest.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
